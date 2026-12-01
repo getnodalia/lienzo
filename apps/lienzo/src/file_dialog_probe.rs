@@ -77,16 +77,16 @@ pub fn start() {
 /// didn't count as absent (#5739). The interface list answers the question directly.
 #[cfg(target_os = "linux")]
 fn file_chooser_portal() -> Option<bool> {
-    let Ok(conn) = zbus::blocking::connection::Builder::session().and_then(|b| b.method_timeout(std::time::Duration::from_secs(5)).build()) else {
+    let Ok(conn) = zbus::block_on(zbus::connection::Builder::session().method_timeout(std::time::Duration::from_secs(5)).build()) else {
         return Some(false);
     };
-    let reply = conn.call_method(
+    let reply = zbus::block_on(conn.call_method(
         Some("org.freedesktop.portal.Desktop"),
         "/org/freedesktop/portal/desktop",
         Some("org.freedesktop.DBus.Introspectable"),
         "Introspect",
         &(),
-    );
+    ));
     match reply {
         Ok(message) => match message.body().deserialize::<String>() {
             Ok(xml) => Some(interface_listed(&xml)),
@@ -181,8 +181,8 @@ mod tests {
 </node>"#;
 
         fn method_error(name: &'static str) -> zbus::Error {
-            let call = zbus::message::Message::method_call("/a", "M").unwrap().build(&()).unwrap();
-            let reply = zbus::message::Message::error(&call.header(), name).unwrap().build(&"detail").unwrap();
+            let call = zbus::message::Message::method_call("/a", "M").build(&()).unwrap();
+            let reply = zbus::message::Message::error(&call.header(), name).build(&"detail").unwrap();
             zbus::Error::MethodError(name.try_into().unwrap(), Some("detail".into()), reply)
         }
 

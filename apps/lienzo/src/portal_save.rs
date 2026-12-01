@@ -14,7 +14,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use zbus::zvariant::{OwnedObjectPath, OwnedValue, Value};
+use zbus::{Connection, OwnedObjectPath, OwnedVariant as OwnedValue, Proxy, Variant as Value};
 
 /// One file type in the dialog: its label and extensions (`("PNG", ["png"])`).
 pub type Filter = (String, Vec<String>);
@@ -55,27 +55,27 @@ pub fn parent_id(window: Option<eframe::wgpu::rwh::RawWindowHandle>) -> String {
 
 /// Shows the portal's Save dialog and waits for it. `Ok(None)` is Cancel; `Err` means the portal
 /// couldn't show it (no portal, no FileChooser), so the caller falls back to rfd.
-pub fn save_file(conn: &zbus::blocking::Connection, req: &SaveRequest) -> Result<Option<Saved>, String> {
+pub async fn save_file(conn: &Connection, req: &SaveRequest) -> Result<Option<Saved>, String> {
     use futures_lite::StreamExt;
-    use zbus::blocking::Proxy;
     let unique = conn.unique_name().ok_or("Portal connection has no unique name")?.as_str().trim_start_matches(':').replace('.', "_");
     static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     let token = format!("lienzo_save_{}_{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
     let path = format!("/org/freedesktop/portal/desktop/request/{unique}/{token}");
     // Listen before asking, so a quick answer isn't missed.
-    let request = Proxy::new(conn, "org.freedesktop.portal.Desktop", path.as_str(), "org.freedesktop.portal.Request").map_err(|e| e.to_string())?;
-    let mut replies = futures_lite::future::block_on(request.inner().receive_signal("Response")).map_err(|e| e.to_string())?;
+    let request = Proxy::new(conn, "org.freedesktop.portal.Desktop", path.as_str(), "org.freedesktop.portal.Request").await.map_err(|e| e.to_string())?;
+    let mut replies = request.receive_signal("Response").await.map_err(|e| e.to_string())?;
     let chooser = Proxy::new(conn, "org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.FileChooser")
+        .await
         .map_err(|e| e.to_string())?;
-    let handle: OwnedObjectPath = chooser.call("SaveFile", &(req.parent.as_str(), "Save As", options(req, &token))).map_err(|e| e.to_string())?;
+    let handle: OwnedObjectPath = chooser.call("SaveFile", &(req.parent.as_str(), "Save As", options(req, &token))).await.map_err(|e| e.to_string())?;
     // A portal older than 0.9 ignores `handle_token` and answers on a request path of its own,
     // which it returns: listen there instead, as the Request documentation asks.
     let reply = if handle.as_str() == path {
-        futures_lite::future::block_on(replies.next())
+        replies.next().await
     } else {
-        let request = Proxy::new(conn, "org.freedesktop.portal.Desktop", handle.as_str(), "org.freedesktop.portal.Request").map_err(|e| e.to_string())?;
-        let mut replies = futures_lite::future::block_on(request.inner().receive_signal("Response")).map_err(|e| e.to_string())?;
-        futures_lite::future::block_on(replies.next())
+        let request = Proxy::new(conn, "org.freedesktop.portal.Desktop", handle.as_str(), "org.freedesktop.portal.Request").await.map_err(|e| e.to_string())?;
+        let mut replies = request.receive_signal("Response").await.map_err(|e| e.to_string())?;
+        replies.next().await
     }
     .ok_or("The save dialog closed without an answer")?;
     let (code, results): (u32, HashMap<String, OwnedValue>) = reply.body().deserialize().map_err(|e| e.to_string())?;
@@ -120,7 +120,7 @@ fn answer(code: u32, results: &HashMap<String, OwnedValue>) -> Result<Option<Sav
         .try_clone()
         .map_err(|e| e.to_string())?
         .try_into()
-        .map_err(|e: zbus::zvariant::Error| e.to_string())?;
+        .map_err(|e: zbus::wire::Error| e.to_string())?;
     let uri = uris.first().ok_or("no file in the portal's answer")?;
     let path = file_uri_path(uri).ok_or_else(|| format!("not a local file: {uri}"))?;
     let filter = results.get("current_filter").and_then(|v| {
@@ -171,9 +171,9 @@ fn chosen_type(filters: &[Filter], picked: Option<usize>) -> Option<usize> {
 /// Save As on Linux: the portal's dialog, with the name given the extension of the file type
 /// picked. When that changes the name to one that already exists, the dialog opens again under
 /// the new name, so the portal asks before replacing it (it asked only about the typed name).
-pub fn save_as(conn: &zbus::blocking::Connection, mut req: SaveRequest) -> Result<Option<PathBuf>, String> {
+pub async fn save_as(conn: &Connection, mut req: SaveRequest) -> Result<Option<PathBuf>, String> {
     loop {
-        let Some(saved) = save_file(conn, &req)? else { return Ok(None) };
+        let Some(saved) = save_file(conn, &req).await? else { return Ok(None) };
         let picked = saved.filter.as_deref().and_then(|label| req.filters.iter().position(|(l, _)| l == label));
         // A typed extension is the user's own: `with_chosen_type` keeps one it recognises.
         let exts: &[String] = match chosen_type(&req.filters, picked) {

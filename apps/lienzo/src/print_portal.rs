@@ -24,11 +24,16 @@ pub fn spooler() -> Option<Spooler> {
 /// Opens the system print dialog for the job and returns as soon as it is up.
 #[cfg(target_os = "linux")]
 fn print(job: &PrintJob) -> Result<String, String> {
-    let conn = zbus::blocking::connection::Builder::session()
-        .and_then(|b| b.method_timeout(std::time::Duration::from_secs(5)).build())
-        .map_err(|e| format!("no session bus for the print portal ({e}); print to PDF instead"))?;
-    let proxy = portal(&conn)?;
-    let version: u32 = proxy.get_property("version").map_err(|e| format!("no print portal on this desktop ({e}); print to PDF instead"))?;
+    let (conn, version) = zbus::block_on(async {
+        let conn = zbus::connection::Builder::session()
+            .method_timeout(std::time::Duration::from_secs(5))
+            .build()
+            .await
+            .map_err(|e| format!("no session bus for the print portal ({e}); print to PDF instead"))?;
+        let version: u32 =
+            portal(&conn).await?.get_property("version").await.map_err(|e| format!("no print portal on this desktop ({e}); print to PDF instead"))?;
+        Ok::<_, String>((conn, version))
+    })?;
     // The document goes to a private temporary file (0600, created atomically by `tempfile`),
     // not a guessable name in a shared /tmp. The guard owns the file: it lives on the portal
     // thread until the dialog is done, and a failure to start that thread drops it here.
@@ -38,7 +43,7 @@ fn print(job: &PrintJob) -> Result<String, String> {
     std::thread::Builder::new()
         .name("print-portal".into())
         .spawn(move || {
-            let outcome = dialog(&conn, &title, &settings, &page_setup, file.path());
+            let outcome = zbus::block_on(dialog(&conn, &title, &settings, &page_setup, file.path()));
             drop(file);
             match outcome {
                 Ok(what) => log::info!("print portal (v{version}): {what}"),
@@ -50,22 +55,24 @@ fn print(job: &PrintJob) -> Result<String, String> {
 }
 
 #[cfg(target_os = "linux")]
-fn portal(conn: &zbus::blocking::Connection) -> Result<zbus::blocking::Proxy<'static>, String> {
-    zbus::blocking::Proxy::new(conn, "org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Print")
+async fn portal(conn: &zbus::Connection) -> Result<zbus::Proxy<'static>, String> {
+    zbus::Proxy::new_owned(conn.clone(), "org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Print")
+        .await
         .map_err(|e| e.to_string())
 }
 
 /// `PreparePrint` then `Print`, each waited for on its request's `Response` signal.
 #[cfg(target_os = "linux")]
-fn dialog(
-    conn: &zbus::blocking::Connection,
+async fn dialog(
+    conn: &zbus::Connection,
     title: &str,
     settings: &[(&'static str, Seed)],
     page_setup: &[(&'static str, Seed)],
     pdf: &std::path::Path,
 ) -> Result<String, String> {
+    use futures_lite::StreamExt as _;
     use std::collections::HashMap;
-    use zbus::zvariant::{OwnedObjectPath, OwnedValue, Value};
+    use zbus::{OwnedObjectPath, OwnedVariant as OwnedValue, Variant as Value};
     type Dict<'a> = HashMap<&'a str, Value<'a>>;
     fn as_dict(pairs: &[(&'static str, Seed)]) -> Dict<'static> {
         pairs
@@ -79,15 +86,16 @@ fn dialog(
             })
             .collect()
     }
-    let proxy = portal(conn)?;
+    let proxy = portal(conn).await?;
     let sender = conn.unique_name().map(|n| n.as_str().to_string()).ok_or("the bus connection has no name")?;
-    let wait = |token: &str| -> Result<zbus::blocking::proxy::SignalIterator<'static>, String> {
+    let wait = async |token: &str| -> Result<zbus::proxy::SignalStream<'static>, String> {
         let path = request_path(&sender, token);
-        let request = zbus::blocking::Proxy::new(conn, "org.freedesktop.portal.Desktop", path, "org.freedesktop.portal.Request").map_err(|e| e.to_string())?;
-        request.receive_signal("Response").map_err(|e| e.to_string())
+        let request =
+            zbus::Proxy::new_owned(conn.clone(), "org.freedesktop.portal.Desktop", path, "org.freedesktop.portal.Request").await.map_err(|e| e.to_string())?;
+        request.receive_signal("Response").await.map_err(|e| e.to_string())
     };
-    let response = |mut signals: zbus::blocking::proxy::SignalIterator<'static>| -> Result<HashMap<String, OwnedValue>, String> {
-        let message = signals.next().ok_or("the print portal went away")?;
+    let response = async |mut signals: zbus::proxy::SignalStream<'static>| -> Result<HashMap<String, OwnedValue>, String> {
+        let message = signals.next().await.ok_or("the print portal went away")?;
         let (code, results): (u32, HashMap<String, OwnedValue>) = message.body().deserialize().map_err(|e| format!("odd portal reply: {e}"))?;
         match code {
             0 => Ok(results),
@@ -97,23 +105,23 @@ fn dialog(
     };
 
     let token = format!("lienzo_prepare_{}", nonce());
-    let signals = wait(&token)?;
+    let signals = wait(&token).await?;
     let mut options: Dict<'_> = HashMap::new();
     options.insert("handle_token", Value::from(token.as_str()));
     let _: OwnedObjectPath =
-        proxy.call("PreparePrint", &("", title, as_dict(settings), as_dict(page_setup), options)).map_err(|e| format!("PreparePrint failed: {e}"))?;
-    let results = response(signals)?;
-    let prepared = results.get("token").and_then(|v| u32::try_from(v.clone()).ok()).ok_or("the print dialog gave no token")?;
+        proxy.call("PreparePrint", &("", title, as_dict(settings), as_dict(page_setup), options)).await.map_err(|e| format!("PreparePrint failed: {e}"))?;
+    let results = response(signals).await?;
+    let prepared = results.get("token").and_then(|v| u32::try_from(v).ok()).ok_or("the print dialog gave no token")?;
 
     let file = std::fs::File::open(pdf).map_err(|e| format!("cannot reopen the print file: {e}"))?;
     let token = format!("lienzo_print_{}", nonce());
-    let signals = wait(&token)?;
+    let signals = wait(&token).await?;
     let mut options: Dict<'_> = HashMap::new();
     options.insert("handle_token", Value::from(token.as_str()));
     options.insert("token", Value::from(prepared));
-    let fd = zbus::zvariant::Fd::from(std::os::fd::AsFd::as_fd(&file));
-    let _: OwnedObjectPath = proxy.call("Print", &("", title, fd, options)).map_err(|e| format!("Print failed: {e}"))?;
-    response(signals)?;
+    let fd = zbus::Fd::from(std::os::fd::AsFd::as_fd(&file));
+    let _: OwnedObjectPath = proxy.call("Print", &("", title, fd, options)).await.map_err(|e| format!("Print failed: {e}"))?;
+    response(signals).await?;
     Ok("printed through the system print dialog".into())
 }
 
