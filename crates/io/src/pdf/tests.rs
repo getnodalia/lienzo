@@ -49,6 +49,21 @@ fn has(pdf: &[u8], needle: &str) -> bool {
     pdf.windows(needle.len()).any(|w| w == needle.as_bytes())
 }
 
+/// Reads the Unicode mappings of the generated Type 3 selection fonts.
+fn selection_text(parsed: &lopdf::Document) -> String {
+    let mut reader = parsed.clone();
+    for object in reader.objects.values_mut() {
+        let Object::Dictionary(font) = object else { continue };
+        if font.get(b"Subtype").and_then(Object::as_name).is_ok_and(|name| name == b"Type3") && font.has(b"ToUnicode") {
+            // The encoding dictionary chooses the glyph. ToUnicode supplies its text.
+            // Lopdf 0.42 consults the encoding dictionary first when extracting text.
+            assert!(font.get(b"Encoding").and_then(Object::as_dict).is_ok(), "Type 3 glyph encoding");
+            font.remove(b"Encoding");
+        }
+    }
+    reader.extract_text(&[1]).expect("read the PDF's selectable text")
+}
+
 fn check_structure(pdf: &[u8]) {
     assert!(pdf.starts_with(b"%PDF-1."), "PDF header");
     assert!(pdf.ends_with(b"%%EOF\n"), "EOF marker");
@@ -142,7 +157,7 @@ fn topmost_text_layer_is_exported_with_selectable_text_and_vector_outlines() {
     let tm = format!("{} {} Tm", origin.x, origin.y);
     assert!(content.lines().any(|line| line.ends_with(tm.as_str())), "the translated text starts at {tm}:\n{content}");
     let parsed = lopdf::Document::load_mem(&out.bytes).unwrap();
-    assert_eq!(parsed.extract_text(&[1]).unwrap().trim(), "Vector PDF");
+    assert_eq!(selection_text(&parsed).trim(), "Vector PDF");
     assert!(content.contains("ET"));
     assert!(content.contains("EMC"));
     assert_eq!(stream_after(&out.bytes, "/Subtype /Image"), vec![255; 4 * 2 * 3]);
@@ -229,7 +244,7 @@ fn unicode_text_over_a_photo_extracts_through_a_pdf_reader() {
     ));
     let pdf = export(&d, &Interrupt::NONE).unwrap().bytes;
     let parsed = lopdf::Document::load_mem(&pdf).unwrap();
-    assert_eq!(parsed.extract_text(&[1]).unwrap().trim(), text);
+    assert_eq!(selection_text(&parsed).trim(), text);
     assert!(has(&pdf, "/Subtype /Image"));
     assert!(has(&pdf, "/Subtype /Type3"));
     assert!(has(&pdf, "/ToUnicode"));
@@ -307,7 +322,7 @@ fn text_outside_the_vector_prefix_does_not_consume_the_selection_font() {
         ));
         let pdf = export(&d, &Interrupt::NONE).unwrap().bytes;
         let parsed = lopdf::Document::load_mem(&pdf).unwrap();
-        assert_eq!(parsed.extract_text(&[1]).unwrap().trim(), "Hi", "case {case}: only the top text is selectable");
+        assert_eq!(selection_text(&parsed).trim(), "Hi", "case {case}: only the top text is selectable");
         let content = String::from_utf8(stream_after(&pdf, "/Contents 4 0 R")).unwrap();
         assert!(content.contains("/ActualText <FEFF0048"), "case {case}: the top text must stay vector:\n{content}");
         assert!(content.contains("/FSelect"), "case {case}");
@@ -365,7 +380,7 @@ fn a_text_layer_refused_at_emission_keeps_the_upper_vectors_and_stays_raster() {
     assert!(!content.contains("1 0 0 rg"), "the refused layer must not be vector:\n{content}");
     assert!(!content.contains("/ActualText <FEFF0054"), "its text must stay out of the selection plane:\n{content}");
     let parsed = lopdf::Document::load_mem(&pdf).unwrap();
-    assert_eq!(parsed.extract_text(&[1]).unwrap().trim(), "Hi", "only the upper text is selectable");
+    assert_eq!(selection_text(&parsed).trim(), "Hi", "only the upper text is selectable");
     let img = stream_after(&pdf, "/Subtype /Image");
     assert!(
         img.chunks(3).any(|p| i16::from(p[0]) - i16::from(p[1]) > 8 && i16::from(p[0]) - i16::from(p[2]) > 8),
@@ -380,7 +395,7 @@ fn multiline_text_keeps_its_paragraph_breaks_in_the_selection() {
     d.layers.push(Layer::new("Text", LayerContent::Text(TextLayer { text: "A\nB".into(), size_pt: 12.0, ..Default::default() })));
     let pdf = export(&d, &Interrupt::NONE).unwrap().bytes;
     let parsed = lopdf::Document::load_mem(&pdf).unwrap();
-    assert_eq!(parsed.extract_text(&[1]).unwrap().trim(), "A\nB", "the paragraph break survives selection");
+    assert_eq!(selection_text(&parsed).trim(), "A\nB", "the paragraph break survives selection");
     let content = String::from_utf8(stream_after(&pdf, "/Contents 4 0 R")).unwrap();
     assert!(content.contains("/ActualText <FEFF0041000A"), "the first span carries the break:\n{content}");
 }
