@@ -263,10 +263,10 @@ fn show_file_dialog(request: FileDialogRequest, parent: Option<&eframe::Frame>, 
                     current: Some(0),
                 };
                 Box::pin(async move {
-                    let portal = zbus::blocking::connection::Builder::session()
-                        .and_then(|b| b.build())
-                        .map_err(|e| e.to_string())
-                        .and_then(|conn| crate::portal_save::save_as(&conn, req));
+                    let portal = match zbus::Connection::session().await {
+                        Ok(conn) => crate::portal_save::save_as(&conn, req).await,
+                        Err(err) => Err(err.to_string()),
+                    };
                     match portal {
                         Ok(path) => path.map(|p| answer_one(&p, true, FileDialogAnswer::SaveTo)),
                         Err(e) => {
