@@ -12,10 +12,7 @@
 //! opened them. [`install`] and [`poll`] must therefore run on the UI thread.
 
 use std::cell::RefCell;
-use std::ffi::c_void;
 use std::time::{Duration, Instant};
-
-use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 
 use crate::{Error, Sample};
 
@@ -64,7 +61,6 @@ pub fn install(hwnd: isize, wake: Box<dyn Fn()>) -> Result<(), Error> {
     let wintab = wintab::Wintab::load().map_err(|e| Error::Platform(e.to_string()))?;
     let device = wintab.device(0).ok_or_else(|| Error::Unsupported("no Wintab digitizer".into()))?;
     let pressure_axis = device.pressure.ok_or_else(|| Error::Unsupported("Wintab device has no pressure axis".into()))?;
-    let hwnd = HWND(hwnd as *mut c_void);
     let options = wintab::ContextOptions::new().system(true).name("Lienzo WinTab");
     // Ask only for the fields the device reports: a pressure-only tablet never fills
     // orientation, and reading a zeroed orientation would invent a maximum tilt.
@@ -184,8 +180,8 @@ pub(crate) fn on_message(message: u32, wparam: usize, lparam: isize) {
         let Ok(mut slot) = cell.try_borrow_mut() else { return };
         let Some(state) = slot.as_mut() else { return };
         let decoded = match &state.backend {
-            Backend::Oriented { context, .. } => context.message(message, WPARAM(wparam), LPARAM(lparam)),
-            Backend::PressureOnly { context } => context.message(message, WPARAM(wparam), LPARAM(lparam)),
+            Backend::Oriented { context, .. } => context.message(message, wparam, lparam),
+            Backend::PressureOnly { context } => context.message(message, wparam, lparam),
         };
         let win_message = decoded.is_some();
         if let Some(wintab::Message::Proximity { entering, hardware }) = decoded

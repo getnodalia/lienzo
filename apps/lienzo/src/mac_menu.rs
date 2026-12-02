@@ -14,6 +14,7 @@
 //! - Hide is a custom item calling `NSApplication hide:`, as the predefined one always takes ⌘H.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};
 
 use lienzo_ui_egui::native_menu::{self, Backend, Chord, Event, MenuBar, MenuRole, Node, Standard};
@@ -59,7 +60,7 @@ impl MacMenu {
     pub fn new(ctx: &egui::Context) -> MacMenu {
         let (tx, rx) = channel();
         let repaint = ctx.clone();
-        MenuEvent::set_event_handler(Some(move |e: MenuEvent| {
+        MenuEvent::set_event_handler(Some(Arc::new(move |e: MenuEvent| {
             // AppKit calls this on the main thread, from the event that chose the item: a key
             // equivalent is a key-down, a click a mouse-up (or ↩ inside the open menu).
             let event = MainThreadMarker::new().and_then(|mtm| NSApplication::sharedApplication(mtm).currentEvent());
@@ -70,7 +71,7 @@ impl MacMenu {
             let _ = tx.send(Chosen { id: e.id.0, key, mods });
             // Wake egui, so the item runs now rather than on the next mouse move.
             repaint.request_repaint();
-        }));
+        })));
         MacMenu { menu: None, entries: HashMap::new(), rx, structure: 0, window: None }
     }
 

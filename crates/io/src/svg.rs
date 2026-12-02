@@ -118,10 +118,12 @@ const ORDINARY_FILTER_READS: u64 = 256;
 const MAX_FILTER_VISITS: usize = 10_000_000;
 /// One `feTurbulence` octave per pixel, in pixel reads (it measures about 15 times a read).
 const TURBULENCE_OCTAVE_COST: u64 = 16;
-/// Deepest element nesting accepted. The XML parser recurses once per level, so a file nested
-/// a few thousand deep (70 KB of `<g>`) overflows a 2 MB thread stack, an abort no guard can
-/// catch; real drawings stay under a hundred levels.
-pub const MAX_XML_DEPTH: usize = 512;
+/// Deepest element nesting accepted. The XML parser and usvg's converter recurse once per level,
+/// so a file nested a few thousand deep (70 KB of `<g>`) overflows a thread stack, an abort no
+/// guard can catch. usvg 0.50 takes about 1.5 KB of stack per level on Linux and overflowed
+/// Windows' 1 MB main-thread stack at 511 levels, so the limit leaves that stack a wide margin;
+/// real drawings stay under a hundred levels.
+pub const MAX_XML_DEPTH: usize = 128;
 /// Largest `.svgz` accepted once inflated (a 1.5 MB gzip can hold 1.5 GB of whitespace).
 pub const MAX_INFLATED_BYTES: u64 = 128 << 20;
 
@@ -1688,8 +1690,8 @@ impl Conv {
         // Where the node lands, from its box in its parent's space (as usvg computes its absolute
         // box, but through `parent`, which is right inside text too).
         let bb = match node {
-            usvg::Node::Group(g) => g.layer_bounding_box().transform(parent.pre_concat(g.transform()))?,
-            _ => node.bounding_box().to_non_zero_rect()?.transform(parent)?,
+            usvg::Node::Group(g) => g.layer_bounding_box()?.transform(parent.pre_concat(g.transform()))?,
+            _ => node.bounding_box()?.to_non_zero_rect()?.transform(parent)?,
         };
         // What resvg shifts the node by before drawing it.
         let shift = node.abs_layer_bounding_box()?;
@@ -1756,6 +1758,8 @@ fn blend(b: usvg::BlendMode) -> BlendMode {
         B::Saturation => BlendMode::Saturation,
         B::Color => BlendMode::Color,
         B::Luminosity => BlendMode::Luminosity,
+        // `plus-lighter` adds the colours, which is Linear Dodge (Add).
+        B::PlusLighter => BlendMode::LinearDodge,
     }
 }
 
