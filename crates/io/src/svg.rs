@@ -1688,8 +1688,8 @@ impl Conv {
         // Where the node lands, from its box in its parent's space (as usvg computes its absolute
         // box, but through `parent`, which is right inside text too).
         let bb = match node {
-            usvg::Node::Group(g) => g.layer_bounding_box().transform(parent.pre_concat(g.transform()))?,
-            _ => node.bounding_box().to_non_zero_rect()?.transform(parent)?,
+            usvg::Node::Group(g) => g.layer_bounding_box()?.transform(parent.pre_concat(g.transform()))?,
+            _ => node.bounding_box()?.to_non_zero_rect()?.transform(parent)?,
         };
         // What resvg shifts the node by before drawing it.
         let shift = node.abs_layer_bounding_box()?;
@@ -1756,6 +1756,8 @@ fn blend(b: usvg::BlendMode) -> BlendMode {
         B::Saturation => BlendMode::Saturation,
         B::Color => BlendMode::Color,
         B::Luminosity => BlendMode::Luminosity,
+        // `plus-lighter` adds the colours, which is Linear Dodge (Add).
+        B::PlusLighter => BlendMode::LinearDodge,
     }
 }
 

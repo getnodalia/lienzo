@@ -10,8 +10,27 @@
   "packageRules": [
     {
       "description": "One weekly pull request for every non-major update, so CI runs once instead of once per dependency.",
-      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
       "groupName": "non-major dependencies"
+    },
+    {
+      "description": "Nodalia shared crates are pinned to reviewed vendor/* revisions of foundation; a digest bump would move them to its main branch, which has no root manifest.",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchPackageNames": [
+        "/^nodalia-/"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "enabled": false
     }
   ]
 }
