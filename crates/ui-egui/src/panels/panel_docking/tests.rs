@@ -365,6 +365,48 @@ fn floating_group_titles_are_opaque_in_studio_themes() {
     assert_eq!(magenta, 0, "canvas shows through the floating group's title strip {strip:?}");
 }
 
+/// With the toolbox on the dock's side, the dock-edge layout keeps Nodalia's islands: the rail is
+/// a rounded island of its own with a gap on each side, and nothing is filled behind the dock's
+/// groups, so the window frame shows between them as it does with the toolbox on the other side.
+/// It used to draw one square card behind the dock and a flat strip for the rail.
+#[test]
+fn the_dock_edge_layout_keeps_the_islands_in_nodalia() {
+    let _gpu = lienzo_testkit::gpu_lock();
+    let frame = egui::Color32::from_rgb(255, 0, 255);
+    for theme in [crate::theme::ThemeKind::Nodalia, crate::theme::ThemeKind::NodaliaLight] {
+        let mut app = app();
+        app.ui.theme = theme;
+        app.ui.panels.rail = true;
+        let mut ready = false;
+        let mut h = Harness::builder().with_size(vec2(1280.0, 800.0)).wgpu().build_ui_state(
+            move |ui, app: &mut LienzoApp| {
+                if !ready {
+                    LienzoApp::setup_context(ui.ctx(), theme);
+                    ready = true;
+                    return;
+                }
+                ui.painter().rect_filled(ui.max_rect(), 0.0, frame);
+                crate::panels::dock_panel(app, ui);
+            },
+            app,
+        );
+        h.run_steps(5);
+        let panel = allocated_dock(&h);
+        let image = h.render().unwrap();
+        let ppp = image.width() as f32 / 1280.0;
+        let at = |x: f32, y: f32| image.get_pixel((x * ppp) as u32, (y * ppp) as u32).0[..3].to_vec();
+        let rgb = |c: egui::Color32| vec![c.r(), c.g(), c.b()];
+        let gap = crate::theme::ISLAND_GAP;
+        let rail_w = 44.0;
+        let t = crate::theme::Tokens::get(&h.ctx);
+        let island = panel.left() + gap;
+        assert_eq!(at(island + rail_w / 2.0, panel.bottom() - 40.0), rgb(t.chrome), "{theme:?}: the rail island is filled with the chrome colour");
+        assert_eq!(at(panel.left() + gap / 2.0, panel.center().y), rgb(frame), "{theme:?}: a gap between the toolbox and the rail");
+        assert_eq!(at(island + rail_w + gap / 2.0, panel.center().y), rgb(frame), "{theme:?}: a gap between the rail and the dock");
+        assert_eq!(at(island + 1.0, panel.top() + 1.0), rgb(frame), "{theme:?}: the rail island has rounded corners");
+    }
+}
+
 #[test]
 fn escape_cancels_the_first_drag_without_replacing_the_legacy_workspace() {
     let mut h = harness(app(), vec2(1280.0, 800.0));

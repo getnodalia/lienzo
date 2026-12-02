@@ -29,7 +29,11 @@ pub fn dock_panel(app: &mut LienzoApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     let (rail_w, _) = rail_widths(t.pro);
     let rail_shown = app.ui.panels.rail;
-    let rw = if rail_shown { rail_w } else { 0.0 };
+    // In Nodalia everything beside the dock is an island with a gap on each side, as in the
+    // standard layout: the rail's slot is its island and a gap on both sides, and without a rail
+    // the dock keeps one gap from the toolbox.
+    let gap = if t.islands() { crate::theme::ISLAND_GAP } else { 0.0 };
+    let rw = if rail_shown { rail_w + 2.0 * gap } else { gap };
     let content = ui.available_rect_before_wrap();
     let range = crate::panels::dock_width_range(content.width());
     // The dock must leave the toolbox and the canvas's 200-point minimum room: the standard
@@ -46,16 +50,11 @@ pub fn dock_panel(app: &mut LienzoApp, ui: &mut egui::Ui) {
         // Nothing to resize or draw in the dock column, but Studio draws its floating Properties
         // group from the docking pass: keep that pass, on the full remaining area, with no column.
         if rail_shown {
-            crate::direction::end_panel("dock-column").resizable(false).show_separator_line(false).exact_size(rw).frame(egui::Frame::NONE.fill(t.chrome)).show(
-                ui,
-                |ui| {
-                    ui.spacing_mut().item_spacing.x = 0.0;
-                    let rect = ui.max_rect();
-                    let inner = rect.shrink2(egui::vec2(4.0, 8.0));
-                    let mut rail_ui = ui.new_child(egui::UiBuilder::new().max_rect(inner));
-                    rail_body(app, &mut rail_ui, &t);
-                },
-            );
+            crate::direction::end_panel("dock-column").resizable(false).show_separator_line(false).exact_size(rw).frame(egui::Frame::NONE).show(ui, |ui| {
+                ui.spacing_mut().item_spacing.x = 0.0;
+                let slot = ui.max_rect();
+                rail_in_slot(app, ui, &t, slot);
+            });
         }
         crate::panels::clear_dock_edge_drag(ui.ctx());
         // A child that does not consume the parent's layout space: the docking pass still draws
@@ -121,74 +120,82 @@ pub fn dock_panel(app: &mut LienzoApp, ui: &mut egui::Ui) {
             panel_w = (actual + rw).clamp(lower, upper);
         }
     }
-    let panel =
-        crate::direction::end_panel("dock-column").resizable(false).show_separator_line(false).exact_size(panel_w).frame(egui::Frame::NONE.fill(t.card)).show(
-            ui,
-            |ui| {
-                ui.spacing_mut().item_spacing.x = 0.0;
-                let height = ui.available_height();
-                let mut dock_rect = ui.max_rect();
+    // The dock's groups are cards standing on the window frame in Nodalia; a fill behind them
+    // would merge them into one slab.
+    let column_fill = if t.islands() { egui::Color32::TRANSPARENT } else { t.card };
+    let panel = crate::direction::end_panel("dock-column")
+        .resizable(false)
+        .show_separator_line(false)
+        .exact_size(panel_w)
+        .frame(egui::Frame::NONE.fill(column_fill))
+        .show(ui, |ui| {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            let height = ui.available_height();
+            let mut dock_rect = ui.max_rect();
+            if rw > 0.0 {
+                // The rail (or, without one, the gap) sits between the dock (at the window
+                // edge) and the toolbox, with the chrome fill and inset the standalone rail
+                // panel gives it.
+                let slot = if crate::direction::is_rtl() {
+                    egui::Rect::from_min_size(egui::pos2(dock_rect.right() - rw, dock_rect.top()), egui::vec2(rw, height))
+                } else {
+                    egui::Rect::from_min_size(dock_rect.min, egui::vec2(rw, height))
+                };
                 if rail_shown {
-                    // The rail sits between the dock (at the window edge) and the toolbox, with the
-                    // chrome fill and inset the standalone rail panel gives it.
-                    let rail_rect = if crate::direction::is_rtl() {
-                        egui::Rect::from_min_size(egui::pos2(dock_rect.right() - rw, dock_rect.top()), egui::vec2(rw, height))
-                    } else {
-                        egui::Rect::from_min_size(dock_rect.min, egui::vec2(rw, height))
-                    };
-                    ui.painter().rect_filled(rail_rect, 0.0, t.chrome);
-                    ui.allocate_rect(rail_rect, egui::Sense::hover());
-                    let inner = rail_rect.shrink2(egui::vec2(4.0, 8.0));
-                    let mut rail_ui = ui.new_child(egui::UiBuilder::new().max_rect(inner));
-                    rail_body(app, &mut rail_ui, &t);
-                    if crate::direction::is_rtl() {
-                        dock_rect.max.x = rail_rect.left();
-                    } else {
-                        dock_rect.min.x = rail_rect.right();
-                    }
+                    ui.allocate_rect(slot, egui::Sense::hover());
+                    rail_in_slot(app, ui, &t, slot);
                 }
-                let mut dock_ui = ui.new_child(egui::UiBuilder::new().max_rect(dock_rect));
-                // The docking pass also renders floating windows (Studio floats Properties over the
-                // canvas), so it runs even when the dock column itself is empty.
-                crate::panel_docking::show_dock(app, &mut dock_ui);
-                // Block the docking layout's column-edge handle at the dock's content edge. It is
-                // registered before the resize handle so the handle wins where they overlap when the
-                // rail is hidden and both edges coincide; one point either side keeps tab strips and
-                // scrollbars clear.
-                let dock_edge = if crate::direction::is_rtl() { dock_rect.right() } else { dock_rect.left() };
-                let cover = egui::Rect::from_min_max(egui::pos2(dock_edge - 1.0, dock_rect.top()), egui::pos2(dock_edge + 1.0, dock_rect.bottom()));
-                let _ = ui.interact(cover, egui::Id::unique("dock-content-edge"), egui::Sense::click_and_drag());
-                // The panel's inner edge (between the toolbox and the rail) is the resize handle.
-                let panel_rect = ui.max_rect();
-                let panel_edge = if crate::direction::is_rtl() { panel_rect.right() } else { panel_rect.left() };
-                let handle = egui::Rect::from_min_max(egui::pos2(panel_edge - 4.0, panel_rect.top()), egui::pos2(panel_edge + 4.0, panel_rect.bottom()));
-                // A locked workspace, an empty dock (nothing to resize), a modal dialog or a disabled
-                // UI leaves the handle inert.
-                let sense = if resizable { egui::Sense::drag() } else { egui::Sense::hover() };
-                let response = ui.interact(handle, egui::Id::unique("dock-edge-handle"), sense);
-                // The bar is always visible, on the foreground layer so no panel, rail or dock
-                // content can hide it; it brightens under the pointer.
-                let active = resizable && (response.hovered() || response.dragged());
-                if active {
-                    ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeHorizontal);
+                if crate::direction::is_rtl() {
+                    dock_rect.max.x = slot.left();
+                } else {
+                    dock_rect.min.x = slot.right();
                 }
-                let line = egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("dock-edge-line"));
-                // The theme's separator colour at rest, the accent while the edge is hovered or
-                // dragged: a dark divider that lights up, not a permanently lit bar.
+            }
+            let mut dock_ui = ui.new_child(egui::UiBuilder::new().max_rect(dock_rect));
+            // The docking pass also renders floating windows (Studio floats Properties over the
+            // canvas), so it runs even when the dock column itself is empty.
+            crate::panel_docking::show_dock(app, &mut dock_ui);
+            // Block the docking layout's column-edge handle at the dock's content edge. It is
+            // registered before the resize handle so the handle wins where they overlap when the
+            // rail is hidden and both edges coincide; one point either side keeps tab strips and
+            // scrollbars clear.
+            let dock_edge = if crate::direction::is_rtl() { dock_rect.right() } else { dock_rect.left() };
+            let cover = egui::Rect::from_min_max(egui::pos2(dock_edge - 1.0, dock_rect.top()), egui::pos2(dock_edge + 1.0, dock_rect.bottom()));
+            let _ = ui.interact(cover, egui::Id::unique("dock-content-edge"), egui::Sense::click_and_drag());
+            // The panel's inner edge (between the toolbox and the rail) is the resize handle.
+            let panel_rect = ui.max_rect();
+            // In Nodalia the edge is the middle of the gap beside the toolbox.
+            let panel_edge = if crate::direction::is_rtl() { panel_rect.right() - gap / 2.0 } else { panel_rect.left() + gap / 2.0 };
+            let handle = egui::Rect::from_min_max(egui::pos2(panel_edge - 4.0, panel_rect.top()), egui::pos2(panel_edge + 4.0, panel_rect.bottom()));
+            // A locked workspace, an empty dock (nothing to resize), a modal dialog or a disabled
+            // UI leaves the handle inert.
+            let sense = if resizable { egui::Sense::drag() } else { egui::Sense::hover() };
+            let response = ui.interact(handle, egui::Id::unique("dock-edge-handle"), sense);
+            // The bar is always visible, on the foreground layer so no panel, rail or dock
+            // content can hide it; it brightens under the pointer.
+            let active = resizable && (response.hovered() || response.dragged());
+            if active {
+                ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeHorizontal);
+            }
+            let line = egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("dock-edge-line"));
+            // The theme's separator colour at rest, the accent while the edge is hovered or
+            // dragged: a dark divider that lights up, not a permanently lit bar.
+            // Islands stand apart on their own: no divider between them at rest.
+            if active || !t.islands() {
                 let color = if active { t.accent } else { t.separator };
                 ui.ctx().layer_painter(line).vline(panel_edge, panel_rect.y_range(), Stroke::new(1.0, color));
-                if response.drag_started() {
-                    let start_x = response.interact_pointer_pos().map_or(panel_edge, |pos| pos.x);
-                    ui.ctx().data_mut(|d| d.insert_temp(drag_id, (start_x, panel_w, generation)));
-                }
-                if response.dragged() {
-                    ui.ctx().request_repaint();
-                }
-                if response.drag_stopped() {
-                    ui.ctx().data_mut(|d| d.remove::<(f32, f32, u64)>(drag_id));
-                }
-            },
-        );
+            }
+            if response.drag_started() {
+                let start_x = response.interact_pointer_pos().map_or(panel_edge, |pos| pos.x);
+                ui.ctx().data_mut(|d| d.insert_temp(drag_id, (start_x, panel_w, generation)));
+            }
+            if response.dragged() {
+                ui.ctx().request_repaint();
+            }
+            if response.drag_stopped() {
+                ui.ctx().data_mut(|d| d.remove::<(f32, f32, u64)>(drag_id));
+            }
+        });
     crate::panel_docking::record::dock_panel_rect(ui.ctx(), panel.response.rect);
     crate::dock::persist(app, ui.ctx());
     crate::color_panel_ui::persist(app);
@@ -249,6 +256,17 @@ fn rail(app: &mut LienzoApp, ui: &mut egui::Ui, t: &Tokens) {
         .exact_size(rw + gap)
         .frame(frame)
         .show(ui, |ui| rail_body(app, ui, t));
+}
+
+/// The rail drawn into `slot`, the room the dock-edge layout gives it: in Nodalia a rounded island
+/// of its own with a gap of [`crate::theme::ISLAND_GAP`] on each side, as the standard layout draws
+/// it; elsewhere a flat strip.
+fn rail_in_slot(app: &mut LienzoApp, ui: &mut egui::Ui, t: &Tokens, slot: egui::Rect) {
+    let island = if t.islands() { slot.shrink2(egui::vec2(crate::theme::ISLAND_GAP, 0.0)) } else { slot };
+    let radius = if t.islands() { crate::theme::ISLAND_RADIUS } else { 0.0 };
+    ui.painter().rect_filled(island, radius, t.chrome);
+    let mut rail_ui = ui.new_child(egui::UiBuilder::new().max_rect(island.shrink2(egui::vec2(4.0, 8.0))));
+    rail_body(app, &mut rail_ui, t);
 }
 
 /// The rail's buttons, without the panel that normally holds them.
