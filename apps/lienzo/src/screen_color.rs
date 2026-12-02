@@ -124,7 +124,7 @@ fn root_icc_profile<C: x11rb::connection::RequestConnection>(conn: &C, root: u32
 #[cfg(target_os = "linux")]
 fn capture(wayland: bool, scale: f32, stop: &std::sync::atomic::AtomicBool, placements: &[Placement]) -> Result<Capture, String> {
     if wayland {
-        return portal(stop);
+        return zbus::block_on(portal(stop));
     }
     use x11rb::{
         connection::Connection,
@@ -200,38 +200,33 @@ fn capture(wayland: bool, scale: f32, stop: &std::sync::atomic::AtomicBool, plac
     Ok(Capture::Images(images))
 }
 #[cfg(target_os = "linux")]
-fn portal(stop: &std::sync::atomic::AtomicBool) -> Result<Capture, String> {
+async fn portal(stop: &std::sync::atomic::AtomicBool) -> Result<Capture, String> {
     use std::collections::HashMap;
-    use zbus::{
-        blocking::Proxy,
-        zvariant::{OwnedObjectPath, OwnedValue, Value},
-    };
-    let conn = zbus::blocking::connection::Builder::session()
-        .map_err(|e| e.to_string())?
-        .method_timeout(std::time::Duration::from_secs(10))
-        .build()
-        .map_err(|e| e.to_string())?;
+    use zbus::{OwnedObjectPath, OwnedVariant as OwnedValue, Proxy, Variant as Value};
+    let conn = zbus::connection::Builder::session().method_timeout(std::time::Duration::from_secs(10)).build().await.map_err(|e| e.to_string())?;
     let unique = conn.unique_name().ok_or("Portal connection has no unique name")?.as_str().trim_start_matches(':').replace('.', "_");
     let token = format!("lienzo_{}", std::process::id());
     let path = format!("/org/freedesktop/portal/desktop/request/{unique}/{token}");
-    let request = Proxy::new(&conn, "org.freedesktop.portal.Desktop", path.as_str(), "org.freedesktop.portal.Request").map_err(|e| e.to_string())?;
+    let request = Proxy::new(&conn, "org.freedesktop.portal.Desktop", path.as_str(), "org.freedesktop.portal.Request").await.map_err(|e| e.to_string())?;
     use futures_lite::StreamExt;
-    let mut replies = futures_lite::future::block_on(request.inner().receive_signal("Response")).map_err(|e| e.to_string())?;
+    let mut replies = request.receive_signal("Response").await.map_err(|e| e.to_string())?;
     let screenshot = Proxy::new(&conn, "org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Screenshot")
+        .await
         .map_err(|e| e.to_string())?;
     let options: HashMap<&str, Value<'_>> = HashMap::from([("handle_token", Value::from(token.as_str()))]);
     let _handle: OwnedObjectPath =
-        screenshot.call("PickColor", &("", options)).map_err(|e| format!("The desktop portal does not support color picking: {e}"))?;
+        screenshot.call("PickColor", &("", options)).await.map_err(|e| format!("The desktop portal does not support color picking: {e}"))?;
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
     let reply = loop {
         if stop.load(std::sync::atomic::Ordering::Relaxed) || std::time::Instant::now() >= deadline {
-            let _: Result<(), _> = request.call("Close", &());
+            let _: Result<(), _> = request.call("Close", &()).await;
             return Ok(Capture::Color(None));
         }
-        let next = futures_lite::future::block_on(futures_lite::future::race(async { Some(replies.next().await) }, async {
+        let next = futures_lite::future::race(async { Some(replies.next().await) }, async {
             async_io::Timer::after(std::time::Duration::from_millis(50)).await;
             None
-        }));
+        })
+        .await;
         if let Some(message) = next {
             break message.ok_or("The desktop color picker closed without a result")?;
         }
@@ -244,7 +239,7 @@ fn portal(stop: &std::sync::atomic::AtomicBool) -> Result<Capture, String> {
         return Err("The desktop color picker could not sample this screen".into());
     }
     let value = values.get("color").ok_or("Desktop picker returned no color")?;
-    let (r, g, b): (f64, f64, f64) = value.try_clone().map_err(|e| e.to_string())?.try_into().map_err(|e: zbus::zvariant::Error| e.to_string())?;
+    let (r, g, b): (f64, f64, f64) = value.try_clone().map_err(|e| e.to_string())?.try_into().map_err(|e: zbus::wire::Error| e.to_string())?;
     if [r, g, b].iter().any(|v| !v.is_finite() || !(0.0..=1.0).contains(v)) {
         return Err("Desktop picker returned an invalid color".into());
     }
