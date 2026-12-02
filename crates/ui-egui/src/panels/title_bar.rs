@@ -86,7 +86,7 @@ pub fn title_bar(app: &mut LienzoApp, ui: &mut egui::Ui) {
                 }
                 // With the macOS menu bar the menus are at the top of the screen instead. Either way
                 // this is the menus' inner edge, facing the title.
-                let menus_end = if app.services.native_menu.is_some() {
+                let menus_end = if app.services.native_menu.as_ref().is_some_and(|m| m.shown()) {
                     if rtl { ui.cursor().right() } else { ui.cursor().left() }
                 } else {
                     crate::menus::menu_bar(app, ui)

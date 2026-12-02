@@ -3953,6 +3953,7 @@ dependencies = [
  "lienzo-ui-egui",
  "log",
  "muda",
+ "nodalia-global-menu",
  "nodalia-update",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
@@ -4822,6 +4823,15 @@ source = "git+https://github.com/getnodalia/foundation?rev=6db9b8e114917c0f9c046
 name = "nodalia-fonts-build"
 version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=6db9b8e114917c0f9c046e431efa0f9f7eb9beb1#6db9b8e114917c0f9c046e431efa0f9f7eb9beb1"
+
+[[package]]
+name = "nodalia-global-menu"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=a1b8db9bbabdfea3767387c6e4f9fe5b8b1d16c9#a1b8db9bbabdfea3767387c6e4f9fe5b8b1d16c9"
+dependencies = [
+ "serde",
+ "zbus 5.19.0",
+]
 
 [[package]]
 name = "nodalia-i18n"
