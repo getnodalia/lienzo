@@ -138,6 +138,13 @@ def main():
     ap.add_argument("--cli", default="target/debug/lienzo-cli")
     ap.add_argument("--keep")
     args = ap.parse_args()
+    # Both are developer-supplied; resolve them so no value can pass for an option.
+    cli = Path(args.cli).resolve()
+    if not cli.is_file():
+        ap.error(f"--cli {args.cli} is not a file (run `cargo build -p lienzo-cli` first)")
+    args.cli = str(cli)
+    if args.keep:
+        args.keep = str(Path(args.keep).resolve())
     tmpdir = tempfile.TemporaryDirectory() if not args.keep else None
     tmp = Path(args.keep) if args.keep else Path(tmpdir.name)
     tmp.mkdir(parents=True, exist_ok=True)
