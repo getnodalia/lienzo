@@ -42,6 +42,13 @@ what an agent can't finish alone.
 ### G1. PSD fidelity and Photoshop acceptance
 - **Done 2026-10-23 (#8940):** Filter Gallery Halftone Pattern preserves size, contrast and dot/circle/line through PSD/PSB import/export, with the reference application's descriptor keys (`HlSz`, `Cntr`, `ScrT`). Malformed descriptors stay verbatim. Other unsupported gallery effects remain opaque on import or produce an export warning.
 - **Average (2026-10-23):** the existing `Avrg` PSD mapping now has an executable smart-filter path. [Focused tests](average-filter.md#smart-filters) cover the command and re-rendering after discarding cached pixels; the local Photoshop RGB8 oracle is opt-in and does not change corpus floors. Broader filter parity remains open.
+- **Cross-checked with independent readers (2026-12-03):** `scripts/psd-cross-check.py` opens the PSD/PSB files we write
+  (RGB, Gray, CMYK and Lab at 8, 16 and 32 bits, with layers, masks, groups, text, adjustments and effects) in
+  psd-tools and ImageMagick and compares their merged image with our own rendering, and `scripts/psd-import-check.py`
+  does the reverse with 152 files those tools write (sizes down to 1 × 1, alpha, 8/16 bit, none/RLE/ZIP compression,
+  layers off the canvas): 0 differences. Neither is Photoshop, so FILE-216-4 stays open. Open in the corpus: effects
+  (Bevel & Emboss with a large size, as in `layer_comps`), per-range Hue/Saturation, text and the anti-aliasing of
+  thin vector shapes.
 - **Missing:** PSDs we write are not always accepted by Photoshop, and Photoshop-authored files
   don't always render as Photoshop renders them.
 - **Partial (2026-10-15, #5972 A1):** `GdFl` noise fills render when all three RGB ranges are

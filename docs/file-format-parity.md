@@ -152,6 +152,7 @@ The original reference entry retains its source date and historical totals; curr
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-03 | minor | PSD/PSB written by Lienzo and by psd-tools and ImageMagick are cross-checked in both directions (`scripts/psd-cross-check.py`, `scripts/psd-import-check.py`); a gradient fill layer with no vector path lays out over the canvas as in Photoshop (psd-tools `vector-mask2`: 91% → 4% of pixels off); no estimate changed |
 | 2026-11-13 | minor | Native documents are saved as `.lienzo`; `.pcraft` files from earlier versions still open, File › Save writes them back under their own name and Save As offers `.lienzo`. The bytes are unchanged |
 | 2026-11-07 | minor | Fujifilm compressed RAF (lossless and lossy, X-Trans and Bayer) decodes instead of falling back to the embedded JPEG preview (#7377) |
 | 2026-11-07 | minor | Photoshop PDF read: pages import as raster artboards through the shared nodalia-pdf (Hayro) renderer, up to 16 pages, 8192 px per side and 64M px per page; editable text/vectors and PDFium are gone. Write is unchanged. |
