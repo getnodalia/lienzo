@@ -44,6 +44,8 @@ mod gpu_startup;
 #[cfg(target_os = "linux")]
 mod icon_theme;
 mod launch_args;
+#[cfg(target_os = "linux")]
+mod linux_menu;
 #[cfg(target_os = "macos")]
 mod mac_menu;
 #[cfg(target_os = "macos")]
@@ -623,7 +625,13 @@ fn main() -> eframe::Result {
                     app.services.native_menu = mac_menu::install(&cc.egui_ctx, &app);
                 }
             }
-            #[cfg(not(target_os = "macos"))]
+            // Linux: the desktop's global menu, when it has one (the window draws its menus until
+            // the desktop takes them).
+            #[cfg(target_os = "linux")]
+            if !in_window_menus {
+                app.services.native_menu = linux_menu::install(&cc.egui_ctx, &app);
+            }
+            #[cfg(not(any(target_os = "macos", target_os = "linux")))]
             let _ = in_window_menus;
             // Files from later launches (Explorer, file managers) open here as new tabs.
             #[cfg(not(target_os = "macos"))]

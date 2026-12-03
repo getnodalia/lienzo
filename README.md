@@ -1,9 +1,9 @@
 <div align="center">
   <a href="https://getnodalia.com">
-    <img src="https://raw.githubusercontent.com/danielmigueltejedor/nodalia-web/main/assets/brand/nodalia-wordmark-badge.svg" width="150" alt="Nodalia">
+    <img src="https://raw.githubusercontent.com/getnodalia/nodalia-web/main/assets/brand/nodalia-wordmark-badge.svg" width="150" alt="Nodalia">
   </a>
   <br><br>
-  <img src="https://raw.githubusercontent.com/danielmigueltejedor/lienzo/nodalia/assets/app-icon/hicolor/512x512/apps/dev.danielmiguelt.Lienzo.png" width="192" alt="Lienzo">
+  <img src="https://raw.githubusercontent.com/getnodalia/lienzo/nodalia/assets/app-icon/hicolor/512x512/apps/dev.danielmiguelt.Lienzo.png" width="192" alt="Lienzo">
   <h1>Lienzo</h1>
   <p><strong>The image editor of the Nodalia suite.</strong></p>
 
@@ -68,7 +68,7 @@ Move · Artboard · Rectangular and Elliptical Marquee · Single Row Marquee · 
 You need a recent stable Rust toolchain.
 
 ```bash
-git clone https://github.com/danielmigueltejedor/lienzo.git
+git clone https://github.com/getnodalia/lienzo.git
 cd lienzo
 cargo run --release -p lienzo
 ```

@@ -90,6 +90,8 @@ x11rb = { version = "=0.14.0", default-features = false, features = ["image", "r
 # Clipboard images in types other than PNG on Wayland (`services.rs`, #2546): arboard asks for
 # image/png only. Already in Cargo.lock (arboard's wayland-data-control); pinned exactly.
 wl-clipboard-rs = { version = "=0.9.5", default-features = false }
+# The desktop's global menu (top bar), shared by the Nodalia apps.
+nodalia-global-menu = { git = "https://github.com/getnodalia/nodalia-design", rev = "a1b8db9bbabdfea3767387c6e4f9fe5b8b1d16c9" }
 # Wayland desktop color selection through the existing XDG portal transport.
 zbus = "=6.6.0"
 # Caption button glyphs from the desktop's icon theme (`caption_style.rs`): SVG paths only, no

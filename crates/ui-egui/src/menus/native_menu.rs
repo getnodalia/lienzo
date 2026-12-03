@@ -638,6 +638,14 @@ pub fn lienzo_layout(items: &[MenuItem], lang: Lang, language: &str) -> Layout {
     layout
 }
 
+/// The menus as the in-window bar draws them, for a desktop's global menu (Linux): no app menu,
+/// no Mac roles, in the UI language.
+pub fn plain_layout(items: &[MenuItem], lang: Lang) -> Layout {
+    let mut bar = from_items(&crate::menus::TOP_MENUS, items);
+    translate(&mut bar, lang);
+    Layout { bar, clashes: Vec::new() }
+}
+
 /// Build native menus against effective dispatch ownership, including alternate shortcuts
 /// and commands without menu items. AppKit must not consume a saved creative shortcut.
 pub fn app_layout(app: &LienzoApp, items: &[MenuItem], lang: Lang, language: &str) -> Layout {
@@ -693,6 +701,11 @@ pub trait Backend {
     /// Events since the last call. Platform items (Hide, Services, Zoom, …) are handled by the
     /// backend and not reported.
     fn drain(&mut self) -> Vec<Event>;
+    /// Whether the desktop shows this menu. When it doesn't (a Linux desktop with no global
+    /// menu, or one that went away), the window draws its own menus. macOS always shows it.
+    fn shown(&self) -> bool {
+        true
+    }
 }
 
 /// The native menu bar, while Lienzo uses one (the in-window menus are hidden then).
@@ -709,6 +722,11 @@ pub struct NativeMenu {
 impl NativeMenu {
     pub fn new(backend: Box<dyn Backend>) -> NativeMenu {
         NativeMenu { backend, state: None, clicks: Vec::new(), dirty: true, logged: false }
+    }
+
+    /// Whether the desktop draws the menus, so the window leaves them out.
+    pub fn shown(&self) -> bool {
+        self.backend.shown()
     }
 
     /// Before egui sees this frame's input: key equivalents become the key presses they were,
@@ -772,7 +790,7 @@ pub fn sync(app: &mut LienzoApp, ctx: &egui::Context) {
     for it in &mut items {
         it.enabled &= crate::menus::modal_allows(app, &it.id);
     }
-    let layout = app_layout(app, &items, lang, &app.session.prefs().interface.language);
+    let layout = if cfg!(target_os = "macos") { app_layout(app, &items, lang, &app.session.prefs().interface.language) } else { plain_layout(&items, lang) };
     let Some(menu) = app.services.native_menu.as_mut() else { return };
     if !menu.logged {
         for c in &layout.clashes {
