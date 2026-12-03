@@ -31,6 +31,19 @@
         "digest"
       ],
       "enabled": false
+    },
+    {
+      "description": "The Linux package build runs on the oldest glibc we support; a newer runner makes the AppImage need a newer libc than Debian 12 and Ubuntu 22.04/24.04 have.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchFileNames": [
+        ".github/workflows/release-linux.yml"
+      ],
+      "matchDepNames": [
+        "ubuntu"
+      ],
+      "enabled": false
     }
   ]
 }
