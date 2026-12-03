@@ -1059,6 +1059,26 @@ Nothing here is ever committed to this repository.
 - The third-party sets (psd-tools, ag-psd, PngSuite) are fetched from their upstreams the same way
   and are never copied into this repository.
 
+## Cross-checking PSDs with other readers
+
+Neither side of this needs Photoshop. `scripts/psd-cross-check.py` opens PSD/PSB files in
+psd-tools (`topil(apply_icc=False)`, so both sides compare raw document numbers) and ImageMagick
+and compares their merged image with our own rendering; `scripts/psd-import-check.py` writes files
+with those tools (sizes from 1 × 1, alpha, 8/16 bit, none/RLE/ZIP compression, layers off the
+canvas) and compares what `lienzo-cli convert` reads. Install psd-tools, Pillow and numpy in a
+virtualenv, then:
+
+```sh
+D=$(mktemp -d)
+LIENZO_PSD_DUMP_DIR=$D cargo test -p lienzo-io --test it dump_generated_psds_for_external_readers -- --ignored
+python3 scripts/psd-cross-check.py $D
+cargo build -p lienzo-cli && python3 scripts/psd-import-check.py
+```
+
+`dump_flatten_of_files` (`LIENZO_PSD_FILES=a.psd:b.psd`) writes our rendering of any file for a
+side-by-side picture against Photoshop's merged image. CMYK and Lab differ by design in the
+readers' own conversions, so those comparisons are informational.
+
 ## PSD write recipes
 
 The PSD write oracle exercises actual edits before export. The recipe runner opens each
