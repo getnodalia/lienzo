@@ -678,3 +678,17 @@ fn flatten_interrupt_stops_during_preparation() {
     assert_eq!(polls.load(Ordering::Relaxed), 6);
     assert_eq!(flatten::flatten_path_with(&path, DEFAULT_TOLERANCE, &Interrupt::NONE), Some(flatten_path(&path, DEFAULT_TOLERANCE)));
 }
+
+#[test]
+fn gradient_on_a_shape_without_a_path_lays_out_over_the_frame() {
+    // Photoshop's gradient fill layer with an empty ("reveal all") vector mask: the gradient
+    // spans the canvas rather than a degenerate 1 × 1 box at the origin.
+    let sh = ShapeLayer {
+        path: Path { inverted: true, ..Path::default() },
+        fill: Some(Fill::gradient(vec![(0.0, Color::BLACK), (1.0, Color::WHITE)], 0.0, 1.0, lienzo_doc::GradientStyle::Linear, false)),
+        ..Default::default()
+    };
+    let canvas = Rect::new(0, 0, 100, 10);
+    let rgba = CompiledShape::new(&sh, DEFAULT_TOLERANCE, canvas).render_rgba(canvas);
+    assert!(rgba[0][0] < 0.02 && rgba[99][0] > 0.98 && (rgba[50][0] - 0.505).abs() < 0.02, "{} {} {}", rgba[0][0], rgba[50][0], rgba[99][0]);
+}
