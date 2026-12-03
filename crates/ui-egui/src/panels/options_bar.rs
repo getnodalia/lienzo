@@ -81,6 +81,7 @@ pub fn options_bar(app: &mut LienzoApp, ui: &mut egui::Ui) {
     let (frame, gap) = crate::theme::island(&t, t.chrome, egui::Margin::symmetric(if t.islands() { 14 } else { 10 }, 0), crate::theme::Gap::Bottom);
     egui::Panel::top("options_bar").exact_size(options_bar_height(t.pro, narrow) + gap).show_separator_line(!t.islands()).frame(frame).show(ui, |ui| {
         ui.style_mut().spacing.scroll = egui::style::ScrollStyle { bar_width: 4.0, ..egui::style::ScrollStyle::floating() };
+        ui.style_mut().spacing.scroll.kinetic.rubber_band = false;
         egui::ScrollArea::horizontal().id_salt("tool-options").auto_shrink([false, false]).show(ui, |ui| {
             // Font ink can extend beyond its advance width at fractional positions.
             // Include its gutter in the container layout, including right-aligned actions.
