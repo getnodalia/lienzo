@@ -5,7 +5,7 @@ default-members = ["crates/*", "apps/lienzo", "apps/lienzo-cli", "xtask"]
 exclude = ["vendor/nodalia-ui"]
 
 [workspace.package]
-version = "0.5.1"
+version = "0.5.2"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
@@ -48,7 +48,7 @@ nodalia-docpath = { version = "0.1.0", git = "https://github.com/getnodalia/foun
 nodalia-jpeg = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }
 nodalia-lienzo-format = { git = "https://github.com/getnodalia/foundation", rev = "00d3395e4a43dc1545938e9da9ea4a032bc9a158" }
 # In-app updates (check GitHub Releases, verify, replace the AppImage or the macOS app, restart).
-nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "114848a2ff1a7c29c9a5432fb12e955fbe0aeef2", features = ["egui"] }
+nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", features = ["egui"] }
 thiserror = "2"
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
