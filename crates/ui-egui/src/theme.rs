@@ -1318,6 +1318,8 @@ pub fn apply(ctx: &egui::Context, kind: ThemeKind) {
             scroll.floating_width = 4.0;
         }
         s.spacing.scroll = scroll;
+        // Lists and side bars stop at their ends: no stretching past the top or bottom on a trackpad.
+        s.spacing.scroll.kinetic.rubber_band = false;
         s.spacing.tooltip_width = 280.0;
     });
     // egui selects its style branch using OS appearance, independently of Lienzo's fixed
