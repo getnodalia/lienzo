@@ -16,7 +16,7 @@ command -v resvg >/dev/null || { echo "error: resvg not found (brew install resv
 
 # The artwork is a full-bleed 512-unit tile (rx=112). macOS icons pad it to Apple's 824/1024 body
 # grid (transparent margin). Windows and Linux use the whole tile, so their corners are as round
-# as the other Craft apps' (#4478).
+# as the other Nodalia apps' (#4478).
 grep -q 'viewBox="0 0 512 512"' "$SVG" || { echo "error: expected viewBox=\"0 0 512 512\" in $SVG" >&2; exit 1; }
 MAC="$TMP/mac.svg"
 sed 's/viewBox="0 0 512 512"/viewBox="-62 -62 636 636"/' "$SVG" >"$MAC"

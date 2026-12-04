@@ -110,7 +110,7 @@ pixel and file-decoding crates kept at speed) plus `wasm-opt -Oz`, and stores th
 
 All URLs in `index.html` are relative (`public_url = "./"` in `apps/lienzo-web/Trunk.toml`),
 so the site works at a domain root (`https://example.com/`), under a prefix
-(`https://example.com/tools/photocraft/`) and from a CDN bucket. The asset names carry a content
+(`https://example.com/tools/lienzo/`) and from a CDN bucket. The asset names carry a content
 hash, so they can be cached forever. `index.html`, `app/lienzo-web.js` and `app/parts.txt` keep
 their names and need revalidation.
 
@@ -192,7 +192,7 @@ fetches them with `fetch()`, so a Content Security Policy needs them allowed by 
 
 ```html
 <iframe
-  src="https://example.com/photocraft/"
+  src="https://example.com/lienzo/"
   title="Lienzo image editor"
   style="width: 100%; height: 720px; border: 0;"
   allow="fullscreen; clipboard-read; clipboard-write"
@@ -222,6 +222,6 @@ Lienzo renders with wgpu. It uses **WebGPU** when the browser has it and falls b
 | `?webgl` | Force the WebGL2 backend (useful when a WebGPU driver misbehaves) |
 | `?cpu` | Force the CPU canvas path (slowest, most compatible) |
 
-For example: `<iframe src="https://example.com/photocraft/?webgl" ...>`.
+For example: `<iframe src="https://example.com/lienzo/?webgl" ...>`.
 
 A browser with neither WebGPU nor WebGL2 gets a message in place of the app.
