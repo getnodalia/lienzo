@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-  <?ifndef HasCraftFontLicences ?>
-  <?define HasCraftFontLicences=0 ?>
+  <?ifndef HasNodaliaFontLicences ?>
+  <?define HasNodaliaFontLicences=0 ?>
   <?endif?>
   <Package Name="Lienzo" Manufacturer="Nodalia" Version="$(var.Version)" UpgradeCode="9FCCBAB3-88D1-42AD-936C-04ABB215AE82" Scope="perUserOrMachine" Compressed="yes" Language="1033">
     <SummaryInformation Description="Lienzo image editor" Manufacturer="Nodalia" />
@@ -15,12 +15,12 @@
          .exe need an .exe icon identifier (ICE50), even when the source is an ICO. -->
     <Icon Id="LienzoIcon.exe" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="LienzoIcon.exe" />
-    <Property Id="ARPURLINFOABOUT" Value="https://getartcraft.com/apps/photocraft" />
-    <Property Id="ARPURLUPDATEINFO" Value="https://getartcraft.com/apps/photocraft" />
-    <Property Id="ARPHELPLINK" Value="https://discord.gg/artcraft" />
+    <Property Id="ARPURLINFOABOUT" Value="https://getnodalia.com/lienzo" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://getnodalia.com/lienzo" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/getnodalia/lienzo/issues" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
-      <Directory Id="CraftSuiteFolder" Name="Nodalia">
+      <Directory Id="NodaliaSuiteFolder" Name="Nodalia">
         <Directory Id="INSTALLFOLDER" Name="Lienzo" />
       </Directory>
     </StandardDirectory>
@@ -29,8 +29,8 @@
     <!-- An upgrade installs where the user put the previous version (written by LienzoApp). -->
 
     <Feature Id="Main" Title="Lienzo" Level="1">
-      <?if $(var.HasCraftFontLicences) = 1 ?>
-      <ComponentGroupRef Id="CraftFontLicences" />
+      <?if $(var.HasNodaliaFontLicences) = 1 ?>
+      <ComponentGroupRef Id="NodaliaFontLicences" />
       <?endif?>
       <ComponentGroupRef Id="LienzoFiles" />
     </Feature>
@@ -61,8 +61,8 @@
   </Package>
 
   <Fragment>
-    <?if $(var.HasCraftFontLicences) = 1 ?>
-    <ComponentGroup Id="CraftFontLicences" Directory="INSTALLFOLDER">
+    <?if $(var.HasNodaliaFontLicences) = 1 ?>
+    <ComponentGroup Id="NodaliaFontLicences" Directory="INSTALLFOLDER">
       <Files Include="$(var.DocsDir)\**" />
     </ComponentGroup>
     <?endif?>

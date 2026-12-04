@@ -98,11 +98,11 @@ $Docs = Join-Path $Stage 'font-licences'
 New-Item -ItemType Directory -Force -Path $Docs | Out-Null
 # The existing MSI document group also carries notices for bundled egui font inputs.
 Copy-Item -LiteralPath (Join-Path $Root 'NOTICE'), (Join-Path $Root 'ATTRIBUTION.md') -Destination $Docs
-$HasCraftFontLicences = 1
+$HasNodaliaFontLicences = 1
 if ($env:NODALIA_FONTS_DIR) {
   foreach ($ofl in Get-ChildItem -Path (Join-Path $env:NODALIA_FONTS_DIR 'fonts\*\OFL.txt') -File -ErrorAction SilentlyContinue) {
     Copy-Item -LiteralPath $ofl.FullName -Destination (Join-Path $Docs "OFL-$($ofl.Directory.Name).txt")
-    $HasCraftFontLicences = 1
+    $HasNodaliaFontLicences = 1
   }
 }
 # ---- end font notices for the MSI --------------------------------------------------------------
@@ -153,7 +153,7 @@ Invoke-Native 'wix build' {
     -culture en-US -loc (Join-Path $PSScriptRoot 'lienzo.en-us.wxl') `
     -d "Version=$MsiVersion" -d "DisplayVersion=$Version" -d "BinDir=$Stage" -d "IconPath=$(Join-Path $Root 'assets\app-icon\lienzo.ico')" `
     -d "BannerBmp=$Banner" -d "DialogBmp=$Dialog" `
-    -d "DocsDir=$Docs" -d "HasCraftFontLicences=$HasCraftFontLicences" `
+    -d "DocsDir=$Docs" -d "HasNodaliaFontLicences=$HasNodaliaFontLicences" `
     -o $Msi
 }
 Invoke-Native 'MSI shortcut icon validation (ICE50)' {
@@ -191,7 +191,7 @@ Remove-Item -Force $Zip -ErrorAction SilentlyContinue
 # The archive holds the files themselves. `-Path <folder>` puts the folder *in* the archive, so
 # lienzo.exe came out one level down and portable mode needs portable.txt beside the exe
 # wherever it is extracted (#7699); `<folder>\*` archives the contents, as windows7.ps1 does in
-# VectorCraft. Checked below, since nothing else reads the layout back.
+# Pluma. Checked below, since nothing else reads the layout back.
 Compress-Archive -Path (Join-Path $Portable '*') -DestinationPath $Zip
 $Check = Join-Path $TargetDir 'windows-package\portable-zip-check'
 Remove-Item -Recurse -Force $Check -ErrorAction SilentlyContinue
