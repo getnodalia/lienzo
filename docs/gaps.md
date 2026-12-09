@@ -314,7 +314,7 @@ what an agent can't finish alone.
   controls selected; Smoothing can be disabled without discarding its amount or mode. This
   closes that panel interaction gap, not the stroke-quality or performance gaps below.
 - **Missing:** lag with big brushes (#2619, #1994) and under the cursor (#2566, #1343); jumpy
-  pressure on Windows (#2046) and tap sensitivity (#1933); stair-stepped line weights (#1776),
+  pressure on Windows (#2046, per-sample pressure landed in 0.5.3, to confirm on a pen) and tap sensitivity (#1933); stair-stepped line weights (#1776),
   interpolation and smoothing problems (#2138), edge falloff (#2149), pixelated cursor vs
   Photoshop (#1433), brush rotation not driven by pen rotation (#1301); no live preview for the
   Mixer Brush yet (TOOL-213-7, in PR #3627; the other brush tools draw live, Spot Healing and Remove

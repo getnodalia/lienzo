@@ -197,9 +197,13 @@ impl Stylus {
             self.prev = Some(*last);
         }
         self.frame = self.feed.drain();
+        // Which samples of the frame are a touch contact's own zero (see the retain below).
+        let mut contact_zero = vec![false; self.frame.len()];
         self.current = None;
         for e in events {
             if let egui::Event::Touch { id, phase, force, .. } = e {
+                // A force that is not a number is a malformed event, not a pen pressing nothing.
+                let malformed = force.is_some_and(|f| !f.is_finite());
                 let force = force.filter(|f| f.is_finite()).map(|f| f.clamp(0.0, 1.0));
                 match phase {
                     egui::TouchPhase::Start | egui::TouchPhase::Move => {
@@ -222,13 +226,17 @@ impl Stylus {
                             self.touch_pen = true;
                         }
                         // Windows reports a pen pressed lighter than its first pressure level with
-                        // no force at all (winit maps pressure 0 to `None`): a light tap is
-                        // pressure 0, never a mouse click's full pressure. A finger on a screen
-                        // without force sensing stays at full pressure.
-                        let force = force.or((down && self.touch_pen && (start || self.touch.is_none())).then_some(0.0));
+                        // no force at all (winit maps pressure 0 to `None`): a light tap, or a
+                        // stroke easing off to nothing, is pressure 0, never a mouse click's full
+                        // pressure and never the last force held on. (Holding it was a workaround
+                        // for winit giving every coalesced move of a message the pen's latest
+                        // pressure, which is 0 as the pen lifts; each move now has its own.) A
+                        // finger on a screen without force sensing stays at full pressure.
+                        let force = force.or((down && self.touch_pen && !malformed).then_some(0.0));
                         if let Some(f) = force {
                             self.touch = Some(f);
                             self.frame.push(PenSample { pressure: f, ..Default::default() });
+                            contact_zero.push(!start);
                         }
                     }
                     egui::TouchPhase::End | egui::TouchPhase::Cancel => {
@@ -240,9 +248,16 @@ impl Stylus {
         }
         // A pen reports pressure 0 while it hovers and as it lifts (X11, macOS): that is no
         // contact, so a frame that also touched keeps only its contact samples. A stroke's last
-        // moves then keep the pressure the pen left with, and a tap its own (#1798).
+        // moves then keep the pressure the pen left with, and a tap its own (#1798). A touch
+        // contact's own zero (a move while it is down) is a contact sample and is kept: the
+        // stroke eases off to it.
         if self.frame.iter().any(|s| s.pressure > 0.0) {
-            self.frame.retain(|s| s.pressure > 0.0);
+            let mut i = 0;
+            self.frame.retain(|s| {
+                let own_zero = contact_zero.get(i).copied().unwrap_or(false);
+                i += 1;
+                s.pressure > 0.0 || own_zero
+            });
         }
         self.peak = self.frame.iter().fold(self.peak, |m, s| m.max(s.pressure));
     }
