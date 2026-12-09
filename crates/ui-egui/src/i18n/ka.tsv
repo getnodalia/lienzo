@@ -4932,3 +4932,35 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Some settings could not be saved; the raws stay open	ზოგი პარამეტრი ვერ შეინახა; RAW-ები ღია რჩება
 	Switch Foreground and Background Colors (X)	წინა პლანისა და ფონის ფერების გაცვლა (X)
 	{label} is writing the file and can no longer be canceled	{label} წერს ფაილს და მისი გაუქმება აღარ შეიძლება
+	Click to fill similar colors	დაწკაპეთ მსგავსი ფერების შესავსებად
+	Skip transform when placing	განთავსებისას ტრანსფორმაციის გამოტოვება
+	Drag a crop box · drag inside to move · edges resize ({ratio} ratio, {centre} center) · Space moves while drawing · arrows nudge · X swaps orientation · {commit} commits · Esc cancels	გადაათრიეთ ჩამოჭრის ჩარჩო · გადასაადგილებლად გადაათრიეთ შიგნით · კიდეები ცვლის ზომას ({ratio} თანაფარდობა, {centre} ცენტრი) · Space გადააადგილებს ხატვისას · ისრები ოდნავ გადააადგილებს · X ცვლის ორიენტაციას · {commit} ადასტურებს · Esc აუქმებს
+	How the camera's color filter mosaic is filled in. It is applied when the file opens; the preview shows the method it was opened with.	როგორ ივსება კამერის ფერადი ფილტრის მოზაიკა. გამოიყენება ფაილის გახსნისას; გადახედვა აჩვენებს იმ მეთოდს, რომლითაც ფაილი გაიხსნა.
+	Hirakawa–Parks: the cleanest edges and the least color fringing, the slowest.	Hirakawa–Parks: ყველაზე სუფთა კიდეები და ფერადი მოსაზღვრე ზოლების მინიმუმი, ყველაზე ნელი.
+	Gradient-corrected interpolation: sharp and fast, with some color fringing on fine detail.	გრადიენტით კორექტირებული ინტერპოლაცია: მკვეთრი და სწრაფი, წვრილ დეტალებზე ფერადი მოსაზღვრე ზოლებით.
+	The fastest and the softest, with color fringing on fine detail.	ყველაზე სწრაფი და ყველაზე რბილი, წვრილ დეტალებზე ფერადი მოსაზღვრე ზოლებით.
+	Distribute Widths	სიგანეების განაწილება
+	Distribute Heights	სიმაღლეების განაწილება
+	Auto-nest Layers	შრეების ავტომატური ჩადგმა
+	Auto-size Canvas	ტილოს ავტომატური ზომა
+	Keep Relative Position During Layer Reordering	ფარდობითი პოზიციის შენარჩუნება შრეების გადაწყობისას
+	Shrinkwrap Canvas on Save	ტილოს მორგება შენახვისას
+	Main Menu	მთავარი მენიუ
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	შეფასება აღემატება 8 GiB-ს და ხელმისაწვდომი მეხსიერება უცნობია, ამიტომ ამ პროცესს ან ბრაუზერის ჩანართს შეიძლება მეხსიერება შემოაკლდეს. მაინც შეგიძლიათ სცადოთ მისი გახსნა.
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab ტაბლეტის დრაივერიდან კითხულობს წნევას, დახრას, ბრუნვას და საშლელის ბოლოს. გამოყენებამდე გამორთეთ Windows Ink ტაბლეტის პროგრამულ უტილიტაში (მაგალითად, Wacom Center).
+	Start from a template	შაბლონით დაწყება
+	Social	სოციალური
+	Print & paper	ბეჭდვა და ქაღალდი
+	Web & art	ვებ და ხელოვნება
+	Quiet Quote	მშვიდი ციტატა
+	Weekend Notes	შაბათ-კვირის ჩანაწერები
+	Little Things	პატარა რამეები
+	Video Thumbnail	ვიდეოს მინიატურა
+	Evening Poster	საღამოს პლაკატი
+	Coast Postcard	სანაპიროს ღია ბარათი
+	Garden Invitation	ბაღის მოსაწვევი
+	Business Card	სავიზიტო ბარათი
+	Dusk Hills	მწუხრის ბორცვები
+	Web Banner	ვებ ბანერი
+	Album Cover	ალბომის გარეკანი
+	Colour Palette	ფერთა პალიტრა

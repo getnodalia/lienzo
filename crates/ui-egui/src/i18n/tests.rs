@@ -340,7 +340,7 @@ fn arabic_plural_rule_has_six_forms() {
 #[test]
 fn serbian_resolves_locales_and_preferences() {
     let sr = Lang::from_code("sr").expect("sr registered");
-    assert_eq!(sr.name(), "Srpski");
+    assert_eq!(sr.name(), "Српски");
     for tag in ["sr", "SR", "sr-RS", "sr_RS", "sr_RS.UTF-8", "sr_RS@latin", "sr-Latn", "sr-Latn-RS", "sr-Cyrl-RS", "sr-ME"] {
         assert_eq!(lang_from_tag(tag), Some(sr), "{tag}");
         assert_eq!(Lang::from_pref(tag), sr, "{tag}");
@@ -578,4 +578,227 @@ fn raw_develop_labels_are_translated_in_every_shipped_catalog() {
             assert!(entries.iter().any(|(_, key, value)| key == source && !value.is_empty()), "{}: {source}", language.code);
         }
     }
+}
+
+/// The 29 languages every Nodalia app offers: code, the name the picker shows, and the largest
+/// number of plural forms its rule uses.
+const CORE_LANGUAGES: [(&str, &str, usize); 29] = [
+    ("ar", "العربية", 6),
+    ("bg", "Български", 2),
+    ("bs", "Bosanski", 3),
+    ("cs", "Čeština", 3),
+    ("da", "Dansk", 2),
+    ("de", "Deutsch", 2),
+    ("es", "Español", 2),
+    ("fi", "Suomi", 2),
+    ("fr", "Français", 2),
+    ("he", "עברית", 3),
+    ("hu", "Magyar", 1),
+    ("id", "Bahasa Indonesia", 1),
+    ("it", "Italiano", 2),
+    ("ja", "日本語", 1),
+    ("ka", "ქართული", 1),
+    ("ko", "한국어", 1),
+    ("nb", "Norsk bokmål", 2),
+    ("nl", "Nederlands", 2),
+    ("pl", "Polski", 3),
+    ("pt-br", "Português (Brasil)", 2),
+    ("ro", "Română", 3),
+    ("ru", "Русский", 3),
+    ("sr", "Српски", 3),
+    ("sv", "Svenska", 2),
+    ("tr", "Türkçe", 1),
+    ("uk", "Українська", 3),
+    ("vi", "Tiếng Việt", 1),
+    ("zh-hans", "简体中文", 1),
+    ("zh-hant", "繁體中文", 1),
+];
+
+/// Every language of the shared set is registered, picked by its own name, and its catalog is
+/// complete enough that no menu word has to stay English.
+#[test]
+fn the_twenty_nine_common_languages_are_registered_with_full_catalogs() {
+    let english_sources = parse_entries(&Lang::from_code("es").expect("es registered").0.text()).0.len();
+    for (code, name, forms) in CORE_LANGUAGES {
+        let lang = Lang::from_code(code).unwrap_or_else(|| panic!("{code} registered"));
+        assert_eq!(lang.name(), name, "{code}");
+        assert!(lang.complete_menus(), "{code}");
+        assert_eq!((0..=1000).map(lang.0.plural).max().unwrap_or(0) + 1, forms, "{code}: plural forms");
+        let (entries, errors) = parse_entries(&lang.0.text());
+        assert!(errors.is_empty(), "{code}: {errors:?}");
+        assert!(entries.len() >= english_sources, "{code}: {} entries against Spanish's {english_sources}", entries.len());
+        assert!(Lang::for_picker().contains(&lang), "{code}");
+    }
+}
+
+/// A language of the set is never left without a translation for a string that was added after its
+/// catalog: every catalog covers every key the Spanish one does (the smallest of the set).
+#[test]
+fn the_common_languages_translate_the_same_keys() {
+    let keys = |code: &str| -> std::collections::HashSet<(String, String)> {
+        let lang = Lang::from_code(code).unwrap_or_else(|| panic!("{code} registered"));
+        parse_entries(&lang.0.text()).0.into_iter().filter(|(ctx, ..)| ctx != "@plural").map(|(ctx, src, _)| (ctx, src)).collect()
+    };
+    let reference = keys("es");
+    for (code, ..) in CORE_LANGUAGES {
+        let have = keys(code);
+        let missing: Vec<_> = reference.difference(&have).take(5).collect();
+        assert!(missing.is_empty(), "{code} lacks keys such as {missing:?}");
+    }
+}
+
+/// No catalog of the set mixes scripts: Serbian is Cyrillic, Bosnian Latin, and none of the
+/// others carries a letter of another alphabet than its own.
+#[test]
+fn catalogs_keep_to_their_own_script() {
+    let in_cyrillic = |c: char| ('\u{400}'..='\u{4ff}').contains(&c);
+    for (code, ..) in CORE_LANGUAGES {
+        let lang = Lang::from_code(code).unwrap_or_else(|| panic!("{code} registered"));
+        let cyrillic_language = matches!(code, "bg" | "ru" | "sr" | "uk");
+        for (_, source, translation) in parse_entries(&lang.0.text()).0 {
+            let has_cyrillic = translation.chars().any(in_cyrillic);
+            assert!(cyrillic_language || !has_cyrillic || source.chars().any(in_cyrillic), "{code}: Cyrillic in {translation:?}");
+            if code == "sr" {
+                assert!(!translation.chars().any(|c| "šđčćžŠĐČĆŽ".contains(c)), "sr: Latin letters left in {translation:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn bulgarian_resolves_locales_and_pluralises() {
+    let bg = Lang::from_code("bg").expect("bg registered");
+    assert_eq!(bg.name(), "Български");
+    for tag in ["bg", "BG", "bg-BG", "bg_BG", "bg_BG.UTF-8", "bg-Cyrl-BG"] {
+        assert_eq!(lang_from_tag(tag), Some(bg), "{tag}");
+        assert_eq!(Lang::from_pref(tag), bg, "{tag}");
+    }
+    assert_eq!(dir_for_code("bg"), Dir::Ltr);
+    let forms: Vec<usize> = [0, 1, 2, 21].into_iter().map(bg.0.plural).collect();
+    assert_eq!(forms, [1, 0, 1, 1]);
+    assert_eq!(tr(bg, "File"), "Файл");
+    assert_eq!(trn(bg, 1, "{n} layer", "{n} layers"), "1 слой");
+    assert_eq!(trn(bg, 3, "{n} layer", "{n} layers"), "3 слоя");
+}
+
+/// Hebrew (CLDR): 1 → one, 2 → two, everything else → other.
+#[test]
+fn hebrew_plural_rule_has_a_form_for_two() {
+    let he = Lang::from_code("he").expect("he registered");
+    assert_eq!(he.name(), "עברית");
+    assert_eq!(dir_for_code("he"), Dir::Rtl);
+    let counts = [0, 1, 2, 3, 10, 11, 12, 21, 22, 100, 102, u64::MAX];
+    let forms: Vec<usize> = counts.into_iter().map(he.0.plural).collect();
+    assert_eq!(forms, [2, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2]);
+    assert_eq!(trn(he, 1, "{n} layer", "{n} layers"), "1 שכבה");
+    assert_eq!(trn(he, 2, "{n} layer", "{n} layers"), "2 שכבות");
+    assert_eq!(trn(he, 5, "{n} layer", "{n} layers"), "5 שכבות");
+}
+
+/// The pluralisation of every language of the set follows CLDR for whole counts.
+#[test]
+fn common_language_plural_rules_follow_cldr() {
+    let forms = |code: &str, counts: &[u64]| -> Vec<usize> {
+        let lang = Lang::from_code(code).unwrap_or_else(|| panic!("{code} registered"));
+        counts.iter().map(|&n| (lang.0.plural)(n)).collect()
+    };
+    let counts = [0, 1, 2, 3, 5, 11, 12, 21, 22, 25, 100, 101, 102, 111];
+    for code in ["id", "ja", "ka", "ko", "vi", "zh-hans", "zh-hant", "hu", "tr"] {
+        assert_eq!(forms(code, &counts), [0; 14], "{code}");
+    }
+    for code in ["bg", "da", "de", "es", "fi", "it", "nb", "nl", "sv"] {
+        assert_eq!(forms(code, &counts), [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "{code}");
+    }
+    for code in ["fr", "pt-br"] {
+        assert_eq!(forms(code, &counts), [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "{code}");
+    }
+    for code in ["ru", "uk", "sr", "bs"] {
+        assert_eq!(forms(code, &counts), [2, 0, 1, 1, 2, 2, 2, 0, 1, 2, 2, 0, 1, 2], "{code}");
+    }
+    assert_eq!(forms("pl", &counts), [2, 0, 1, 1, 2, 2, 2, 2, 1, 2, 2, 2, 1, 2]);
+    assert_eq!(forms("cs", &counts), [2, 0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]);
+    assert_eq!(forms("ro", &counts), [1, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1]);
+    assert_eq!(forms("ar", &counts), [0, 1, 2, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 4]);
+    assert_eq!(forms("he", &counts), [2, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]);
+}
+
+/// Locale tags from every platform reach the language of the set, including the retired ISO 639
+/// codes (`iw`, `in`), Norwegian's macrolanguage, the Chinese scripts and both Serbian scripts.
+#[test]
+fn locale_tags_of_the_common_languages_resolve() {
+    for (tag, code) in [
+        ("ar-EG", "ar"),
+        ("bg-BG", "bg"),
+        ("bs-Latn-BA", "bs"),
+        ("cs_CZ.UTF-8", "cs"),
+        ("da-DK", "da"),
+        ("de-CH", "de"),
+        ("es-419", "es"),
+        ("fi-FI", "fi"),
+        ("fr-CA", "fr"),
+        ("he-IL", "he"),
+        ("iw", "he"),
+        ("iw_IL.UTF-8", "he"),
+        ("hu-HU", "hu"),
+        ("id-ID", "id"),
+        ("in", "id"),
+        ("in_ID", "id"),
+        ("it-CH", "it"),
+        ("ja-JP", "ja"),
+        ("ka-GE", "ka"),
+        ("ko-KR", "ko"),
+        ("nb-NO", "nb"),
+        ("nn-NO", "nb"),
+        ("no", "nb"),
+        ("nl-BE", "nl"),
+        ("pl-PL", "pl"),
+        ("pt", "pt-br"),
+        ("pt-PT", "pt-br"),
+        ("ro-RO", "ro"),
+        ("mo", "ro"),
+        ("ru-RU", "ru"),
+        ("sr", "sr"),
+        ("sr-Cyrl-RS", "sr"),
+        ("sr-Latn-RS", "sr"),
+        ("sr_RS@latin", "sr"),
+        ("sr-ME", "sr"),
+        ("sv-SE", "sv"),
+        ("tr-TR", "tr"),
+        ("uk-UA", "uk"),
+        ("vi-VN", "vi"),
+        ("zh", "zh-hans"),
+        ("zh-CN", "zh-hans"),
+        ("zh-SG", "zh-hans"),
+        ("zh-Hans-CN", "zh-hans"),
+        ("zh-TW", "zh-hant"),
+        ("zh-HK", "zh-hant"),
+        ("zh-MO", "zh-hant"),
+        ("zh-Hant", "zh-hant"),
+        ("zh_Hant_TW.UTF-8", "zh-hant"),
+    ] {
+        assert_eq!(lang_from_tag(tag).map(Lang::code), Some(code), "{tag}");
+        assert_eq!(Lang::from_pref(tag).code(), code, "{tag}");
+    }
+}
+
+/// Languages written right to left mirror the chrome; the others, Cyrillic and CJK included, do not.
+#[test]
+fn only_arabic_and_hebrew_of_the_common_languages_are_right_to_left() {
+    for (code, ..) in CORE_LANGUAGES {
+        let want = if matches!(code, "ar" | "he") { Dir::Rtl } else { Dir::Ltr };
+        assert_eq!(Lang::from_code(code).map(Lang::dir), Some(want), "{code}");
+    }
+}
+
+/// A source that ends in a space keeps it in the translation, though a catalog line may not end in
+/// whitespace.
+#[test]
+fn a_trailing_space_of_the_source_is_restored() {
+    let (entries, errors) = parse_entries("\tSet \tСкуп\n\tName\tИме\n\tSet \tСкуп \n");
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(entries[0].2, "Скуп ");
+    assert_eq!(entries[1].2, "Име");
+    assert_eq!(entries[2].2, "Скуп ");
+    let sr = Lang::from_code("sr").expect("sr registered");
+    assert_eq!(tr(sr, "Set "), "Скуп ");
 }

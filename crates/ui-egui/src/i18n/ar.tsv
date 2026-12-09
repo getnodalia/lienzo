@@ -3860,3 +3860,990 @@ curves	Smooth	تنعيم
 	The frame is unavailable	الإطار غير متاح
 	Tint Color	لون الصبغة
 	Website	الموقع الإلكتروني
+	Skip transform when placing	تخطي التحويل عند الإدراج
+cameraRaw	Lights	الأضواء
+cameraRaw	Darks	الظلال
+cameraRaw	Red	الأحمر
+cameraRaw	Orange	البرتقالي
+cameraRaw	Yellow	الأصفر
+cameraRaw	Green	الأخضر
+cameraRaw	Aqua	الأزرق المائي
+cameraRaw	Blue	الأزرق
+cameraRaw	Purple	البنفسجي
+cameraRaw	Magenta	الأرجواني
+cameraRaw	Blending	المزج
+cameraRaw	Tint	الصبغة
+cameraRaw	Temperature	درجة حرارة اللون
+cameraRaw	Amount	الكمية
+	Current Layer:	الطبقة الحالية:
+@id	select.all	تحديد الكل
+	Delete Smart Filters	حذف المرشحات الذكية
+	Enable Smart Filters	تمكين المرشحات الذكية
+	Delete Layer…	حذف الطبقة…
+	Select Similar Colors	تحديد ألوان مشابهة
+	Canvas rotation	تدوير لوحة الرسم
+	Extensions	الامتدادات
+	Libraries	المكتبات
+	3D	ثلاثي الأبعاد
+	Toolbars	أشرطة الأدوات
+	Wand	العصا
+	Healing	التصحيح
+	Pen	القلم
+	Hand	اليد
+	Sampler	أخذ العينات
+	Magnetic Lasso	اللاسو المغناطيسي
+	Spot Healing	تصحيح البقع
+	Patch	الرقعة
+	Content-Aware Move	النقل المراعي للمحتوى
+	Perspective Crop	اقتصاص المنظور
+	Dodge/Burn	التفتيح/التعتيم
+	Dynamics	الديناميكيات
+	Tilt	الإمالة
+	Defaults restored.	تمت استعادة الإعدادات الافتراضية.
+	Technology Previews	معاينات التقنيات
+	Create new layer	إنشاء طبقة جديدة
+	Group · {n} layer	مجموعة · {n} طبقة
+	General Blend	المزج العام
+	RGB	RGB
+	Spot Channel	قناة اللون الموضعي
+	Working Gray Plate	لوح الرمادي العامل
+	HSL/Grayscale	HSL/تدرج رمادي
+	Tone Curve	منحنى النغمة
+	Split Toning	تقسيم النغمات
+	Lens Corrections	تصحيحات العدسة
+	Camera Calibration	معايرة الكاميرا
+	Snapshots	اللقطات
+	Recovery	الاستعادة
+	Fill Light	ضوء التعبئة
+	Convert to Grayscale	التحويل إلى تدرج رمادي
+	Sharpness	الحدة
+	Color Noise Reduction	تقليل تشويش الألوان
+	Luminance Smoothness	نعومة السطوع
+	ISO	ISO
+	Focal Length35mm	البعد البؤري 35 مم
+	Time	وقت
+	Enter description…	أدخل وصفًا…
+	ColorSync	ColorSync
+	ProPhoto	ProPhoto
+	ACES	ACES
+	Industry Standard	المعيار الصناعي
+	Uncoated CMYK	CMYK غير مطلي
+	Newspaper	ورق الصحف
+	Working Spaces	مساحات العمل
+	Color Management Policies	سياسات إدارة الألوان
+	Detect Faces	اكتشاف الوجوه
+	Localize Color Clusters	تحديد موضع مجموعات الألوان
+	Duplicated selection name	اسم التحديد مكرر
+	Operation	العملية
+	New channel only	قناة جديدة فقط
+	Color indicates	اللون يشير إلى
+	Create Snapshot	إنشاء لقطة
+	Delete Snapshot	حذف اللقطة
+	Snapshot 1	اللقطة 1
+	Nonlinear History	السجل غير الخطي
+	Set New Snapshot as Default	تعيين اللقطة الجديدة كافتراضية
+	View menu	قائمة العرض
+	Keep view in sync	إبقاء العرض متزامنًا
+	{zoom}%	{zoom}%
+	Mouse Controls	عناصر تحكم الماوس
+	Initial Direction of Stroke	الاتجاه الأولي للضربة
+	Direction of Stroke	اتجاه الضربة
+	Humidity	الرطوبة
+	Auto Clean Brush	تنظيف الفرشاة تلقائيًا
+	Spacing:	التباعد:
+	New Layer from Brush	طبقة جديدة من الفرشاة
+	New Brush	فرشاة جديدة
+	New Tool Preset	إعداد مسبق جديد للأداة
+	Auto-Leading	تباعد الأسطر التلقائي
+	Scale Horizontally	تحجيم أفقي
+	Scale Vertically	تحجيم عمودي
+	Mac LCD	Mac LCD
+	Mac Sharp	Mac حاد
+	Mac Crisp	Mac واضح
+	Mac Strong	Mac قوي
+	Mac Smooth	Mac ناعم
+	Superscript	حرف علوي
+	Subscript	حرف سفلي
+	Ligature	رابط حرفي
+	Alternative	بديل
+	Ultra Light	خفيف جدًا
+	Extra Light	خفيف إضافي
+	Semi Bold	شبه عريض
+	Extra Bold	عريض إضافي
+	Ultra Bold	عريض جدًا
+	Condensed	مضغوط
+	First Line Indent	المسافة البادئة للسطر الأول
+	Hanging Punctuation	علامات الترقيم المعلقة
+	Roman Hanging Punctuation	علامات الترقيم اللاتينية المعلقة
+	Avoid Widows/Orphans	تجنب الأسطر المنفردة
+	Compose	التنضيد
+	Word Spacing	تباعد الكلمات
+	Letter Spacing	تباعد الأحرف
+	Glyph Scaling	تحجيم الرموز الحرفية
+	Auto-leading %	التباعد التلقائي للأسطر %
+	Single Word Justification	ضبط الكلمة المفردة
+	Justify	ضبط
+	Glyph	رمز حرفي
+	Alternates for Current Selection	بدائل للتحديد الحالي
+	Digits	الأرقام
+	Path:	المسار:
+	Path to Illustrator…	المسار إلى Illustrator…
+	Clipping Path	مسار القص
+	New Path	مسار جديد
+	Duplicate Path	تكرار المسار
+	Auto-Hide	إخفاء تلقائي
+	Frame Sync	مزامنة الإطارات
+	Quick Sync	مزامنة سريعة
+	Audio	الصوت
+	Frame Duration	مدة الإطار
+	Loop	تكرار
+	Split at Playhead	تقسيم عند رأس التشغيل
+	Flatten Frames Into Clips	تسطيح الإطارات إلى مقاطع
+	Flatten Frames Into Layers	تسطيح الإطارات إلى طبقات
+	Convert Frames > Video Layers	تحويل الإطارات > طبقات الفيديو
+	New Video Layer	طبقة فيديو جديدة
+	New Video Group	مجموعة فيديو جديدة
+	Limit Playback	تحديد التشغيل
+	Enable Timeline Quick Config	تمكين التهيئة السريعة للخط الزمني
+	Set Start Timecode…	تعيين الرمز الزمني للبداية…
+	Timecode	الرمز الزمني
+	30 fps	30 إطارًا/ث
+	25 fps	25 إطارًا/ث
+	24 fps	24 إطارًا/ث
+	15 fps	15 إطارًا/ث
+	10 fps	10 إطارات/ث
+	Current Time	الوقت الحالي
+	Out	خروج
+	In	دخول
+	Duration	المدة
+	Play Once	تشغيل مرة واحدة
+	Info Options…	خيارات المعلومات…
+	First Color Readout	قراءة اللون الأولى
+	Second Color Readout	قراءة اللون الثانية
+	Actual Color	اللون الفعلي
+	Web Color	لون الويب
+	HSB Color	لون HSB
+	Total Ink	إجمالي الحبر
+	Opacity Mask	قناع التعتيم
+	Document Size	حجم المستند
+	Timing	التوقيت
+	Status Information	معلومات الحالة
+	Saved Multichannel	متعدد القنوات المحفوظ
+	Mouse Coordinates	إحداثيات الماوس
+	Ruler Units	وحدات المسطرة
+	Hide	إخفاء
+	Restore last viewed comp	استعادة آخر تركيب تم عرضه
+	Select All Layers	تحديد كل الطبقات
+	Keep proportions	الحفاظ على النسب
+	Caption	التعليق التوضيحي
+	Caption Credits	اعتمادات التعليق
+	Credit	الاعتماد
+	Transmission Reference	مرجع الإرسال
+	Urgency	الاستعجال
+	Supplemental Categories	فئات إضافية
+	Object Name / Title	اسم الكائن / العنوان
+	Date Created	تاريخ الإنشاء
+	City	المدينة
+	Province / State	المحافظة / الولاية
+	Country	الدولة
+	Byline	اسم الكاتب
+	Byline Title	لقب الكاتب
+	Phone	الهاتف
+	Email	البريد الإلكتروني
+	URLs	عناوين URL
+	Last Modified	آخر تعديل
+	GPS	GPS
+	Camera Model	طراز الكاميرا
+	Camera Make	الشركة المصنعة للكاميرا
+	EXIF Version	إصدار EXIF
+	Exposure Program	برنامج التعريض
+	Aperture	فتحة العدسة
+	Shutter Speed	سرعة الغالق
+	Metering Mode	وضع القياس
+	Light Source	مصدر الضوء
+	Flash	الفلاش
+	Lens Info	معلومات العدسة
+	ISO Speed	سرعة ISO
+	Subject Distance	مسافة الموضوع
+	DateTime Original	التاريخ والوقت الأصلي
+	Create Date	تاريخ الإنشاء
+	Modify Date	تاريخ التعديل
+	Raw Data	البيانات الخام
+	Import…	استيراد…
+	PDF Presentation…	عرض PDF التقديمي…
+	Create Multiple Picture Packages	إنشاء حزم صور متعددة
+	Picture Package…	حزمة الصور…
+	Web Photo Gallery…	معرض صور الويب…
+	Choose…	اختيار…
+	Select Folder…	تحديد مجلد…
+	Override Action "Save" Commands	تجاوز أوامر "حفظ" في الإجراء
+	Compatibility	التوافق
+	Mac OS	Mac OS
+	Unix	Unix
+	Include ICC Profile	تضمين ملف تعريف ICC
+	Error File	ملف الأخطاء
+	Stop For Errors	التوقف عند الأخطاء
+	Log Errors To File	تسجيل الأخطاء في ملف
+	Errors	الأخطاء
+	Settings	الإعدادات
+	Settings:	الإعدادات:
+	Working Space	مساحة العمل
+	RGB:	RGB:
+	CMYK:	CMYK:
+	Gray:	الرمادي:
+	Spot:	اللون الموضعي:
+	Advanced Controls	عناصر تحكم متقدمة
+	Desaturate Monitor Colors By	تقليل تشبع ألوان الشاشة بمقدار
+	Blend RGB Colors Using Gamma 1.0	مزج ألوان RGB باستخدام جاما 1.0
+	Profile Mismatches: Ask When Opening	عدم تطابق ملفات التعريف: السؤال عند الفتح
+	Ask When Pasting	السؤال عند اللصق
+	Missing Profiles: Ask When Opening	ملفات التعريف المفقودة: السؤال عند الفتح
+	Embed profiles	تضمين ملفات التعريف
+	Ask Before Saving Saved Embedded	السؤال قبل حفظ ملف التعريف المضمن المحفوظ
+	Coerce to sRGB	فرض sRGB
+	sRGB IEC61966-2.1	sRGB IEC61966-2.1
+	Adobe RGB (1998)	Adobe RGB (1998)
+	ProPhoto RGB	ProPhoto RGB
+	ColorMatch RGB	ColorMatch RGB
+	Wide Gamut RGB	Wide Gamut RGB
+	Apple RGB	Apple RGB
+	NTSC (1953)	NTSC (1953)
+	PAL/SECAM	PAL/SECAM
+	SMPTE C	SMPTE C
+	HDTV (Rec. 709)	HDTV (Rec. 709)
+	CIE RGB	CIE RGB
+	Minimalistic	مبسّط
+	Expand All Groups	توسيع كل المجموعات
+	Photo (2 × 3 in)	صورة (2 × 3 بوصة)
+	Photo (4 × 6 in)	صورة (4 × 6 بوصة)
+	Photo (5 × 7 in)	صورة (5 × 7 بوصة)
+	Photo (8 × 10 in)	صورة (8 × 10 بوصة)
+	Recent Items	العناصر الأخيرة
+	Delete Preset…	حذف الإعداد المسبق…
+	Preset Name:	اسم الإعداد المسبق:
+	Width and Height	العرض والارتفاع
+	Create new count group	إنشاء مجموعة عد جديدة
+	Adjustment Layer	طبقة تعديل
+	Drag to move the layer	اسحب لنقل الطبقة
+	Go to Layer	الانتقال إلى الطبقة
+	After (X)	بعد (X)
+	Add Pins	إضافة دبابيس
+	Delete Pins	حذف الدبابيس
+	Rotate Auto	تدوير تلقائي
+	Rotate Fixed	تدوير ثابت
+	Select Plane	تحديد المستوى
+	Measure	قياس
+	Heal	تصحيح
+	Heal Off	إيقاف التصحيح
+	Heal On	تشغيل التصحيح
+	Heal Auto	تصحيح تلقائي
+	Brush Size	حجم الفرشاة
+	Heal Color	لون التصحيح
+	Fast	سريع
+	Accurate	دقيق
+	Add to	إضافة إلى
+	Subtract from	طرح من
+	Intersect with	تقاطع مع
+	Capture Comp	التقاط تركيب
+	No Layer Comps	لا توجد تركيبات طبقات
+	3D…	ثلاثي الأبعاد…
+	Technology Previews…	معاينات التقنيات…
+	Add a mask  (from the selection; ⌥ inverts)	إضافة قناع  (من التحديد؛ ⌥ يعكسه)
+	Add to selection  (⇧)	إضافة إلى التحديد  (⇧)
+	Airbrush: keeps painting while the pointer rests.	الرذاذ: يستمر الرسم أثناء ثبات المؤشر.
+	Click the first point or press ↵ to close · Esc cancels	انقر النقطة الأولى أو اضغط ↵ للإغلاق · Esc يلغي
+	Click to add a point · drag off or ⌘/Ctrl-click or Delete to remove	انقر لإضافة نقطة · اسحب بعيدًا أو انقر مع ⌘/Ctrl أو Delete للإزالة
+	Click to apply, ⌥-click to clear overrides, double-click for Style Options	انقر للتطبيق، ⌥-انقر لمسح التجاوزات، انقر مرتين لخيارات النمط
+	Click to zoom in  ·  ⌥-click to zoom out	انقر للتكبير  ·  ⌥-انقر للتصغير
+	Click: corner · Drag: smooth · Click first point: close · ↩ finish · Esc cancel	انقر: زاوية · اسحب: انسيابي · انقر النقطة الأولى: إغلاق · ↩ إنهاء · Esc إلغاء
+	Commit Perspective Warp (↩)	تثبيت التواء المنظور (↩)
+	Commit Puppet Warp (↩)	تثبيت التواء الدمية (↩)
+	Commit any current edits (⌘↩)	تثبيت أي تعديلات حالية (⌘↩)
+	Commit current crop operation  (↵)	تثبيت عملية الاقتصاص الحالية  (↵)
+	Commit transform (↩)	تثبيت التحويل (↩)
+	Commit warp (↩)	تثبيت الالتواء (↩)
+	Create a new layer  (⇧⌘N)	إنشاء طبقة جديدة  (⇧⌘N)
+	Custom pattern	نمط مخصص
+	General Brushes	فرش عامة
+	Grid  (⌘')	الشبكة  (⌘')
+	Intersect with selection  (⇧⌥)	تقاطع مع التحديد  (⇧⌥)
+	New document…     ⌘N	مستند جديد…     ⌘N
+	Open…     ⌘O	فتح…     ⌘O
+	Rulers  (⌘R)	المساطر  (⌘R)
+	Search commands (⌘K)	البحث في الأوامر (⌘K)
+	Show Guides  (⌘;)	إظهار الأدلة  (⌘;)
+	Subtract from selection  (⌥)	طرح من التحديد  (⌥)
+	↑↓ navigate   ↵ run   esc close	↑↓ تنقل   ↵ تشغيل   esc إغلاق
+	Adds grain to the soft edges of the brush tip.	يضيف حبيبات إلى الحواف الناعمة لرأس الفرشاة.
+	Keeps the current texture when switching presets.	يحافظ على الملمس الحالي عند التبديل بين الإعدادات المسبقة.
+	Watercolour look: lighter interior, darker rims.	مظهر الألوان المائية: داخل أفتح وحواف أغمق.
+	Collapse group  (⌥-click: all groups)	طي المجموعة  (⌥-انقر: كل المجموعات)
+	Expand group  (⌥-click: all groups)	توسيع المجموعة  (⌥-انقر: كل المجموعات)
+	Hide the layer's effects  (⌥-click: all layers)	إخفاء تأثيرات الطبقة  (⌥-انقر: كل الطبقات)
+	Show the layer's effects  (⌥-click: all layers)	إظهار تأثيرات الطبقة  (⌥-انقر: كل الطبقات)
+cameraRaw	Blacks	السود
+cameraRaw	Masking	التقنيع
+@id	edit.stroke	حد…
+@id	edit.transform.scale	تحجيم
+cameraRaw	Luminance	السطوع
+cameraRaw	Color	اللون
+cameraRaw	Vibrance	النشاط
+cameraRaw	Color Grading	تدريج الألوان
+cameraRaw	Global	عام
+cameraRaw	Hue	تدرج اللون
+cameraRaw	Luminance Detail	تفاصيل السطوع
+cameraRaw	Color Detail	تفاصيل اللون
+cameraRaw	Roughness	الخشونة
+cameraRaw	Whites	البيض
+	Preferences…	التفضيلات…
+	Actual Pixels	البكسلات الفعلية
+	Clipping Mask	قناع القص
+	Tool Options	خيارات الأداة
+	Color Swatches	عينات الألوان
+	Preview Image	معاينة الصورة
+	Save As	حفظ باسم
+	Remove All	إزالة الكل
+	Unlock	إلغاء القفل
+	Enable	تمكين
+	Disable	تعطيل
+	On	تشغيل
+	Invert Selection	عكس التحديد
+	Select Inverse	تحديد العكس
+	Sample Size	حجم العينة
+	Input	الإدخال
+	Input Levels	مستويات الإدخال
+	Output Levels	مستويات الإخراج
+	Layer Styles	أنماط الطبقة
+	Blending Mode	وضع المزج
+	Stroke Width	عرض الحد
+	Adjustment Layers	طبقات التعديل
+	Text Layer	طبقة نصية
+	Documents	المستندات
+	File Name	اسم الملف
+	File Format	تنسيق الملف
+	Snap to Grid	الالتصاق بالشبكة
+	Full Screen	ملء الشاشة
+	Fullscreen	ملء الشاشة
+	Workspaces	مساحات العمل
+	Show All	إظهار الكل
+	Hidden	مخفي
+	Ungroup	فك التجميع
+	Guide Layout…	تخطيط الأدلة…
+	Page Setup…	إعداد الصفحة…
+	Reset Preferences	إعادة تعيين التفضيلات
+	Documentation	التوثيق
+	Check for Updates	التحقق من التحديثات
+	Loading…	جارٍ التحميل…
+	Processing…	جارٍ المعالجة…
+	Saving…	جارٍ الحفظ…
+	Exporting…	جارٍ التصدير…
+	Please wait…	يُرجى الانتظار…
+	No selection	لا تحديد
+	No layers	لا توجد طبقات
+	Unsupported file format	تنسيق الملف غير مدعوم
+	Failed to open file	تعذر فتح الملف
+	Failed to save file	تعذر حفظ الملف
+	Operation canceled	تم إلغاء العملية
+	Changes have not been saved.	لم تُحفظ التغييرات.
+	Are you sure?	هل أنت متأكد؟
+	Discard Changes	تجاهل التغييرات
+	Open File	فتح ملف
+	Save File	حفظ الملف
+	Save Changes	حفظ التغييرات
+	Rendering…	جارٍ التصيير…
+	Importing…	جارٍ الاستيراد…
+	Ready	جاهز
+	Failed	فشل
+	Warning	تحذير
+	Information	معلومات
+	Retry	إعادة المحاولة
+	Skip	تخطي
+	Resume	استئناف
+	Reset All	إعادة تعيين الكل
+	Defaults	الإعدادات الافتراضية
+	Confirm	تأكيد
+	Finish	إنهاء
+	Back	رجوع
+	Next	التالي
+	Previous	السابق
+	More	المزيد
+	Less	أقل
+	Manual	يدوي
+	Disabled	معطّل
+	Unlocked	غير مقفل
+	Delete…	حذف…
+	Create…	إنشاء…
+	Edit…	تحرير…
+	Change…	تغيير…
+	Transformation	التحويل
+	Scaling	التحجيم
+	Canvas Size	حجم لوحة الرسم
+	Percentage	النسبة المئوية
+	Degrees	الدرجات
+	Middle	الوسط
+	Diameter	القطر
+	Sensitivity	الحساسية
+	Feather Radius	نصف قطر التنعيم
+	Library	المكتبة
+	Layer Properties	خصائص الطبقة
+	Groups	المجموعات
+	Masks	الأقنعة
+	Add Mask	إضافة قناع
+	Delete Mask	حذف القناع
+	Invert Mask	عكس القناع
+	Enable Mask	تمكين القناع
+	Disable Mask	تعطيل القناع
+	Apply Mask	تطبيق القناع
+	Import Settings	استيراد الإعدادات
+	Export Settings	تصدير الإعدادات
+	Shortcuts	الاختصارات
+	Keyboard	لوحة المفاتيح
+	Mouse	الماوس
+	Tablet	اللوح الرسومي
+	Display	عرض
+	Panel	اللوحة
+	Hide Grid	إخفاء الشبكة
+	Fit to Window	ملاءمة النافذة
+	Live Preview	معاينة مباشرة
+	Before	قبل
+	After	بعد
+	Compare	مقارنة
+	File Size	حجم الملف
+	Filename	اسم الملف
+	Open Folder	فتح المجلد
+	Choose Folder	اختيار مجلد
+	Browse	استعراض
+	Date	التاريخ
+	Learn More	معرفة المزيد
+	Report a Bug	الإبلاغ عن خطأ
+	Updates	التحديثات
+	Update	تحديث
+	Restart Required	إعادة التشغيل مطلوبة
+	Restart	إعادة التشغيل
+	Quit	إنهاء
+	Quit Lienzo	إنهاء Lienzo
+	Close Window	إغلاق النافذة
+	Open Image	فتح صورة
+	Save Image	حفظ الصورة
+	Export Image	تصدير الصورة
+	Import Image	استيراد صورة
+	Export As	تصدير باسم
+	Export to	تصدير إلى
+	Export Options	خيارات التصدير
+	Import Options	خيارات الاستيراد
+	No Selection	لا يوجد تحديد
+	No Image	لا توجد صورة
+	No Layers	لا توجد طبقات
+	No Results	لا توجد نتائج
+	No Results Found	لم يتم العثور على نتائج
+	Nothing to Undo	لا شيء للتراجع عنه
+	Nothing to Redo	لا شيء للإعادة
+	Changes Saved	تم حفظ التغييرات
+	Save before closing?	هل تريد الحفظ قبل الإغلاق؟
+	Are you sure you want to quit?	هل أنت متأكد من أنك تريد الإنهاء؟
+	The file could not be opened.	تعذر فتح الملف.
+	The file could not be saved.	تعذر حفظ الملف.
+	Unsupported format	تنسيق غير مدعوم
+	Out of memory	نفدت الذاكرة
+	Permission denied	تم رفض الإذن
+	File not found	لم يُعثر على الملف
+	Operation failed	فشلت العملية
+	Operation completed	اكتملت العملية
+	Operation cancelled	أُلغيت العملية
+	Sharpen Amount	كمية الحدة
+	Sharpen Radius	نصف قطر الحدة
+	Sharpen Detail	تفاصيل الحدة
+	Sharpen Masking	تقنيع الحدة
+	Noise Luminance	سطوع التشويش
+	Noise Luminance Detail	تفاصيل سطوع التشويش
+	Noise Color	لون التشويش
+	Noise Color Detail	تفاصيل لون التشويش
+	Grain Amount	كمية الحبيبات
+	Grain Size	حجم الحبيبات
+	Grain Roughness	خشونة الحبيبات
+	Vignette Roundness	استدارة التظليل الحافي
+	Vignette Feather	تنعيم التظليل الحافي
+	Vignette Highlights	إضاءات التظليل الحافي
+	Vignette Style	نمط التظليل الحافي
+	Planes	المستويات
+	Plane	المستوى
+	Source Layer	الطبقة المصدر
+	In Black	الأسود الداخل
+	In White	الأبيض الداخل
+	Out Black	الأسود الخارج
+	Out White	الأبيض الخارج
+	Stops	نقاط التوقف
+	Map Layer	طبقة الخريطة
+	Hotspot	النقطة الساخنة
+	Radius X	نصف القطر X
+	Radius Y	نصف القطر Y
+	Pins	الدبابيس
+	Start X	البداية X
+	Start Y	البداية Y
+	List	قائمة
+	Pencil Width	عرض القلم
+	Stroke Pressure	ضغط الضربة
+	Paper Brightness	سطوع الورق
+	Number Of Levels	عدد المستويات
+	Edge Simplicity	بساطة الحواف
+	Edge Fidelity	دقة الحواف
+	Brush Detail	تفاصيل الفرشاة
+	Highlight Area	منطقة الإبراز
+	Glow Size	حجم التوهج
+	Glow Brightness	سطوع التوهج
+	Brush Type	نوع الفرشاة
+	Stroke Size	حجم الضربة
+	Stroke Detail	تفاصيل الضربة
+	Highlight Strength	قوة الإبراز
+	Smoothness	النعومة
+	Edge Thickness	سُمك الحواف
+	Edge Intensity	شدة الحواف
+	Posterization	التقسيم اللوني
+	Stroke Length	طول الضربة
+	Relief	النقش البارز
+	Definition	الوضوح
+	Texture Coverage	تغطية الملمس
+	Shadow Intensity	شدة الظل
+	Edge Width	عرض الحافة
+	Edge Brightness	سطوع الحافة
+	Direction Balance	توازن الاتجاه
+	Black Intensity	شدة الأسود
+	White Intensity	شدة الأبيض
+	Dark Intensity	شدة الداكن
+	Custom Pixel Aspect Ratio	نسبة أبعاد البكسل المخصصة
+	New Guide	دليل جديد
+	Join the ArtCraft Discord	انضم إلى خادم ArtCraft على Discord
+	Report an Issue	الإبلاغ عن مشكلة
+	Load Files into Stack	تحميل الملفات في حزمة
+	Statistics	الإحصاءات
+	Duplicate Layers	تكرار الطبقات
+	Edit Toolbar	تحرير شريط الأدوات
+	Import Brushes	استيراد الفرش
+	Load 3D LUT	تحميل 3D LUT
+	Press keys	اضغط على المفاتيح
+	Rename Group	إعادة تسمية المجموعة
+	Rename Tool Preset	إعادة تسمية الإعداد المسبق للأداة
+	Search commands, tools and panels	البحث في الأوامر والأدوات واللوحات
+	Slice Options	خيارات الشريحة
+	Rename Brush	إعادة تسمية الفرشاة
+	Opening	جارٍ الفتح
+	Reading	جارٍ القراءة
+	Accented Edges	حواف مميزة
+	Angled Strokes	ضربات مائلة
+	Artistic	فني
+	Bas Relief	نقش بارز منخفض
+	Bleach Bypass	تجاوز التبييض
+	Brick	الطوب
+	Brush Strokes	ضربات الفرشاة
+	Burlap	قماش الخيش
+	Clumped	متكتل
+	Colored Pencil	قلم رصاص ملون
+	Contrasty	عالي التباين
+	Craquelure	تشققات
+	Crosshatch	تهشير متقاطع
+	Cutout	قصاصة
+	Dark Rough	خشن داكن
+	Dark Strokes	ضربات داكنة
+	Deep Blue	أزرق عميق
+	Deep Emerald	زمردي عميق
+	Deep Red	أحمر عميق
+	Deep Yellow	أصفر عميق
+	Dot	نقطة
+	Dry Brush	فرشاة جافة
+	Enlarged	مكبّر
+	Film Grain	حبيبات الفيلم
+	Fresco	جص
+	Frosted	زجاج مصنفر
+	Glass	زجاج
+	Glowing Edges	حواف متوهجة
+	Ink Outlines	مخططات حبر
+	Left Diagonal	قطري يساري
+	Light Rough	خشن فاتح
+	Mosaic Tiles	بلاطات فسيفساء
+	Oval	بيضاوي
+	Palette Knife	سكين الألوان
+	Parallel	متوازٍ
+	Patchwork	ترقيع
+	Right Diagonal	قطري يميني
+	Sandstone	حجر رملي
+	Sepia	سيبيا
+	Simple	بسيط
+	Light Intensity	شدة الضوء
+	Spray Radius	نصف قطر الرذاذ
+	Stroke Direction	اتجاه الضربة
+	Graininess	التحبب
+	Glow Amount	كمية التوهج
+	Clear Amount	كمية الصفاء
+	Ripple Size	حجم التموج
+	Ripple Magnitude	مقدار التموج
+	Charcoal Area	منطقة الفحم
+	Chalk Area	منطقة الطباشير
+	Charcoal Thickness	سُمك الفحم
+	Light Dark Balance	توازن الفاتح والداكن
+	Foreground Level	مستوى المقدمة
+	Background Level	مستوى الخلفية
+	Pattern Type	نوع النمط
+	Image Balance	توازن الصورة
+	Darkness	الدكنة
+	Fiber Length	طول الألياف
+	Crack Spacing	تباعد التشققات
+	Crack Depth	عمق التشققات
+	Crack Brightness	سطوع التشققات
+	Grain Type	نوع الحبيبات
+	Tile Size	حجم البلاطة
+	Grout Width	عرض الملاط
+	Lighten Grout	تفتيح الملاط
+	Square Size	حجم المربع
+	Border Thickness	سُمك الإطار
+	Constraints	القيود
+	Curve Highlights	إبرازات المنحنى
+	Curve Lights	أضواء المنحنى
+	Curve Darks	أجزاء المنحنى الداكنة
+	Curve Shadows	ظلال المنحنى
+	Curve Splits	انقسامات المنحنى
+	Point Curve	منحنى النقاط
+	Point Curve Red	منحنى النقاط الأحمر
+	Point Curve Green	منحنى النقاط الأخضر
+	Point Curve Blue	منحنى النقاط الأزرق
+	Hsl Hue	HSL تدرج اللون
+	Hsl Sat	HSL التشبع
+	Hsl Lum	HSL السطوع
+	Grade Shadows	تدريج الظلال
+	Grade Midtones	تدريج الدرجات المتوسطة
+	Grade Highlights	تدريج الإبرازات
+	Grade Global	تدريج عام
+	Grade Blending	مزج التدريج
+	Grade Balance	توازن التدريج
+	Sketch	رسم تخطيطي
+	Sparkle	بريق
+	Spatter	تناثر
+	Speckle	تنقيط
+	Sprinkles	رشات
+	Stained Glass	زجاج ملون
+	Stippled	منقط
+	Tiny Lens	عدسة صغيرة
+	Underpainting	الطلاء التحتي
+	Underwater	تحت الماء
+	Warm	دافئ
+	Watercolor	ألوان مائية
+	Wide Blurry	ضبابي واسع
+	Wide Sharp	حاد واسع
+	Wetness	البلل
+	AI Integrations	تكاملات الذكاء الاصطناعي
+	Add Noise	إضافة تشويش
+	Apply Data Set	تطبيق مجموعة بيانات
+	Apply Image	تطبيق الصورة
+	Arbitrary	اعتباطي
+	Artboard from Group	لوحة عمل من مجموعة
+	Artboard from Layers	لوحة عمل من طبقات
+	Artboards to Files	لوحات العمل إلى ملفات
+	Artboards to PDF	لوحات العمل إلى PDF
+	Assign Profile	تعيين ملف تعريف
+	At	عند
+	Auto-Align Layers	محاذاة الطبقات تلقائيًا
+	Auto-Blend Layers	مزج الطبقات تلقائيًا
+	Border	إطار
+	Box Blur	تمويه الصندوق
+	Calculations	العمليات الحسابية
+	Clone	استنساخ
+	Color Decontaminate	إزالة تلوث الألوان
+	Color Halftone	نصف تدرج لوني
+	Color Lookup Tables	جداول بحث الألوان
+	Color Settings	إعدادات الألوان
+	Conditional Mode Change	تغيير الوضع الشرطي
+	Convert to Linked	تحويل إلى مرتبط
+	Convert to Profile	تحويل إلى ملف تعريف
+	Crystallize	تبلور
+	Data	البيانات
+	Data Sets as Files	مجموعات البيانات كملفات
+	De-Interlace	إزالة التشابك
+	Define Brush Preset	تعريف إعداد مسبق للفرشاة
+	Define Custom Shape	تعريف شكل مخصص
+	Define Pattern	تعريف نمط
+	Defringe	إزالة الهالة
+	Diffuse	نشر
+	Diffuse Glow	توهج منتشر
+	Displace	إزاحة
+	Do you want to save you made to “{name}” before quitting?	هل تريد حفظ التغييرات التي أجريتها على “{name}” قبل الإنهاء؟
+	Dust & Scratches	الغبار والخدوش
+	Export Contents	تصدير المحتويات
+	Export Preferences	تصدير التفضيلات
+	Export/Import Presets	تصدير/استيراد الإعدادات المسبقة
+	Extrude	بثق
+	Fibers	ألياف
+	Field Blur	تمويه المجال
+	File Info	معلومات الملف
+	Filter Gallery	معرض المرشحات
+	Find and Replace Text	بحث واستبدال النص
+	Fit Image	ملاءمة الصورة
+	Flame	لهب
+	Focus Area	منطقة التركيز
+	Gaussian Blur	تمويه غاوسي
+	Global Light	الإضاءة العامة
+	Group from Layers	مجموعة من الطبقات
+	HDR Toning	تدريج HDR
+	High Pass	تمرير عالٍ
+	Image Processor	معالج الصور
+	Install Plug-in	تثبيت مكوّن إضافي
+	Interpret Footage	تفسير اللقطات
+	Iris Blur	تمويه القزحية
+	Layer Comps to Files	تركيبات الطبقات إلى ملفات
+	Layer Content Options	خيارات محتوى الطبقة
+	Layer From Background	طبقة من الخلفية
+	Layer from Background	طبقة من الخلفية
+	Layers to Files	الطبقات إلى ملفات
+	Legacy	قديم
+	Lens Blur	تمويه العدسة
+	Lens Correction	تصحيح العدسة
+	Lens Flare	توهج العدسة
+	Lighting Effects	تأثيرات الإضاءة
+	Liquify	تسييل
+	Lum	سطوع
+	Match Color	مطابقة اللون
+	Merge to HDR Pro	دمج إلى HDR Pro
+	Mezzotint	ميزوتنت
+	Mosaic	فسيفساء
+	Motion Blur	تمويه الحركة
+	Native file drag-and-drop is not supported on Wayland yet. Use File › Open, or run Lienzo under XWayland with `WAYLAND_DISPLAY= lienzo`.	السحب والإفلات الأصلي للملفات غير مدعوم على Wayland حتى الآن. استخدم ملف › فتح، أو شغّل Lienzo تحت XWayland باستخدام `WAYLAND_DISPLAY= lienzo`.
+	Neon Glow	توهج نيون
+	New Guide Layout	تخطيط دليل جديد
+	New Video Layer from File	طبقة فيديو جديدة من ملف
+	Ocean Ripple	تموج المحيط
+	Oil Paint	طلاء زيتي
+	Open As	فتح باسم
+	Package	حزمة
+	Paint Daubs	لطخات الطلاء
+	Path Blur	تمويه المسار
+	Paths to Illustrator	المسارات إلى Illustrator
+	Photomerge	دمج الصور
+	Picture Frame	إطار صورة
+	Pinch	قرص
+	Place Embedded	وضع مضمّن
+	Place Linked	وضع مرتبط
+	Place Scale Marker	وضع علامة المقياس
+	Plastic Wrap	غلاف بلاستيكي
+	Pointillize	تنقيط
+	Polar Coordinates	إحداثيات قطبية
+	Poster Edges	حواف الملصق
+	Preset Manager	مدير الإعدادات المسبقة
+	Radial Blur	تمويه شعاعي
+	Raw Defaults	إعدادات RAW الافتراضية
+	Relink to File	إعادة الربط بملف
+	Render Video	تصيير الفيديو
+	Replace Color	استبدال اللون
+	Replace Contents	استبدال المحتويات
+	Replace Footage	استبدال اللقطات
+	Resolve Missing Fonts	حل مشكلة الخطوط المفقودة
+	Ripple	تموج
+	Rough Pastels	باستيل خشن
+	Sat	التشبع
+	Save a Copy	حفظ نسخة
+	Save for Web (Legacy)	حفظ للويب (قديم)
+	Scale Effects	تحجيم التأثيرات
+	Script Events Manager	مدير أحداث النصوص البرمجية
+	Search menus	البحث في القوائم
+	Select and Mask	تحديد وتقنيع
+	Set Measurement Scale	تعيين مقياس القياس
+	Shadows/Highlights	الظلال/الإبرازات
+	Shape Blur	تمويه الشكل
+	Shear	قص مائل
+	Smart Blur	تمويه ذكي
+	Smart Sharpen	توضيح ذكي
+	Smudge Stick	عصا الطمس
+	Spherize	تكوير
+	Spin Blur	تمويه دوراني
+	Spot	لون موضعي
+	Sprayed Strokes	ضربات مرشوشة
+	Strokes	ضربات
+	Sumi-e	سومي-إي
+	Surface Blur	تمويه السطح
+	Texturizer	ملمس
+	Tiles	بلاطات
+	Tilt-Shift	إمالة-إزاحة
+	Trace Contour	تتبع الكنتور
+	Trap	مصيدة
+	Tree	شجرة
+	Trim	اقتصاص
+	Turbulent	مضطرب
+	Twirl	دوامة
+	Unsharp Mask	قناع إزالة الحدة
+	Use File › Open to open an image.	استخدم ملف › فتح لفتح صورة.
+	Vanishing Point	نقطة التلاشي
+	Variable Data Sets	مجموعات البيانات المتغيرة
+	Video Frames to Layers	إطارات الفيديو إلى طبقات
+	WIA Support	دعم WIA
+	Warp Text	التواء النص
+	Wind	رياح
+	About {app}	حول {app}
+	Hide {app}	إخفاء {app}
+	Quit {app}	إنهاء {app}
+	Services	الخدمات
+	Hide Others	إخفاء الطبقات الأخرى
+	Cooling L B B	تبريد LBB
+	Cooling80	تبريد 80
+	Cooling82	تبريد 82
+	Warming L B A	تسخين LBA
+	Warming81	تسخين 81
+	Warming85	تسخين 85
+@id	filter.sharpen.sharpen	توضيح
+	Adjustment Properties	خصائص التعديل
+	Move Layer	نقل الطبقة
+	Rectangular Selection	تحديد مستطيل
+	Reorder Layer	إعادة ترتيب الطبقة
+	Select Layer	تحديد الطبقة
+	Set Colors	تعيين الألوان
+	Make Work Path…	إنشاء مسار عمل…
+	Create Vector Mask	إنشاء قناع متجه
+	Make Selection…	إنشاء تحديد…
+	Fill Path…	تعبئة المسار…
+	Clipping Path…	مسار القص…
+	Free Transform Path	تحويل حر للمسار
+	Copy Fill	نسخ التعبئة
+	Copy Complete Stroke	نسخ الحد الكامل
+	Paste Fill	لصق التعبئة
+	Paste Complete Stroke	لصق الحد الكامل
+	Make Symmetry Path	إنشاء مسار تناظر
+	Disable Symmetry Path	تعطيل مسار التناظر
+	Select Custom Color…	تحديد لون مخصص…
+	Color Picker (Custom Canvas Color)	أداة انتقاء اللون (لون لوحة الرسم المخصص)
+	Rename Channel…	إعادة تسمية القناة…
+	Convert to Alpha Channel	تحويل إلى قناة ألفا
+	Exit Quick Mask	الخروج من القناع السريع
+	Color Indicates Masked Areas	اللون يشير إلى المناطق المقنّعة
+	Color Indicates Selected Areas	اللون يشير إلى المناطق المحددة
+	✓ Color Indicates Masked Areas	✓ اللون يشير إلى المناطق المقنّعة
+	✓ Color Indicates Selected Areas	✓ اللون يشير إلى المناطق المحددة
+	Shallow	ضحل
+	Deep	عميق
+	Preferences saved	تم حفظ التفضيلات
+	Invalid panel layout; restored the default dock	تخطيط اللوحات غير صالح؛ تمت استعادة التثبيت الافتراضي
+	Preferences were reset: {error}	تمت إعادة تعيين التفضيلات: {error}
+	Recovered {name}	تمت استعادة {name}
+	Couldn't save preferences: {error}. Retrying…	تعذر حفظ التفضيلات: {error}. جارٍ إعادة المحاولة…
+	Autosave failed: {error}	فشل الحفظ التلقائي: {error}
+	Exported presets to {path}	تم تصدير الإعدادات المسبقة إلى {path}
+	Ran script {name}	تم تشغيل النص البرمجي {name}
+	Sent to the printer ({spooler})	تم الإرسال إلى الطابعة ({spooler})
+	Printed to {path}	تمت الطباعة إلى {path}
+	Exported {path} ({size})	تم تصدير {path} ({size})
+	Exported {path}	تم تصدير {path}
+	Added swatch {name}	تمت إضافة العينة {name}
+	Step {step} ({id}) failed: {error}	فشلت الخطوة {step} ({id}): {error}
+	Could not rename the action: {error}	تعذرت إعادة تسمية الإجراء: {error}
+	Action playback failed: {error}	فشل تشغيل الإجراء: {error}
+	Clone source set at {x}, {y}	تم تعيين مصدر الاستنساخ عند {x}، {y}
+	Color management: {error}	إدارة الألوان: {error}
+	No custom shape "{name}": pick one in the options bar or Window › Shapes	لا يوجد شكل مخصص "{name}": اختر واحدًا من شريط الخيارات أو نافذة › الأشكال
+	Saved a copy as {path}	تم حفظ نسخة باسم {path}
+	Exported contents to {path}	تم تصدير المحتويات إلى {path}
+	{label} is not available: {reason}	{label} غير متاح: {reason}
+	Saved {path}; image assets: {n} in {dir}	تم حفظ {path}؛ أصول الصور: {n} في {dir}
+	{message} (notes: {n}; {warning})	{message} (ملاحظات: {n}؛ {warning})
+	Preferences can't be saved	تعذر حفظ التفضيلات
+	Lienzo keeps retrying; until a save succeeds, preference changes are lost when it closes.	يواصل Lienzo إعادة المحاولة؛ وحتى ينجح الحفظ ستُفقد تغييرات التفضيلات عند الإغلاق.
+	GPU retry scheduled	تمت جدولة إعادة محاولة وحدة GPU
+	Save your work and restart Lienzo to retry GPU acceleration. CPU rendering remains active for this session.	احفظ عملك وأعد تشغيل Lienzo لإعادة محاولة تسريع GPU. يظل التصيير بوحدة CPU نشطًا في هذه الجلسة.
+	GPU device was lost; using the CPU renderer.	فُقد جهاز GPU؛ يجري استخدام مُصيِّر CPU.
+	GPU error; using the CPU renderer.	خطأ في GPU؛ يجري استخدام مُصيِّر CPU.
+	Couldn't open {name}: {error}	تعذر فتح {name}: {error}
+	Toggle the Brush Settings panel	تبديل لوحة إعدادات الفرشاة
+	New Brush Preset	إعداد مسبق جديد للفرشاة
+	{verb} {mask} {layer}	{verb} {mask} {layer}
+	Unlink	إلغاء الربط
+	Link	رابط
+	Commit transform	تثبيت التحويل
+	Cancel transform	إلغاء التحويل
+	Scroll menu up	تمرير القائمة لأعلى
+	Scroll menu down	تمرير القائمة لأسفل
+	This type layer must be rasterized before proceeding. Its text will no longer be editable. Rasterize the type?	يجب تحويل هذه الطبقة النصية إلى بكسلات قبل المتابعة. لن يكون نصها قابلًا للتحرير بعد ذلك. هل تريد تحويل النص إلى بكسلات؟
+	This shape layer must be rasterized before proceeding. It will no longer be editable as a shape. Rasterize the shape?	يجب تحويل طبقة الشكل هذه إلى بكسلات قبل المتابعة. لن تكون قابلة للتحرير كشكل بعد ذلك. هل تريد تحويل الشكل إلى بكسلات؟
+	This smart object must be rasterized before proceeding. Edit Contents will no longer be available. Rasterize the smart object?	يجب تحويل هذا الكائن الذكي إلى بكسلات قبل المتابعة. لن يتوفر تحرير المحتويات بعد ذلك. هل تريد تحويل الكائن الذكي إلى بكسلات؟
+	The fill for this layer must be rasterized before proceeding. It will no longer be editable as a fill. Rasterize the fill?	يجب تحويل تعبئة هذه الطبقة إلى بكسلات قبل المتابعة. لن تكون قابلة للتحرير كتعبئة بعد ذلك. هل تريد تحويل التعبئة إلى بكسلات؟
+	This layer must be rasterized before proceeding.	يجب تحويل هذه الطبقة إلى بكسلات قبل المتابعة.
+	Color Picker (Background Color)	أداة انتقاء اللون (لون الخلفية)
+	Color Picker (Foreground Color)	أداة انتقاء اللون (لون المقدمة)
+	Adwaita (Light)	Adwaita (فاتح)
+	Adwaita (Dark)	Adwaita (داكن)
+	Open Recent is unavailable on the web	فتح الأخيرة غير متاح على الويب
+	Fallback: {reason}	الخيار الاحتياطي: {reason}
+	This session: {reason}	هذه الجلسة: {reason}
+	Software adapter	مهايئ برمجي
+	unknown type	نوع غير معروف
+	previous reading kept; the last re-read failed: {reason}	تم الإبقاء على القراءة السابقة؛ فشلت إعادة القراءة الأخيرة: {reason}
+	Display profiles: {reason}	ملفات تعريف العرض: {reason}
+	Monitor profile in use on {display}: {profile}	ملف تعريف الشاشة المستخدم على {display}: {profile}
+	Monitor profile in use: {profile}	ملف تعريف الشاشة المستخدم: {profile}
+	The canvas is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	تُعرض لوحة الرسم بنظام sRGB. اختر ملف تعريف للشاشة من تحرير › إعدادات الألوان.
+	The canvas on {display} is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	تُعرض لوحة الرسم على {display} بنظام sRGB. اختر ملف تعريف للشاشة من تحرير › إعدادات الألوان.
+	Display profile not used	ملف تعريف العرض غير مستخدم
+	Monitor profile on {display} (main window): {profile}	ملف تعريف الشاشة على {display} (النافذة الرئيسية): {profile}
+	Monitor profile on {display}: {profile}	ملف تعريف الشاشة على {display}: {profile}
+	fallback	احتياطي
+	The document does not have an embedded colour profile. Working space: {working}.	لا يحتوي المستند على ملف تعريف ألوان مضمّن. مساحة العمل: {working}.
+	The document has an embedded colour profile that does not match the working space.\nEmbedded: {embedded}\nWorking: {working}	يحتوي المستند على ملف تعريف ألوان مضمّن لا يطابق مساحة العمل.\nالمضمّن: {embedded}\nالعاملة: {working}
+	Importing {what} from {file}…	جارٍ استيراد {what} من {file}…
+	Data Set: {name}  ({index}/{total})	مجموعة البيانات: {name}  ({index}/{total})
+	(none)	(لا شيء)
+navigator	Zoom	التكبير
+	Apply {option}: {state}	تطبيق {option}: {state}
+	This adjustment ({key}) is kept as imported and can't be edited yet.	يُحتفظ بهذا التعديل ({key}) كما تم استيراده ولا يمكن تحريره بعد.
+	{shortcut} assigned.	تم تعيين {shortcut}.
+	{shortcut} is already in use by {commands} and will be removed from it when you click OK.	{shortcut} مستخدم بالفعل بواسطة {commands} وسيُزال منه عند النقر على «موافق».
+	auto	تلقائي
+	Baseline Shift	إزاحة خط الأساس
+	Breeze Dark	Breeze داكن
+	Breeze Light	Breeze فاتح
+	brushes	الفرش
+	Current	الحالي
+	Dark Gray	رمادي داكن
+	Fill Color	لون التعبئة
+	gradients	التدرجات
+	Graphic and web	الرسومات والويب
+	layer mask	قناع الطبقة
+	Lock All	قفل الكل
+	Lock Image Pixels	قفل بكسلات الصورة
+	Lock Position	قفل الموضع
+	Lock Transparent Pixels	قفل البكسلات الشفافة
+	manual	يدوي
+	Medium Gray	رمادي متوسط
+	New document	مستند جديد
+	New Selection	تحديد جديد
+	No Document	لا يوجد مستند
+	Note tool	أداة الملاحظات
+	off	إيقاف
+	on	تشغيل
+	Shortcut	الاختصار
+	Show Rulers	إظهار المساطر
+	Solarized Dark	Solarized داكن
+	sRGB	sRGB
+	Stroke Color	لون الحد
+	unknown	غير معروف
+	Unsaved Changes	تغييرات غير محفوظة
+	vector mask	قناع متجه
+	ZigZag	متعرج
+	Memory usage percent	نسبة استخدام الذاكرة
+	Save Full-Size Composite in .lienzo Files	حفظ المركّب بالحجم الكامل في ملفات .lienzo
+smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded source; format-specific features may change.	ستُحرَّر محتويات AI/PDF/EPS بصيغة SVG. يستبدل الحفظ المصدر المضمّن؛ وقد تتغير الميزات الخاصة بالتنسيق.
+	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	إدخال رقمي غير صالح. مطلوب عدد صحيح بين {min}% و{max}%. تم إدراج القيمة السابقة.
+	Select Layer Under Cursor	تحديد الطبقة تحت المؤشر
+	Generator enabled	تم تمكين المولِّد
+	Main Menu	القائمة الرئيسية
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	التقدير أكبر من 8 GiB والذاكرة المتاحة غير معروفة، لذا قد تنفد الذاكرة في هذه العملية أو علامة تبويب المتصفح. لا يزال بإمكانك محاولة فتحه.
+	Twirl Counterclockwise	دوامة عكس عقارب الساعة
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	يقرأ WinTab الضغط والإمالة والدوران وطرف الممحاة من برنامج تشغيل اللوح. أوقف تشغيل Windows Ink في أداة برنامج اللوح الخاص بك (مثل Wacom Center) قبل استخدامه.
+	Start from a template	البدء بقالب
+	Social	التواصل الاجتماعي
+	Print & paper	الطباعة والورق
+	Web & art	الويب والفن
+	Quiet Quote	اقتباس هادئ
+	Weekend Notes	ملاحظات نهاية الأسبوع
+	Little Things	أشياء صغيرة
+	Video Thumbnail	صورة مصغرة للفيديو
+	Evening Poster	ملصق المساء
+	Coast Postcard	بطاقة بريدية ساحلية
+	Garden Invitation	دعوة الحديقة
+	Business Card	بطاقة عمل
+	Dusk Hills	تلال الغسق
+	Web Banner	لافتة ويب
+	Album Cover	غلاف الألبوم
+	Colour Palette	لوحة الألوان

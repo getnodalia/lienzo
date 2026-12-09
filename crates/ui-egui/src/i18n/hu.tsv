@@ -4363,7 +4363,7 @@ cameraRaw	Yellow	Sárga
 	Next Brush	Következő ecset
 	First Brush	Első ecset
 	Last Brush	Utolsó ecset
-	Preview size	Preview size
+	Preview size	Előnézet mérete
 	Memory Usage	Memóriahasználat
 	Per-document RAM limit (MB)	Dokumentumonkénti RAM-korlát (MB)
 	Installed RAM: {ram} MB; this limit: {percent}%	Telepített RAM: {ram} MB; ez a korlát: {percent}%
@@ -4406,7 +4406,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Left-to-right paragraph direction	Balról jobbra irányuló bekezdés
 	Right-to-left paragraph direction	Jobbról balra irányuló bekezdés
 	Not rendered: this adjustment ({key}) is kept as imported.	Nem jelenik meg: ez a korrekció ({key}) importált állapotában marad.
-	Print preview image	Print preview image
+	Print preview image	Nyomtatási előnézeti kép
 	Hue Cube	Színárnyalat-kocka
 	Brightness Cube	Fényerő-kocka
 	Color Wheel	Színkör
@@ -4440,7 +4440,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Leading presets	Sorköz-előbeállítások
 	Tracking presets	Betűköz-előbeállítások
 
-	The GPU compositor is still being prepared	The GPU compositor is still being prepared
+	The GPU compositor is still being prepared	A GPU-kompozitor még előkészítés alatt áll
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Érvénytelen számbevitel. {min}% és {max}% közötti egész szám szükséges. Az előző érték lett beillesztve.
 	Color Aware	Színalapú
 	Decontaminate Colors	Színek fertőtlenítése
@@ -4730,3 +4730,31 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 @plural	The gradient group “{group}” already exists ({n} gradient).|The gradient group “{group}” already exists ({n} gradients).	A(z) „{group}” színátmenet-csoport már létezik ({n} színátmenet).
 @plural	{what}: {n} Image Assets output failed|{what}: {n} Image Assets outputs failed	{what}: {n} képelem-kimenet sikertelen volt
 @plural	{what}: {n} file failed|{what}: {n} files failed	{what}: {n} fájl sikertelen volt
+	Import Brushes… (.abr or image)	Ecsetek importálása… (.abr vagy kép)
+	Import Brush from Image…	Ecset importálása képből…
+curves	Smooth	Simítás
+	Apply mask to layer before removing?	Alkalmazza a maszkot a rétegre az eltávolítás előtt?
+	Delete the vector mask?	Törli a vektormaszkot?
+	✓ Color Indicates Masked Areas	✓ A szín a maszkolt területeket jelöli
+	✓ Color Indicates Selected Areas	✓ A szín a kijelölt területeket jelöli
+	Select Layer Under Cursor	Réteg kijelölése a kurzor alatt
+	Main Menu	Főmenü
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	A becslés meghaladja a 8 GiB-ot, és a rendelkezésre álló memória ismeretlen, ezért ez a folyamat vagy böngészőlap kifuthat a memóriából. Megpróbálhatja így is megnyitni.
+	Twirl Counterclockwise	Csavarás az óramutató járásával ellentétesen
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	A WinTab a tabletillesztőből olvassa a nyomást, a dőlést, az elforgatást és a radír végét. Használata előtt kapcsolja ki a Windows Ink szolgáltatást a tablet szoftveres segédprogramjában (például Wacom Center).
+	Start from a template	Indulás sablonból
+	Social	Közösségi média
+	Print & paper	Nyomtatás és papír
+	Web & art	Web és művészet
+	Quiet Quote	Csendes idézet
+	Weekend Notes	Hétvégi jegyzetek
+	Little Things	Apróságok
+	Video Thumbnail	Videó miniatűr
+	Evening Poster	Esti plakát
+	Coast Postcard	Tengerparti képeslap
+	Garden Invitation	Kerti meghívó
+	Business Card	Névjegykártya
+	Dusk Hills	Alkonyi dombok
+	Web Banner	Webes banner
+	Album Cover	Albumborító
+	Colour Palette	Színpaletta

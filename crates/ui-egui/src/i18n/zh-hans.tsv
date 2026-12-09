@@ -3210,7 +3210,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Leading presets	行距预设
 	Tracking presets	字距调整预设
 
-	The GPU compositor is still being prepared	The GPU compositor is still being prepared
+	The GPU compositor is still being prepared	GPU 合成器仍在准备中
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	数值输入无效。需要介于 {min}% 和 {max}% 之间的整数。已插入先前的值。
 	Clear Selection	清除选区
 	Color Aware	颜色识别
@@ -3549,3 +3549,1237 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Web Banner	网页横幅
 	Album Cover	专辑封面
 	Colour Palette	调色板
+	Color Range	色彩范围
+	Adaptive Wide Angle	自适应广角
+	Chalk & Charcoal	粉笔和炭笔
+	Charcoal	炭笔
+	Chrome	铬黄渐变
+	Conté Crayon	炭精笔
+	Graphic Pen	绘图笔
+	Halftone Pattern	半调图案
+	Note Paper	便条纸
+	Photocopy	影印
+	Plaster	石膏效果
+	Reticulation	网状
+	Torn Edges	撕边
+	Water Paper	水彩纸
+	Quick Selection	快速选择
+	Layer Comp	图层复合
+	Alpha	Alpha
+	Make	创建
+	F	F
+	Artist	艺术家
+	Roman	常规体
+	Bold Italic	粗斜体
+	Justification	对齐设置
+	Symbols	符号
+	Punctuation	标点符号
+	Make Work Path	建立工作路径
+	Fill Path	填充路径
+	Stroke Path	描边路径
+	Delete Path	删除路径
+	Ruler	标尺
+	New Layer Comp	新建图层复合
+	Duplicate Layer Comp	复制图层复合
+	Rename Layer Comp	重命名图层复合
+	Apply Layer Comp	应用图层复合
+	Update Layer Comp	更新图层复合
+	Author	作者
+	Software	软件
+	Pixel	像素
+	Adjustment	调整
+	Drag (lasso) or click points (polygonal) · {add} add · {sub} subtract	拖动（套索）或单击点（多边形） · {add} 添加 · {sub} 减去
+	shortcut	快捷键
+	Arc	弧形
+	Arch	拱形
+	Bulge	凸出
+	Shell Lower	下弧
+	Shell Upper	上弧
+	Flag	旗帜
+	Fish	鱼形
+	Wave	波浪
+	Rise	上升
+	Inflate	膨胀
+	Twist	扭转
+	Squeeze	挤压
+	Mask	蒙版
+	Rectangle	矩形
+	New Channel	新建通道
+	Save Selection	保存选区
+	Load Selection	载入选区
+@id	edit.purge.undo	还原
+cameraRaw	Red	红色
+cameraRaw	Orange	橙色
+cameraRaw	Yellow	黄色
+cameraRaw	Green	绿色
+cameraRaw	Aqua	浅绿色
+cameraRaw	Blue	蓝色
+cameraRaw	Purple	紫色
+cameraRaw	Magenta	洋红
+cameraRaw	Temperature	色温
+	Distribution	分布
+	Uniform	均匀
+	Monochromatic	单色
+	Seed	种子
+	Strength	强度
+	Reduce Color Noise	减少杂色
+	Remove Jpeg Artifact	去除 JPEG 伪影
+	Sharpen Details	锐化细节
+	Reduce Noise	降低噪声
+@id	select.all	全选
+	Delete Smart Filters	删除智能滤镜
+	Enable Smart Filters	启用智能滤镜
+	Delete Layer…	删除图层…
+	Select Similar Colors	选取相似颜色
+	Canvas rotation	画布旋转
+	Extensions	扩展
+	Libraries	库
+	3D	3D
+	Toolbars	工具栏
+	Wand	魔棒
+	Healing	修复
+	Pen	钢笔
+	Hand	抓手
+	Sampler	取样器
+	Magnetic Lasso	磁性套索
+	Spot Healing	污点修复
+	Patch	修补
+	Content-Aware Move	内容感知移动
+	Perspective Crop	透视裁剪
+	Dodge/Burn	减淡/加深
+	Dynamics	动态
+	Tilt	倾斜
+	Defaults restored.	已恢复默认值。
+	Technology Previews	技术预览
+	Create new layer	创建新图层
+	Group · {n} layer	组 · {n} 个图层
+	General Blend	常规混合
+	RGB	RGB
+	Spot Channel	专色通道
+	Working Gray Plate	工作灰度版
+	HSL/Grayscale	HSL/灰度
+	Tone Curve	色调曲线
+	Split Toning	分离色调
+	Lens Corrections	镜头校正
+	Camera Calibration	相机校准
+	Snapshots	快照
+	Recovery	恢复
+	Fill Light	补光
+	Convert to Grayscale	转换为灰度
+	Sharpness	锐度
+	Color Noise Reduction	颜色降噪
+	Luminance Smoothness	明亮度平滑度
+	Lens	镜头
+	ISO	ISO
+	Focal Length35mm	35 毫米焦距
+	Time	时间
+	Enter description…	输入说明…
+	ColorSync	ColorSync
+	ProPhoto	ProPhoto
+	ACES	ACES
+	Industry Standard	行业标准
+	Uncoated CMYK	非涂布 CMYK
+	Newspaper	新闻纸
+	Working Spaces	工作空间
+	Color Management Policies	色彩管理方案
+	Detect Faces	检测人脸
+	Localize Color Clusters	本地化颜色簇
+	Duplicated selection name	选区名称重复
+	Operation	操作
+	New channel only	仅新建通道
+	Color indicates	色彩指示
+	Create Snapshot	创建快照
+	Delete Snapshot	删除快照
+	Snapshot 1	快照 1
+	Nonlinear History	非线性历史记录
+	Set New Snapshot as Default	将新快照设为默认
+	View menu	视图菜单
+	Keep view in sync	保持视图同步
+	{zoom}%	{zoom}%
+	Mouse Controls	鼠标控制
+	Initial Direction of Stroke	描边初始方向
+	Direction of Stroke	描边方向
+	Humidity	湿度
+	Auto Clean Brush	自动清洁画笔
+	Spacing:	间距：
+	New Layer from Brush	从画笔新建图层
+	New Brush	新建画笔
+	New Tool Preset	新建工具预设
+	Auto-Leading	自动行距
+	Scale Horizontally	水平缩放
+	Scale Vertically	垂直缩放
+	Mac LCD	Mac LCD
+	Mac Sharp	Mac 锐利
+	Mac Crisp	Mac 犀利
+	Mac Strong	Mac 浑厚
+	Mac Smooth	Mac 平滑
+	Superscript	上标
+	Subscript	下标
+	Ligature	连字
+	Alternative	替代字
+	Ultra Light	超细
+	Extra Light	特细
+	Semi Bold	半粗
+	Extra Bold	特粗
+	Ultra Bold	超粗
+	Condensed	紧缩
+	First Line Indent	首行缩进
+	Hanging Punctuation	标点悬挂
+	Roman Hanging Punctuation	西文悬挂标点
+	Avoid Widows/Orphans	避免孤行
+	Compose	排版
+	Word Spacing	单词间距
+	Letter Spacing	字母间距
+	Glyph Scaling	字形缩放
+	Auto-leading %	自动行距 %
+	Single Word Justification	单字对齐
+	Justify	两端对齐
+	Glyph	字形
+	Alternates for Current Selection	当前所选字符的替代字
+	Digits	数字
+	Path:	路径：
+	Path to Illustrator…	路径到 Illustrator…
+	Clipping Path	剪贴路径
+	New Path	新建路径
+	Duplicate Path	复制路径
+	Auto-Hide	自动隐藏
+	Frame Sync	帧同步
+	Quick Sync	快速同步
+	Audio	音频
+	Frame Duration	帧持续时间
+	Loop	循环
+	Split at Playhead	在播放头处拆分
+	Flatten Frames Into Clips	将帧拼合为剪辑
+	Flatten Frames Into Layers	将帧拼合为图层
+	Convert Frames > Video Layers	转换帧 > 视频图层
+	New Video Layer	新建视频图层
+	New Video Group	新建视频组
+	Limit Playback	限制播放
+	Enable Timeline Quick Config	启用时间轴快速配置
+	Set Start Timecode…	设置开始时间码…
+	Timecode	时间码
+	30 fps	30 fps
+	25 fps	25 fps
+	24 fps	24 fps
+	15 fps	15 fps
+	10 fps	10 fps
+	Current Time	当前时间
+	Out	出点
+	In	入点
+	Duration	持续时间
+	Repeat	重复
+	Play Once	播放一次
+	Info Options…	信息选项…
+	First Color Readout	第一颜色读数
+	Second Color Readout	第二颜色读数
+	Actual Color	实际颜色
+	Web Color	Web 颜色
+	HSB Color	HSB 颜色
+	Total Ink	总油墨量
+	Opacity Mask	不透明度蒙版
+	Document Size	文档大小
+	Timing	计时
+	Status Information	状态信息
+	Saved Multichannel	已存储多通道
+	Mouse Coordinates	鼠标坐标
+	Ruler Units	标尺单位
+	Hide	隐藏
+	Restore last viewed comp	恢复上次查看的复合
+	Select All Layers	选择所有图层
+	Keep proportions	保持比例
+	Caption	题注
+	Caption Credits	说明撰写者
+	Keywords	关键字
+	Copyright Status	版权状态
+	Copyrighted	受版权保护
+	Public Domain	公有领域
+	Credit	来源
+	Transmission Reference	传输参考
+	Urgency	紧急程度
+	Supplemental Categories	补充类别
+	Object Name / Title	对象名称 / 标题
+	Date Created	创建日期
+	City	城市
+	Province / State	省 / 州
+	Country	国家/地区
+	Byline	作者署名
+	Byline Title	作者职位
+	Phone	电话
+	Email	电子邮件
+	URLs	URL
+	Last Modified	最后修改
+	GPS	GPS
+	Camera Model	相机型号
+	Camera Make	相机品牌
+	EXIF Version	EXIF 版本
+	Exposure Program	曝光程序
+	Aperture	光圈
+	Shutter Speed	快门速度
+	Metering Mode	测光模式
+	Light Source	光源
+	Flash	闪光灯
+	Lens Info	镜头信息
+	ISO Speed	ISO 感光度
+	Subject Distance	拍摄对象距离
+	DateTime Original	原始日期时间
+	Create Date	创建日期
+	Modify Date	修改日期
+	Raw Data	原始数据
+	Import…	导入…
+	PDF Presentation…	PDF 演示文稿…
+	Create Multiple Picture Packages	创建多个图片包
+	Picture Package…	图片包…
+	Web Photo Gallery…	Web 照片画廊…
+	Choose…	选择…
+	Select Folder…	选择文件夹…
+	Override Action "Save" Commands	覆盖动作中的“存储”命令
+	Compatibility	兼容性
+	Mac OS	Mac OS
+	Unix	Unix
+	Include ICC Profile	包含 ICC 配置文件
+	Error File	错误文件
+	Stop For Errors	出错时停止
+	Log Errors To File	将错误记录到文件
+	Errors	错误
+	Settings	设置
+	Settings:	设置：
+	Working Space	工作空间
+	RGB:	RGB：
+	CMYK:	CMYK：
+	Gray:	灰色：
+	Spot:	专色：
+	Advanced Controls	高级控制
+	Desaturate Monitor Colors By	降低显示器颜色饱和度
+	Blend RGB Colors Using Gamma 1.0	使用 Gamma 1.0 混合 RGB 颜色
+	Profile Mismatches: Ask When Opening	配置文件不匹配：打开时询问
+	Ask When Pasting	粘贴时询问
+	Missing Profiles: Ask When Opening	缺少配置文件：打开时询问
+	Embed profiles	嵌入配置文件
+	Ask Before Saving Saved Embedded	存储已嵌入文件前询问
+	Coerce to sRGB	强制转换为 sRGB
+	sRGB IEC61966-2.1	sRGB IEC61966-2.1
+	Adobe RGB (1998)	Adobe RGB (1998)
+	ProPhoto RGB	ProPhoto RGB
+	ColorMatch RGB	ColorMatch RGB
+	Wide Gamut RGB	Wide Gamut RGB
+	Apple RGB	Apple RGB
+	NTSC (1953)	NTSC (1953)
+	PAL/SECAM	PAL/SECAM
+	SMPTE C	SMPTE C
+	HDTV (Rec. 709)	HDTV (Rec. 709)
+	CIE RGB	CIE RGB
+	Minimalistic	极简
+	Expand All Groups	展开所有组
+	Photo (2 × 3 in)	照片（2 × 3 英寸）
+	Photo (4 × 6 in)	照片（4 × 6 英寸）
+	Photo (5 × 7 in)	照片（5 × 7 英寸）
+	Photo (8 × 10 in)	照片（8 × 10 英寸）
+	Recent Items	最近使用的项目
+	Delete Preset…	删除预设…
+	Preset Name:	预设名称：
+	Width and Height	宽度与高度
+	Create new count group	创建新计数组
+	Adjustment Layer	调整图层
+	Drag to move the layer	拖动以移动图层
+	Go to Layer	转到图层
+	After (X)	之后 (X)
+	Add Pins	添加图钉
+	Delete Pins	删除图钉
+	Rotate Auto	自动旋转
+	Rotate Fixed	固定旋转
+	Select Plane	选择平面
+	Measure	度量
+	Heal	修复
+	Heal Off	修复关
+	Heal On	修复开
+	Heal Auto	自动修复
+	Brush Size	画笔大小
+	Heal Color	修复颜色
+	Fast	快
+	Accurate	精确
+	Add to	添加到
+	Subtract from	从中减去
+	Intersect with	相交于
+	Capture Comp	捕捉复合
+	No Layer Comps	无图层复合
+@id	edit.stroke	描边
+@id	edit.transform.scale	缩放
+cameraRaw	Luminance	明亮度
+cameraRaw	Color	颜色
+cameraRaw	Vibrance	自然饱和度
+cameraRaw	Color Grading	颜色分级
+cameraRaw	Global	全局
+cameraRaw	Hue	色相
+cameraRaw	Luminance Detail	明亮度细节
+cameraRaw	Color Detail	颜色细节
+cameraRaw	Roughness	粗糙度
+cameraRaw	Whites	白色色阶
+layerLabel	No Color	无颜色
+	Preferences…	首选项…
+	Actual Pixels	实际像素
+	Clipping Mask	剪切蒙版
+	Tool Options	工具选项
+	Color Swatches	色板
+	Linear Dodge	线性减淡
+	Preview Image	预览图像
+	Save As	另存为
+	Remove All	全部移除
+	Unlock	解锁
+	Enable	启用
+	Disable	停用
+	On	开
+	Invert Selection	反选
+	Select Inverse	选择反相
+	Sample Size	采样大小
+	Input	输入
+	Input Levels	输入色阶
+	Output Levels	输出色阶
+	Layer Styles	图层样式
+	Blending Mode	混合模式
+	Stroke Width	描边宽度
+	Shadow	阴影
+	Adjustment Layers	调整图层
+	Text Layer	文字图层
+	Documents	文档
+	File Name	文件名
+	File Format	文件格式
+	Snap to Grid	对齐网格
+	Full Screen	全屏
+	Fullscreen	全屏
+	Workspaces	工作区
+	Show All	全部显示
+	Hidden	已隐藏
+	Ungroup	取消编组
+	Guide Layout…	参考线版面…
+	Page Setup…	页面设置…
+	Reset Preferences	重置首选项
+	Documentation	帮助文档
+	Check for Updates	检查更新
+	Loading…	正在载入…
+	Processing…	正在处理…
+	Saving…	正在存储…
+	Exporting…	正在导出…
+	Please wait…	请稍候…
+	No selection	未选择
+	No layers	无图层
+	Unsupported file format	不支持的文件格式
+	Failed to open file	无法打开文件
+	Failed to save file	无法存储文件
+	Operation canceled	操作已取消
+	Changes have not been saved.	更改尚未存储。
+	Are you sure?	确定吗？
+	Discard Changes	放弃更改
+	Open File	打开文件
+	Save File	存储文件
+	Save Changes	存储更改
+	Rendering…	正在渲染…
+	Importing…	正在导入…
+	Ready	就绪
+	Failed	失败
+	Warning	警告
+	Information	信息
+	Retry	重试
+	Skip	跳过
+	Resume	继续
+	Reset All	全部复位
+	Defaults	默认值
+	Confirm	确认
+	Finish	完成
+	Back	返回
+	Next	下一步
+	Previous	上一个
+	More	更多
+	Less	较少
+	Manual	手动
+	Disabled	已停用
+	Unlocked	已解锁
+	Delete…	删除…
+	Create…	创建…
+	Edit…	编辑…
+	Change…	更改…
+	Transformation	变换
+	Scaling	缩放
+	Canvas Size	画布大小
+	Percentage	百分比
+	Degrees	度
+	Middle	中间
+	Diameter	直径
+	Intensity	强度
+	Sensitivity	灵敏度
+	Softness	柔和度
+	Feather Radius	羽化半径
+	Library	库
+	Layer Properties	图层特性
+	Groups	编组
+	Masks	蒙版
+	Add Mask	添加蒙版
+	Delete Mask	删除蒙版
+	Invert Mask	反相蒙版
+	Enable Mask	启用蒙版
+	Disable Mask	停用蒙版
+	Apply Mask	应用蒙版
+	Import Settings	导入设置
+	Export Settings	导出设置
+	Shortcuts	快捷键
+	Keyboard	键盘
+	Mouse	鼠标
+	Tablet	数位板
+	Display	显示
+	Panel	面板
+	Hide Grid	隐藏网格
+	Fit to Window	适合窗口
+	Live Preview	实时预览
+	Before	之前
+	After	之后
+	Compare	比较
+	File Size	文件大小
+	Filename	文件名
+	Open Folder	打开文件夹
+	Choose Folder	选择文件夹
+	Browse	浏览
+	Find	查找
+	Date	日期
+	Learn More	了解更多
+	Report a Bug	报告错误
+	Updates	更新
+	Update	更新
+	Restart Required	需要重新启动
+	Restart	重新启动
+	Quit	退出
+	Quit Lienzo	退出 Lienzo
+	Close Window	关闭窗口
+	Open Image	打开图像
+	Save Image	存储图像
+	Export Image	导出图像
+	Import Image	导入图像
+	Export As	导出为
+	Export to	导出到
+	Export Options	导出选项
+	Import Options	导入选项
+	No Selection	未选择对象
+	No Image	无图像
+	No Layers	无图层
+	No Results	无结果
+	No Results Found	未找到结果
+	Nothing to Undo	没有可还原的操作
+	Nothing to Redo	没有可重做的操作
+	Changes Saved	更改已存储
+	Save before closing?	关闭前是否存储？
+	Are you sure you want to quit?	确定要退出吗？
+	The file could not be opened.	无法打开该文件。
+	The file could not be saved.	无法存储该文件。
+	Unsupported format	不支持的格式
+	Out of memory	内存不足
+	Permission denied	权限被拒绝
+	File not found	未找到文件
+	Operation failed	操作失败
+	Operation completed	操作已完成
+	Operation cancelled	操作已取消
+	Sharpen Amount	锐化量
+	Sharpen Radius	锐化半径
+	Sharpen Detail	锐化细节
+	Sharpen Masking	锐化蒙版
+	Noise Luminance	明亮度杂色
+	Noise Luminance Detail	明亮度杂色细节
+	Noise Color	颜色杂色
+	Noise Color Detail	颜色杂色细节
+	Grain Amount	颗粒数量
+	Grain Size	颗粒大小
+	Grain Roughness	颗粒粗糙度
+	Vignette Roundness	晕影圆度
+	Vignette Feather	晕影羽化
+	Vignette Highlights	晕影高光
+	Vignette Style	晕影样式
+	Planes	平面
+	Plane	平面
+	Shadow Amount	阴影数量
+	Shadow Tone	阴影色调
+	Shadow Radius	阴影半径
+	Highlight Amount	高光数量
+	Highlight Tone	高光色调
+	Highlight Radius	高光半径
+	Midtone	中间调
+	Black Clip	黑色修剪
+	White Clip	白色修剪
+	Fuzziness	颜色容差
+	Source Layer	源图层
+	Neutralize	中和
+	Use Selection In Source	使用源中的选区
+	Use Selection In Target	使用目标中的选区
+	Flame Type	火焰类型
+	Randomize Length	随机化长度
+	Interval	间隔
+	Adjust Interval For Loops	为循环调整间隔
+	Use Custom Color	使用自定颜色
+	Flame Lines	火焰线条
+	Flame Bottom Alignment	火焰底部对齐
+	Flame Style	火焰样式
+	Flame Shape	火焰形状
+	Randomize Shapes	随机化形状
+	Arrangement	排列
+	Thickness	粗细
+	Vine Color	藤蔓颜色
+	Flower Color	花朵颜色
+	Leaf Color	叶子颜色
+	Base Tree Type	基础树类型
+	Light Direction	光照方向
+	Leaves Amount	叶子数量
+	Leaves Size	叶子大小
+	Branches Height	树枝高度
+	Branches Thickness	树枝粗细
+	Default Leaves	默认叶子
+	Leaves Color	叶子颜色
+	Custom Branch Color	自定树枝颜色
+	Branches Color	树枝颜色
+	Flat Shading	平面着色
+	Date and Time	日期和时间
+	Scale Units	比例单位
+	Scale Factor	比例因子
+	Perimeter	周长
+	Circularity	圆度
+	Gray Value (Minimum)	灰度值（最小值）
+	Gray Value (Maximum)	灰度值（最大值）
+	Gray Value (Mean)	灰度值（平均值）
+	Gray Value (Median)	灰度值（中值）
+	Integrated Density	积分密度
+	In Black	输入黑色
+	In White	输入白色
+	Out Black	输出黑色
+	Out White	输出白色
+	Stops	色标
+	Center X	中心 X
+	Center Y	中心 Y
+	Cell Size	单元格大小
+	Generators	生成器
+	Wavelength Min	最小波长
+	Wavelength Max	最大波长
+	Amplitude Min	最小振幅
+	Amplitude Max	最大振幅
+	Undefined Areas	未定义区域
+	Preserve	保留
+	Max Radius	最大半径
+	Depth Mode	深度模式
+	Solid Front Faces	实心正面
+	Mask Incomplete Blocks	遮蔽不完整的块
+	Stylization	风格化
+	Cleanliness	清洁度
+	Bristle Detail	毛刷细节
+	Lighting	照明
+	Shine	光泽
+	Max Offset	最大偏移
+	Map Document	映射文档
+	Map Path	映射路径
+	Map Layer	映射图层
+	Ridges	脊线
+	Light Type	光类型
+	Light X	光源 X
+	Light Y	光源 Y
+	Light Z	光源 Z
+	Target X	目标 X
+	Target Y	目标 Y
+	Hotspot	热点
+	Elevation	标高
+	Ambient	环境光
+	Warmth	暖度
+	Gloss	光泽度
+	Metallic	金属质感
+	Ambience	环境
+	White Is High	白色为高
+	Blade Curvature	刀片曲率
+	Depth Map	深度图
+	Focal Distance	对焦距离
+	Focus	焦点
+	Transition	过渡
+	Radius X	半径 X
+	Radius Y	半径 Y
+	Pins	图钉
+	Speed	速度
+	Taper	锥度
+	Start X	起点 X
+	Start Y	起点 Y
+	End X	终点 X
+	End Y	终点 Y
+	Kernel	内核
+	Input Mode	输入模式
+	Row Order	行顺序
+	Eliminate	消除
+	Create By	创建方式
+	List	列表
+	Pencil Width	铅笔宽度
+	Stroke Pressure	描边压力
+	Paper Brightness	纸张亮度
+	Number Of Levels	色阶数
+	Edge Simplicity	边缘简化度
+	Edge Fidelity	边缘逼真度
+	Brush Detail	画笔细节
+	Highlight Area	高光区域
+	Glow Size	发光大小
+	Glow Brightness	发光亮度
+	Brush Type	画笔类型
+	Stroke Size	描边大小
+	Stroke Detail	描边细节
+	Highlight Strength	高光强度
+	Smoothness	平滑度
+	Edge Thickness	边缘厚度
+	Edge Intensity	边缘强度
+	Posterization	海报化
+	Stroke Length	描边长度
+	Relief	浮雕
+	Definition	清晰度
+	Texture Coverage	纹理覆盖
+	Shadow Intensity	阴影强度
+	Edge Width	边缘宽度
+	Edge Brightness	边缘亮度
+	Direction Balance	方向平衡
+	Black Intensity	黑色强度
+	White Intensity	白色强度
+	Dark Intensity	深色强度
+	Custom Pixel Aspect Ratio	自定像素长宽比
+	32-bit Preview Options	32 位预览选项
+	New Guide	新建参考线
+	Join the ArtCraft Discord	加入 ArtCraft Discord
+	Report an Issue	报告问题
+	Load Files into Stack	将文件载入堆栈
+	Statistics	统计数据
+	Duplicate Layers	复制图层
+	Edit Toolbar	编辑工具栏
+	Import Brushes	导入画笔
+	Load 3D LUT	载入 3D LUT
+	Press keys	按下按键
+	Rename Group	重命名组
+	Rename Tool Preset	重命名工具预设
+	Search commands, tools and panels	搜索命令、工具和面板
+	Slice Options	切片选项
+	Rename Brush	重命名画笔
+	Opening	正在打开
+	Reading	正在读取
+	Working	工作中
+	Accented Edges	强化的边缘
+	Angled Strokes	成角的线条
+	Anisotropic	各向异性
+	Around Center	围绕中心
+	Artistic	艺术效果
+	Bamboo	竹子
+	Bas Relief	浮雕效果
+	Berries	浆果
+	Blast	爆炸
+	Bleach Bypass	留银冲洗
+	Blocks	块
+	Brick	砖形
+	Brush Strokes	画笔描边
+	Burlap	粗麻布
+	Candle Light	烛光
+	Circle	圆形
+	Clumped	成簇
+	Coarse Dots	粗点
+	Colored Pencil	彩色铅笔
+	Contrasty	高对比度
+	Cool	冷色
+	Craquelure	龟裂缝
+	Cross Process	交叉冲印
+	Crosshatch	阴影线
+	Cutout	木刻
+	Daisies	雏菊
+	Dark Rough	深色粗糙
+	Dark Strokes	深色线条
+	Darken Only	仅变暗
+	Day For Night	日景夜拍
+	Deep Blue	深蓝色
+	Deep Emerald	深祖母绿
+	Deep Red	深红色
+	Deep Yellow	深黄色
+	Dot	点
+	Double Line	双线
+	Draft	草稿
+	Dry Brush	干画笔
+	Duplication	复制
+	Edge Extension	边缘延伸
+	Edge Only	仅边缘
+	Enlarged	扩大
+	Even Fields	偶数场
+	Faded Film	褪色胶片
+	Film Grain	胶片颗粒
+	Fine	精细
+	Fine Dots	细点
+	Flat	平坦
+	Fresco	壁画
+	From Left	从左侧
+	From Right	从右侧
+	Frosted	磨砂
+	Generic	通用
+	Glass	玻璃
+	Glowing Edges	照亮边缘
+	Grainy Dots	颗粒点
+	Hearts	心形
+	Heptagon	七边形
+	Hexagon	六边形
+	Horizontal Only	仅水平
+	Infinite	无限
+	Ink Outlines	油墨概况
+	Ivy	常春藤
+	Left Diagonal	左对角线
+	Level Based	基于色阶
+	Light Rough	浅色粗糙
+	Lighten Only	仅变亮
+	Long Lines	长线
+	Long Strokes	长笔画
+	Lower	下方
+	Medium Dots	中等点
+	Medium Lines	中等线
+	Medium Strokes	中等笔画
+	Mono Contrast	单色对比
+	Mosaic Tiles	马赛克拼贴
+	Multiple Flames Along Path	沿路径的多个火焰
+	Multiple Flames One Direction	同向多个火焰
+	Multiple Flames Path Directions	沿路径方向的多个火焰
+	Multiple Flames Various Length	不同长度的多个火焰
+	Octagon	八边形
+	Odd Fields	奇数场
+	One Flame Along Path	沿路径的单个火焰
+	Out From Center	从中心向外
+	Oval	椭圆形
+	Overlay Edge	叠加边缘
+	Palette Knife	调色刀
+	Parallel	平行
+	Patchwork	拼缀图
+	Pentagon	五边形
+	Point	点
+	Pointed	尖角
+	Pond Ripples	池塘波纹
+	Pyramids	金字塔
+	Right Diagonal	右对角线
+	Rope	绳索
+	Roses	玫瑰
+	Sandstone	砂岩
+	Scallops	扇形
+	Sepia	棕褐色
+	Short Lines	短线
+	Short Strokes	短笔画
+	Simple	简单
+	Light Intensity	光照强度
+	Spray Radius	喷色半径
+	Stroke Direction	描边方向
+	Graininess	颗粒
+	Glow Amount	发光量
+	Clear Amount	清除量
+	Distortion	扭曲
+	Ripple Size	波纹大小
+	Ripple Magnitude	波纹幅度
+	Charcoal Area	炭笔区
+	Chalk Area	粉笔区
+	Charcoal Thickness	炭笔粗细
+	Light Dark Balance	明暗平衡
+	Foreground Level	前景级别
+	Background Level	背景级别
+	Pattern Type	图案类型
+	Image Balance	图像平衡
+	Darkness	暗度
+	Fiber Length	纤维长度
+	Crack Spacing	裂缝间距
+	Crack Depth	裂缝深度
+	Crack Brightness	裂缝亮度
+	Grain Type	颗粒类型
+	Tile Size	拼贴大小
+	Grout Width	缝隙宽度
+	Lighten Grout	提亮灰泥
+	Square Size	方形大小
+	Border Thickness	边框粗细
+	Correct Distortion	校正扭曲
+	Correct Vignette	校正晕影
+	Correct C A	校正色差
+	Auto Scale	自动缩放
+	Red Cyan	红色/青色
+	Blue Yellow	蓝色/黄色
+	Vignette Amount	晕影数量
+	Vignette Midpoint	晕影中点
+	Constraints	约束
+	Curve Highlights	曲线高光
+	Curve Lights	曲线亮调
+	Curve Darks	曲线暗调
+	Curve Shadows	曲线阴影
+	Curve Splits	曲线分割
+	Point Curve	点曲线
+	Point Curve Red	红色点曲线
+	Point Curve Green	绿色点曲线
+	Point Curve Blue	蓝色点曲线
+	Hsl Hue	HSL 色相
+	Hsl Sat	HSL 饱和度
+	Hsl Lum	HSL 明亮度
+	Grade Shadows	分级阴影
+	Grade Midtones	分级中间调
+	Grade Highlights	分级高光
+	Grade Global	全局分级
+	Grade Blending	分级混合
+	Grade Balance	分级平衡
+	Sine	正弦
+	Sketch	素描
+	Snowflakes	雪花
+	Sparkle	闪光
+	Spatter	喷溅
+	Speckle	斑点
+	Spin	旋转
+	Sprinkles	洒落
+	Squareness	方度
+	Stagger	错开
+	Stained Glass	染色玻璃
+	Star	星形
+	Stars	星形
+	Stippled	点刻
+	Stretch	拉伸
+	Teal Orange	青橙色调
+	Tiny Lens	微型镜头
+	To Center	到中心
+	Unaltered	未改变
+	Underpainting	底纹效果
+	Underwater	水下
+	Upper	上方
+	Vertical Only	仅垂直
+	Vine With Flowers	带花藤蔓
+	Vine With Leaves	带叶藤蔓
+	Violent	剧烈
+	Warm	暖色
+	Watercolor	水彩
+	Waves	波浪
+	Wide Blurry	宽而模糊
+	Wide Sharp	宽而锐利
+	Wrap	环绕
+	Zigzag	之字形
+	Wetness	湿润度
+	AI Integrations	AI 集成
+	Add Noise	添加杂色
+	Apply Data Set	应用数据集
+	Apply Image	应用图像
+	Arbitrary	任意
+	Artboard from Group	来自组的画板
+	Artboard from Layers	来自图层的画板
+	Artboards to Files	画板到文件
+	Artboards to PDF	画板到 PDF
+	Assign Profile	指定配置文件
+	At	位于
+	Auto-Align Layers	自动对齐图层
+	Auto-Blend Layers	自动混合图层
+	Border	边框
+	Box Blur	方框模糊
+	Calculations	计算
+	Channel1	通道 1
+	Channel2	通道 2
+	Channel3	通道 3
+	Channel4	通道 4
+	Clone	克隆
+	Color Decontaminate	净化颜色
+	Color Halftone	彩色半调
+	Color Lookup Tables	颜色查找表
+	Color Settings	颜色设置
+	Conditional Mode Change	条件模式更改
+	Convert to Linked	转换为链接
+	Convert to Profile	转换为配置文件
+	Crystallize	晶格化
+	Data	数据
+	Data Sets as Files	数据组作为文件
+	De-Interlace	逐行
+	Define Brush Preset	定义画笔预设
+	Define Custom Shape	定义自定形状
+	Define Pattern	定义图案
+	Defringe	去边
+	Diffuse	扩散
+	Diffuse Glow	扩散亮光
+	Displace	置换
+	Do you want to save you made to “{name}” before quitting?	退出前是否存储对“{name}”所做的更改？
+	Dust & Scratches	蒙尘与划痕
+	Export Contents	导出内容
+	Export Preferences	导出首选项
+	Export/Import Presets	导出/导入预设
+	Extrude	凸出
+	Fibers	纤维
+	Field Blur	场景模糊
+	File Info	文件简介
+	Filter Gallery	滤镜库
+	Find and Replace Text	查找和替换文本
+	Fit Image	适合图像
+	Flame	火焰
+	Focus Area	焦点区域
+	Gaussian Blur	高斯模糊
+	Global Light	全局光
+	Group from Layers	从图层建立组
+	HDR Toning	HDR 色调
+	High Pass	高通
+	Highlight	高光
+	Image Processor	图像处理器
+	Install Plug-in	安装插件
+	Interpret Footage	解释素材
+	Iris Blur	光圈模糊
+	Jag	锯齿
+	Label	标签
+	Layer Comps to Files	图层复合导出到文件
+	Layer Content Options	图层内容选项
+	Layer From Background	从背景建立图层
+	Layer from Background	从背景建立图层
+	Layers to Files	将图层导出到文件
+	Legacy	旧版
+	Lens Blur	镜头模糊
+	Lens Correction	镜头校正
+	Lens Flare	镜头光晕
+	Lighting Effects	光照效果
+	Liquify	液化
+	Lum	明度
+	Match Color	匹配颜色
+	Merge to HDR Pro	合并到 HDR Pro
+	Mezzotint	铜版雕刻
+	Mosaic	马赛克
+	Motion Blur	动感模糊
+	Native file drag-and-drop is not supported on Wayland yet. Use File › Open, or run Lienzo under XWayland with `WAYLAND_DISPLAY= lienzo`.	Wayland 上暂不支持原生文件拖放。请使用“文件 › 打开”，或在 XWayland 下通过 `WAYLAND_DISPLAY= lienzo` 运行 Lienzo。
+	Neon Glow	霓虹灯光
+	New Guide Layout	新建参考线版面
+	New Video Layer from File	从文件新建视频图层
+	Ocean Ripple	海洋波纹
+	Oil Paint	油画
+	Open As	打开为
+	Package	打包
+	Paint Daubs	绘画涂抹
+	Path Blur	路径模糊
+	Paths to Illustrator	路径到 Illustrator
+	Photomerge	Photomerge
+	Picture Frame	图片框
+	Pinch	挤压
+	Place Embedded	置入嵌入的智能对象
+	Place Linked	置入链接的智能对象
+	Place Scale Marker	放置比例标记
+	Plastic Wrap	塑料包装
+	Pointillize	点彩
+	Polar Coordinates	极坐标
+	Polar To Rectangular	极坐标到平面坐标
+	Poster Edges	海报边缘
+	Preset Manager	预设管理器
+	Radial Blur	径向模糊
+	Raw Defaults	Raw 默认值
+	Rectangular To Polar	平面坐标到极坐标
+	Relink to File	重新链接到文件
+	Render Video	渲染视频
+	Replace Color	替换颜色
+	Replace Contents	替换内容
+	Replace Footage	替换素材
+	Resolve Missing Fonts	解决缺失字体
+	Ripple	波纹
+	Rough Pastels	粗糙蜡笔
+	Sat	饱和度
+	Save a Copy	存储副本
+	Save for Web (Legacy)	存储为 Web 所用格式（旧版）
+	Scale Effects	缩放效果
+	Script Events Manager	脚本事件管理器
+	Search menus	搜索菜单
+	Select and Mask	选择并遮住
+	Set Measurement Scale	设置测量比例
+	Shadows/Highlights	阴影/高光
+	Shape Blur	形状模糊
+	Shear	切变
+	Smart Blur	智能模糊
+	Smart Sharpen	智能锐化
+	Smudge Stick	涂抹棒
+	Spherize	球面化
+	Spin Blur	旋转模糊
+	Spot	专色
+	Sprayed Strokes	喷色描边
+	Strokes	描边
+	Sumi-e	水墨画
+	Surface Blur	表面模糊
+	Texturizer	纹理化
+	Tiles	拼贴
+	Tilt-Shift	移轴
+	Trace Contour	描绘轮廓
+	Trap	陷印
+	Tree	树
+	Trim	裁切
+	Turbulent	湍流
+	Twirl	旋转扭曲
+	Unsharp Mask	USM 锐化
+	Use File › Open to open an image.	请使用“文件 › 打开”打开图像。
+	Vanishing Point	消失点
+	Variable Data Sets	可变数据组
+	Video Frames to Layers	视频帧到图层
+	WIA Support	WIA 支持
+	Warp Text	变形文字
+	Wind	风
+	About {app}	关于 {app}
+	Hide {app}	隐藏 {app}
+	Quit {app}	退出 {app}
+	Services	服务
+	Hide Others	隐藏其他
+	Lut	LUT
+	Cooling L B B	冷调 LBB
+	Cooling80	冷调 80
+	Cooling82	冷调 82
+	Hsb	HSB
+	Hsl	HSL
+	Movie Prime	电影定焦
+	Prime105	定焦 105
+	Prime35	定焦 35
+	Warming L B A	暖调 LBA
+	Warming81	暖调 81
+	Warming85	暖调 85
+@id	filter.sharpen.sharpen	锐化
+	Good	良好
+	Best	最佳
+	Adjustment Properties	调整属性
+	Default Foreground and Background Colors	默认前景色和背景色
+	Move Layer	移动图层
+	Rectangular Selection	矩形选区
+	Reorder Layer	重新排列图层
+	Select Layer	选择图层
+	Set Colors	设置颜色
+	Switch Foreground and Background Colors	切换前景色和背景色
+	Make Work Path…	建立工作路径…
+	Create Vector Mask	创建矢量蒙版
+	Make Selection…	建立选区…
+	Fill Path…	填充路径…
+	Clipping Path…	剪贴路径…
+	Free Transform Path	自由变换路径
+	Copy Fill	拷贝填充
+	Copy Complete Stroke	拷贝完整描边
+	Paste Fill	粘贴填充
+	Paste Complete Stroke	粘贴完整描边
+	Make Symmetry Path	建立对称路径
+	Disable Symmetry Path	停用对称路径
+	Select Custom Color…	选择自定颜色…
+	Color Picker (Custom Canvas Color)	拾色器（自定画布颜色）
+	Rename Channel…	重命名通道…
+	Convert to Alpha Channel	转换为 Alpha 通道
+	Exit Quick Mask	退出快速蒙版
+	Color Indicates Masked Areas	颜色指示被蒙版区域
+	Color Indicates Selected Areas	颜色指示所选区域
+	✓ Color Indicates Masked Areas	✓ 颜色指示被蒙版区域
+	✓ Color Indicates Selected Areas	✓ 颜色指示所选区域
+	Shallow	浅
+	Deep	深
+	Blend Interior Effects as Group	将内部效果混合成组
+	Blend Clipped Layers as Group	将剪贴图层混合成组
+	Transparency Shapes Layer	透明形状图层
+	Layer Mask Hides Effects	图层蒙版隐藏效果
+	Vector Mask Hides Effects	矢量蒙版隐藏效果
+	General Blending	常规混合
+	Nothing to paste: the clipboard holds no image	无可粘贴内容：剪贴板中没有图像
+	Preferences saved	首选项已存储
+	Invalid panel layout; restored the default dock	面板布局无效；已恢复默认停靠
+	Preferences were reset: {error}	首选项已重置：{error}
+	Recovered {name}	已恢复 {name}
+	Couldn't save preferences: {error}. Retrying…	无法存储首选项：{error}。正在重试…
+	Autosave failed: {error}	自动存储失败：{error}
+	Exported presets to {path}	预设已导出到 {path}
+	Ran script {name}	已运行脚本 {name}
+	Sent to the printer ({spooler})	已发送到打印机（{spooler}）
+	Printed to {path}	已打印到 {path}
+	Added swatch {name}	已添加色板 {name}
+	Step {step} ({id}) failed: {error}	步骤 {step}（{id}）失败：{error}
+	Could not rename the action: {error}	无法重命名动作：{error}
+	Action playback failed: {error}	动作播放失败：{error}
+	Clone source set at {x}, {y}	克隆源已设置在 {x}, {y}
+	Color management: {error}	色彩管理：{error}
+	Opened {url}	已打开 {url}
+	No custom shape "{name}": pick one in the options bar or Window › Shapes	没有自定形状“{name}”：请在选项栏或“窗口 › 形状”中选择一个
+	Saved a copy as {path}	已将副本存储为 {path}
+	Exported contents to {path}	内容已导出到 {path}
+	{label} is not available: {reason}	{label} 不可用：{reason}
+	Saved {path}; image assets: {n} in {dir}	已存储 {path}；图像资源：{dir} 中有 {n} 个
+	{message} (notes: {n}; {warning})	{message}（备注：{n}；{warning}）
+	Preferences can't be saved	无法存储首选项
+	Lienzo keeps retrying; until a save succeeds, preference changes are lost when it closes.	Lienzo 会不断重试；在存储成功之前，首选项更改将在关闭时丢失。
+	GPU retry scheduled	已安排 GPU 重试
+	Save your work and restart Lienzo to retry GPU acceleration. CPU rendering remains active for this session.	请存储您的工作并重新启动 Lienzo 以重试 GPU 加速。本次会话仍使用 CPU 渲染。
+	GPU device was lost; using the CPU renderer.	GPU 设备已丢失；正在使用 CPU 渲染器。
+	GPU error; using the CPU renderer.	GPU 错误；正在使用 CPU 渲染器。
+	Toggle the Brush Settings panel	切换“画笔设置”面板
+	New Brush Preset	新建画笔预设
+	{verb} {mask} {layer}	{verb} {mask} {layer}
+	Unlink	取消链接
+	Link	链接
+	Commit transform	应用变换
+	Cancel transform	取消变换
+	Scroll menu up	向上滚动菜单
+	Scroll menu down	向下滚动菜单
+	This type layer must be rasterized before proceeding. Its text will no longer be editable. Rasterize the type?	此文字图层必须先栅格化才能继续。其文字将不再可编辑。要栅格化文字吗？
+	This shape layer must be rasterized before proceeding. It will no longer be editable as a shape. Rasterize the shape?	此形状图层必须先栅格化才能继续。它将不再可作为形状编辑。要栅格化形状吗？
+	This smart object must be rasterized before proceeding. Edit Contents will no longer be available. Rasterize the smart object?	此智能对象必须先栅格化才能继续。“编辑内容”将不再可用。要栅格化智能对象吗？
+	The fill for this layer must be rasterized before proceeding. It will no longer be editable as a fill. Rasterize the fill?	此图层的填充必须先栅格化才能继续。它将不再可作为填充编辑。要栅格化填充吗？
+	This layer must be rasterized before proceeding.	此图层必须先栅格化才能继续。
+	Color Picker (Background Color)	拾色器（背景色）
+	Color Picker (Foreground Color)	拾色器（前景色）
+	Adwaita (Light)	Adwaita（浅色）
+	Adwaita (Dark)	Adwaita（深色）
+	Open Recent is unavailable on the web	“打开最近使用的文件”在网页版中不可用
+	Graphics adapter: {adapter}	图形适配器：{adapter}
+	Backend: {backend} ({type})	后端：{backend}（{type}）
+	GPU backend preference: {backend}	首选 GPU 后端：{backend}
+	Selected at launch: {backend}	启动时选择：{backend}
+	Image compositor: {processor}	图像合成器：{processor}
+	Fallback: {reason}	回退：{reason}
+	This session: {reason}	本次会话：{reason}
+	Window renderer: {renderer}	窗口渲染器：{renderer}
+	Software adapter	软件适配器
+	Graphics adapter	图形适配器
+	unknown type	未知类型
+	Platform: {os} {arch}	平台：{os} {arch}
+	previous reading kept; the last re-read failed: {reason}	已保留上一次读取结果；最近一次重新读取失败：{reason}
+	Monitor profile: {profile}	显示器配置文件：{profile}
+	Display profiles: {reason}	显示配置文件：{reason}
+	Monitor profile in use on {display}: {profile}	{display} 上正在使用的显示器配置文件：{profile}
+	Monitor profile in use: {profile}	正在使用的显示器配置文件：{profile}
+	The canvas is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	画布以 sRGB 显示。请在“编辑 › 颜色设置”中选择显示器配置文件。
+	The canvas on {display} is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	{display} 上的画布以 sRGB 显示。请在“编辑 › 颜色设置”中选择显示器配置文件。
+	Display profile not used	未使用显示器配置文件
+	Monitor profile on {display} (main window): {profile}	{display}（主窗口）上的显示器配置文件：{profile}
+	Monitor profile on {display}: {profile}	{display} 上的显示器配置文件：{profile}
+	fallback	回退
+	The document does not have an embedded colour profile. Working space: {working}.	文档没有嵌入的颜色配置文件。工作空间：{working}。
+	The document has an embedded colour profile that does not match the working space.\nEmbedded: {embedded}\nWorking: {working}	文档嵌入的颜色配置文件与工作空间不匹配。\n嵌入：{embedded}\n工作空间：{working}
+	Importing {what} from {file}…	正在从 {file} 导入 {what}…
+@plural	Imported {n} brush from {file}|Imported {n} brushes from {file}	已从 {file} 导入 {n} 个画笔
+@plural	Imported {n} gradient from {file}|Imported {n} gradients from {file}	已从 {file} 导入 {n} 个渐变
+@plural	Imported {n} pattern from {file}|Imported {n} patterns from {file}	已从 {file} 导入 {n} 个图案
+	Data Set: {name}  ({index}/{total})	数据组：{name}  ({index}/{total})
+	(none)	（无）
+navigator	Zoom	缩放
+	Apply {option}: {state}	应用 {option}：{state}
+	This adjustment ({key}) is kept as imported and can't be edited yet.	此调整 ({key}) 按导入时的原样保留，暂时无法编辑。
+	Join the ArtCraft Discord ({url})	加入 ArtCraft Discord ({url})
+	{index} of {total}	{index} / {total}
+	{shortcut} assigned.	已分配 {shortcut}。
+	{shortcut} is already in use by {commands} and will be removed from it when you click OK.	{shortcut} 已被 {commands} 使用，单击“确定”后将从中移除。
+	The current gradient (pick one in Window › Gradients)	当前渐变（请在“窗口 › 渐变”中选择）
+	auto	自动
+	Baseline Shift	基线偏移
+	Breeze Dark	Breeze 深色
+	Breeze Light	Breeze 浅色
+	brushes	画笔
+	Current	当前
+	Dark Gray	深灰色
+	Fill Color	填充颜色
+	gradients	渐变
+	Graphic and web	图形和 Web
+	layer mask	图层蒙版
+	Lock All	全部锁定
+	Lock Image Pixels	锁定图像像素
+	Lock Position	锁定位置
+	Lock Transparent Pixels	锁定透明像素
+	manual	手动
+	Medium Gray	中灰色
+	New document	新建文档
+	New Selection	新选区
+	No Document	未打开文档
+	Note tool	注释工具
+	off	关
+	on	开
+	Rgb	RGB
+	Shortcut	快捷键
+	Show Rulers	显示标尺
+	Solarized Dark	Solarized 深色
+	sRGB	sRGB
+	Stroke Color	描边颜色
+	unknown	未知
+	Unsaved Changes	未存储的更改
+	vector mask	矢量蒙版
+	ZigZag	之字形
+	Select Layer Under Cursor	选择光标下方的图层
+	This Layer:	此图层：
+	Main Menu	主菜单
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	估算值超过 8 GiB，且可用内存未知，因此此进程或浏览器标签页可能会耗尽内存。您仍可尝试打开。
+	Twirl Counterclockwise	逆时针旋转扭曲
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab 会从数位板驱动程序读取压力、倾斜、旋转和橡皮擦端。使用前请在数位板的软件实用程序（例如 Wacom Center）中关闭 Windows Ink。

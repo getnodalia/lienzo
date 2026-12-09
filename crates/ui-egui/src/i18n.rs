@@ -43,7 +43,8 @@ pub struct LangInfo {
     /// [`LangInfo::text`].
     pub source: &'static [u8],
     /// Plural form index for a count (English: 0 = one, 1 = other; Japanese, Chinese and Hungarian: always 0;
-    /// Czech: 0 = one, 1 = few (2–4), 2 = other; Russian, Ukrainian and Bosnian: 0 = one (1, 21 …), 1 = few (2–4, 22–24 …), 2 = other; French: 0 = one (0 and 1), 1 = other). A catalog's `@plural` entries list one form per
+    /// Czech: 0 = one, 1 = few (2–4), 2 = other; Russian, Ukrainian, Serbian and Bosnian: 0 = one (1, 21 …), 1 = few (2–4, 22–24 …), 2 = other;
+    /// Hebrew: 0 = one (1), 1 = two (2), 2 = other; French: 0 = one (0 and 1), 1 = other). A catalog's `@plural` entries list one form per
     /// index.
     pub plural: fn(u64) -> usize,
     /// Does the catalog cover every menu string? (`cargo xtask i18n-coverage` lists what it lacks)
@@ -132,6 +133,15 @@ fn plural_polish(n: u64) -> usize {
     }
 }
 
+/// Hebrew (CLDR): 1 → one, 2 → two, everything else → other.
+fn plural_hebrew(n: u64) -> usize {
+    match n {
+        1 => 0,
+        2 => 1,
+        _ => 2,
+    }
+}
+
 /// Arabic (CLDR): 0 → zero, 1 → one, 2 → two, n % 100 in 3–10 → few, in 11–99 → many, else other.
 fn plural_arabic(n: u64) -> usize {
     match (n, n % 100) {
@@ -216,7 +226,7 @@ fn expand(packed: &str, keys: &[&str]) -> Result<String, String> {
 }
 
 /// The registry. English first: it is the fallback and the source language.
-pub static LANGUAGES: [LangInfo; 35] = [
+pub static LANGUAGES: [LangInfo; 36] = [
     LangInfo { code: "en", name: "English", source: b"", plural: plural_one_other, complete_menus: false, catalog: OnceLock::new() },
     LangInfo { code: "ja", name: "日本語", source: catalog!("ja"), plural: plural_none, complete_menus: true, catalog: OnceLock::new() },
     LangInfo { code: "zh-hans", name: "简体中文", source: catalog!("zh-hans"), plural: plural_none, complete_menus: true, catalog: OnceLock::new() },
@@ -227,14 +237,16 @@ pub static LANGUAGES: [LangInfo; 35] = [
     LangInfo { code: "ru", name: "Русский", source: catalog!("ru"), plural: plural_russian, complete_menus: true, catalog: OnceLock::new() },
     // Ukrainian has the same one/few/many rule for integer counts.
     LangInfo { code: "uk", name: "Українська", source: catalog!("uk"), plural: plural_russian, complete_menus: true, catalog: OnceLock::new() },
-    // Serbian (Latin script, Ekavian) has the same one/few/many rule for integer counts. `sr-RS`,
-    // `sr-Latn-*` and `sr_RS@latin` resolve here; so do Cyrillic `sr` locales, which read Latin
-    // rather than English.
-    LangInfo { code: "sr", name: "Srpski", source: catalog!("sr"), plural: plural_russian, complete_menus: true, catalog: OnceLock::new() },
+    // Serbian in Cyrillic script (Ekavian) has the same one/few/many rule for integer counts. `sr-RS`,
+    // `sr-Cyrl-*` and every other `sr` locale resolve here, `sr-Latn-*` and `sr_RS@latin` included:
+    // a Latin-script reader of Serbian reads Cyrillic rather than English.
+    LangInfo { code: "sr", name: "Српски", source: catalog!("sr"), plural: plural_russian, complete_menus: true, catalog: OnceLock::new() },
     // Bosnian (Latin script, Ijekavian), the same one/few/other rule for integer counts. `bs-BA`,
     // `bs-Latn-*` and `bs_BA.UTF-8` resolve here; so do Cyrillic `bs` locales, which read Latin
     // rather than English.
     LangInfo { code: "bs", name: "Bosanski", source: catalog!("bs"), plural: plural_russian, complete_menus: true, catalog: OnceLock::new() },
+    // Bulgarian; `bg-BG` resolves here. Cyrillic is covered by the bundled UI font.
+    LangInfo { code: "bg", name: "Български", source: catalog!("bg"), plural: plural_one_other, complete_menus: true, catalog: OnceLock::new() },
     LangInfo { code: "cs", name: "Čeština", source: catalog!("cs"), plural: plural_cs, complete_menus: true, catalog: OnceLock::new() },
     LangInfo { code: "fr", name: "Français", source: catalog!("fr"), plural: plural_fr, complete_menus: true, catalog: OnceLock::new() },
     LangInfo { code: "id", name: "Bahasa Indonesia", source: catalog!("id"), plural: plural_none, complete_menus: true, catalog: OnceLock::new() },
@@ -273,10 +285,9 @@ pub static LANGUAGES: [LangInfo; 35] = [
     // Norwegian Bokmål; `nb-NO`, and the macrolanguage `no` and Nynorsk `nn` from POSIX locales,
     // resolve here (see `candidates`).
     LangInfo { code: "nb", name: "Norsk bokmål", source: catalog!("nb"), plural: plural_one_other, complete_menus: true, catalog: OnceLock::new() },
-    // Hebrew; `he-il` and `he_IL` resolve here. The chrome mirrors right to left (`dir_for_code`),
-    // like Arabic. Modern Hebrew software UI collapses CLDR's one/two/many/other
-    // into a plain one|other, so this uses `plural_one_other`.
-    LangInfo { code: "he", name: "עברית", source: catalog!("he"), plural: plural_one_other, complete_menus: true, catalog: OnceLock::new() },
+    // Hebrew; `he-il`, `he_IL` and the legacy `iw` resolve here. The chrome mirrors right to left
+    // (`dir_for_code`), like Arabic. CLDR plural: one (1) | two (2) | other.
+    LangInfo { code: "he", name: "עברית", source: catalog!("he"), plural: plural_hebrew, complete_menus: true, catalog: OnceLock::new() },
     // Urdu; written right to left like Arabic (`dir_for_code`). CLDR plural: one|other.
     LangInfo { code: "ur", name: "اردو", source: catalog!("ur"), plural: plural_one_other, complete_menus: true, catalog: OnceLock::new() },
     // Romanian; `ro-RO` and `ro-MD` resolve here. Standard left-to-right; see `plural_romanian`
@@ -400,7 +411,16 @@ fn name_sort_key(name: &str) -> String {
 /// `zh-tw`, `zh-hant`, `zh`.
 fn candidates(tag: &str) -> Vec<String> {
     let base = tag.split(['.', '@']).next().unwrap_or("").replace('_', "-").to_ascii_lowercase();
-    let parts: Vec<&str> = base.split('-').filter(|p| !p.is_empty()).collect();
+    let mut parts: Vec<&str> = base.split('-').filter(|p| !p.is_empty()).collect();
+    // Retired ISO 639 codes that Java, Android and some POSIX locales still report.
+    if let Some(first) = parts.first_mut() {
+        *first = match *first {
+            "iw" => "he",
+            "in" => "id",
+            "mo" => "ro",
+            other => other,
+        };
+    }
     let Some(&primary) = parts.first() else { return Vec::new() };
     let mut out = Vec::new();
     for n in (1..=parts.len()).rev() {

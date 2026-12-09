@@ -27,9 +27,8 @@ fn catalogs_that_had_a_translation_keep_one() {
     let new = Kind::SmartObject.message();
     let fr = Lang::from_code("fr").expect("French");
     assert_ne!(tr(fr, new), new, "French still translates the prompt");
-    // A language without an entry falls back to English.
     let de = Lang::from_code("de").expect("German");
-    assert_eq!(tr(de, new), new);
+    assert_ne!(tr(de, new), new, "German translates the prompt too");
     // No catalog keeps the old key.
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/i18n");
     for entry in std::fs::read_dir(&dir).unwrap() {

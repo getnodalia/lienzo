@@ -52,7 +52,13 @@ pub fn parse_entries(text: &str) -> (Vec<Entry>, Vec<String>) {
         let mut cols = line.split('\t');
         match (cols.next(), cols.next(), cols.next(), cols.next()) {
             (Some(ctx), Some(src), Some(tr), None) if !src.is_empty() && !tr.is_empty() => {
-                entries.push((unescape(ctx), unescape(src), unescape(tr)));
+                let (src, mut tr) = (unescape(src), unescape(tr));
+                // A source that ends in a space is glued to what follows it. Catalog lines may not
+                // end in whitespace (patch hygiene), so a translation without it gets it back here.
+                if src.ends_with(' ') && !tr.ends_with(' ') {
+                    tr.push(' ');
+                }
+                entries.push((unescape(ctx), src, tr));
             }
             _ => errors.push(format!("line {}: expected `context<TAB>source<TAB>translation`", n + 1)),
         }

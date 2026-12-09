@@ -4439,7 +4439,7 @@ navigator	Zoom	Zoom
 	Next Brush	Pennello successivo
 	First Brush	Primo pennello
 	Last Brush	Ultimo pennello
-	Preview size	Preview size
+	Preview size	Dimensione anteprima
 	Space	Barra spaziatrice
 	Hand Tool (hold)	Strumento Mano (tieni premuto)
 	Zoom In (hold, drag to scrub)	Ingrandisci (tieni premuto, trascina per lo zoom continuo)
@@ -4597,7 +4597,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Left-to-right paragraph direction	Direzione del paragrafo da sinistra a destra
 	Right-to-left paragraph direction	Direzione del paragrafo da destra a sinistra
 	Not rendered: this adjustment ({key}) is kept as imported.	Non renderizzato: questa regolazione ({key}) viene conservata come importata.
-	Print preview image	Print preview image
+	Print preview image	Immagine di anteprima di stampa
 	Hue Cube	Cubo tonalità
 	Brightness Cube	Cubo luminosità
 	Color Wheel	Ruota dei colori
@@ -4631,7 +4631,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Leading presets	Predefiniti interlinea
 	Tracking presets	Predefiniti spaziatura
 
-	The GPU compositor is still being prepared	The GPU compositor is still being prepared
+	The GPU compositor is still being prepared	Il compositore GPU è ancora in preparazione
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Valore numerico non valido. È richiesto un numero intero compreso tra {min}% e {max}%. È stato inserito il valore precedente.
 	Color Aware	In base al colore
 	Decontaminate Colors	Decontamina colori
@@ -4937,3 +4937,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Web Banner	Banner web
 	Album Cover	Copertina d’album
 	Colour Palette	Tavolozza di colori
+	Select Layer Under Cursor	Seleziona livello sotto il cursore
+	Main Menu	Menu principale
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	La stima supera 8 GiB e la memoria disponibile è sconosciuta, quindi questo processo o scheda del browser potrebbe esaurire la memoria. Puoi comunque provare ad aprirlo.
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab legge pressione, inclinazione, rotazione e l'estremità della gomma dal driver del tablet. Disattiva Windows Ink nell'utility software del tablet (ad esempio Wacom Center) prima di usarlo.

@@ -13,11 +13,10 @@
 # modern Hebrew computing and photo-editing vocabulary (שכבה, מברשת, בחירה, קנבס, מסכה, ערוץ …). No
 # proprietary localisation resource, string table or product UI was consulted or copied. Product and
 # technology names (Lienzo, ArtCraft, OpenType, CMYK, Lab, GPU …) and key names stay in Latin
-# letters; the trailing "…" of dialog commands is kept. Plural rule: Hebrew distinguishes one/two/
-# many/other in formal grammar, but everyday Hebrew software UI collapses this to a simple
-# singular/plural (one|other, `plural_one_other`), the same simplification Farsi and English use
-# here. Reviewed for consistency by an AI model; native-speaker review of the specialist terms is
-# welcome.
+# letters; the trailing "…" of dialog commands is kept. Plural rule: CLDR's one (1) | two (2) |
+# other, so an @plural entry lists three forms; the "two" form repeats the "other" wording
+# unless a dual reads better. Reviewed for consistency by an AI model; native-speaker review of
+# the specialist terms is welcome.
 # Machine-translated with Claude (Anthropic) for @tronicum; not yet reviewed by a native speaker.
 	Mask Options…	אפשרויות מסכה…
 	Layer Mask Display Options…	אפשרויות תצוגת מסכת שכבה…
@@ -823,7 +822,7 @@
 	Statistics…	סטטיסטיקה…
 	Refine Strokes	חידוד משיכות
 	Edits	עריכות
-@plural	{n} item|{n} items	{n} פריט|{n} פריטים
+@plural	{n} item|{n} items	{n} פריט|{n} פריטים|{n} פריטים
 	Auto	אוטומטי
 	(print to the printer)	(הדפסה למדפסת)
 	+ Add variable	+ הוסף משתנה
@@ -1875,9 +1874,9 @@
 	BLANK DOCUMENT PRESETS ({n})	ערכות מסמך ריק ({n})
 	Constraints ({n})	אילוצים ({n})
 	Align {what}	יישר {what}
-@plural	{n} Layer|{n} Layers	{n} שכבה|{n} שכבות
-@plural	{n} layer|{n} layers	{n} שכבה|{n} שכבות
-@plural	Group · {n} layer|Group · {n} layers	קבוצה · {n} שכבה|קבוצה · {n} שכבות
+@plural	{n} Layer|{n} Layers	{n} שכבה|{n} שכבות|{n} שכבות
+@plural	{n} layer|{n} layers	{n} שכבה|{n} שכבות|{n} שכבות
+@plural	Group · {n} layer|Group · {n} layers	קבוצה · {n} שכבה|קבוצה · {n} שכבות|קבוצה · {n} שכבות
 	Additional plugins folder	תיקיית תוספים נוספת
 	Adobe	Adobe
 	Adobe rgb	Adobe RGB
@@ -2074,7 +2073,7 @@
 	Exclusion	החרגה (Exclusion)
 	Divide	חלוקה
 	Luminosity	בהירות אור
-@plural	{n} sample|{n} samples	{n} דוגמה|{n} דוגמאות
+@plural	{n} sample|{n} samples	{n} דוגמה|{n} דוגמאות|{n} דוגמאות
 	{added}, {removed} subtracted	{added}, {removed} הוחסרו
 	Adjustment Preview	תצוגה מקדימה של התאמה
 	Airbrush: keeps depositing paint while the pointer rests.	אירוגרף: ממשיך להפקיד צבע כל עוד המצביע נשאר במקום.
@@ -2798,20 +2797,20 @@ curves	Smooth	החלק
 	Apply mask to layer before removing?	להחיל את המסכה על השכבה לפני ההסרה?
 	The layer or its mask changed. Drag the mask onto the Trash again.	השכבה או המסכה שלה השתנו. גרור את המסכה לאשפה מחדש.
 	Delete the vector mask?	למחוק את מסכת הווקטור?
-@plural	Exported {n} swatch to {file}|Exported {n} swatches to {file}	יוצאה {n} דוגמית צבע אל {file}|יוצאו {n} דוגמיות צבע אל {file}
-@plural	Imported {n} brush from {group}|Imported {n} brushes from {group}	יובאה {n} מברשת מתוך {group}|יובאו {n} מברשות מתוך {group}
-@plural	Imported {n} swatch from {file}|Imported {n} swatches from {file}	יובאה {n} דוגמית צבע מתוך {file}|יובאו {n} דוגמיות צבע מתוך {file}
-@plural	Played {n} step|Played {n} steps	הופעל {n} שלב|הופעלו {n} שלבים
-@plural	Updated {n} linked smart object changed on disk|Updated {n} linked smart objects changed on disk	עודכן {n} אובייקט חכם מקושר שהשתנה בדיסק|עודכנו {n} אובייקטים חכמים מקושרים שהשתנו בדיסק
-@plural	Saved for Web: {n} file|Saved for Web: {n} files	נשמר לאינטרנט: {n} קובץ|נשמרו לאינטרנט: {n} קבצים
-@plural	{n} layer recorded by this comp was deleted. Update the comp, or clear the warning.|{n} layers recorded by this comp were deleted. Update the comp, or clear the warning.	{n} שכבה שתועדה בקומפ זה נמחקה. עדכן את הקומפ, או מחק את האזהרה.|{n} שכבות שתועדו בקומפ זה נמחקו. עדכן את הקומפ, או מחק את האזהרה.
-@plural	{n} plane|{n} planes	{n} מישור|{n} מישורים
-@plural	{n} preset|{n} presets	{n} ערכה קבועה מראש|{n} ערכות קבועות מראש
-@plural	{n} sample point removed|{n} sample points removed	{n} נקודת דגימה הוסרה|{n} נקודות דגימה הוסרו
-@plural	{n} slice|{n} slices	{n} פרוסה|{n} פרוסות
-@plural	{n} step|{n} steps	{n} שלב|{n} שלבים
-@plural	{warning} (+{n} more brush preset warning)|{warning} (+{n} more brush preset warnings)	{warning} ‏(+{n} אזהרת ערכת מברשת נוספת)|{warning} ‏(+{n} אזהרות ערכת מברשת נוספות)
-@plural	{what} with {n} warning|{what} with {n} warnings	{what} עם {n} אזהרה|{what} עם {n} אזהרות
+@plural	Exported {n} swatch to {file}|Exported {n} swatches to {file}	יוצאה {n} דוגמית צבע אל {file}|יוצאו {n} דוגמיות צבע אל {file}|יוצאו {n} דוגמיות צבע אל {file}
+@plural	Imported {n} brush from {group}|Imported {n} brushes from {group}	יובאה {n} מברשת מתוך {group}|יובאו {n} מברשות מתוך {group}|יובאו {n} מברשות מתוך {group}
+@plural	Imported {n} swatch from {file}|Imported {n} swatches from {file}	יובאה {n} דוגמית צבע מתוך {file}|יובאו {n} דוגמיות צבע מתוך {file}|יובאו {n} דוגמיות צבע מתוך {file}
+@plural	Played {n} step|Played {n} steps	הופעל {n} שלב|הופעלו {n} שלבים|הופעלו {n} שלבים
+@plural	Updated {n} linked smart object changed on disk|Updated {n} linked smart objects changed on disk	עודכן {n} אובייקט חכם מקושר שהשתנה בדיסק|עודכנו {n} אובייקטים חכמים מקושרים שהשתנו בדיסק|עודכנו {n} אובייקטים חכמים מקושרים שהשתנו בדיסק
+@plural	Saved for Web: {n} file|Saved for Web: {n} files	נשמר לאינטרנט: {n} קובץ|נשמרו לאינטרנט: {n} קבצים|נשמרו לאינטרנט: {n} קבצים
+@plural	{n} layer recorded by this comp was deleted. Update the comp, or clear the warning.|{n} layers recorded by this comp were deleted. Update the comp, or clear the warning.	{n} שכבה שתועדה בקומפ זה נמחקה. עדכן את הקומפ, או מחק את האזהרה.|{n} שכבות שתועדו בקומפ זה נמחקו. עדכן את הקומפ, או מחק את האזהרה.|{n} שכבות שתועדו בקומפ זה נמחקו. עדכן את הקומפ, או מחק את האזהרה.
+@plural	{n} plane|{n} planes	{n} מישור|{n} מישורים|{n} מישורים
+@plural	{n} preset|{n} presets	{n} ערכה קבועה מראש|{n} ערכות קבועות מראש|{n} ערכות קבועות מראש
+@plural	{n} sample point removed|{n} sample points removed	{n} נקודת דגימה הוסרה|{n} נקודות דגימה הוסרו|{n} נקודות דגימה הוסרו
+@plural	{n} slice|{n} slices	{n} פרוסה|{n} פרוסות|{n} פרוסות
+@plural	{n} step|{n} steps	{n} שלב|{n} שלבים|{n} שלבים
+@plural	{warning} (+{n} more brush preset warning)|{warning} (+{n} more brush preset warnings)	{warning} ‏(+{n} אזהרת ערכת מברשת נוספת)|{warning} ‏(+{n} אזהרות ערכת מברשת נוספות)|{warning} ‏(+{n} אזהרות ערכת מברשת נוספות)
+@plural	{what} with {n} warning|{what} with {n} warnings	{what} עם {n} אזהרה|{what} עם {n} אזהרות|{what} עם {n} אזהרות
 	Light Blue	כחול בהיר
 	Light Red	אדום בהיר
 	Medium Blue	כחול בינוני
@@ -4049,9 +4048,9 @@ layerLabel	No Color	בלי צבע
 	The document does not have an embedded colour profile. Working space: {working}.	למסמך אין פרופיל צבע מוטבע. מרחב עבודה: {working}.
 	The document has an embedded colour profile that does not match the working space.\nEmbedded: {embedded}\nWorking: {working}	למסמך יש פרופיל צבע מוטבע שאינו תואם למרחב העבודה.\nמוטבע: {embedded}\nעבודה: {working}
 	Importing {what} from {file}…	מייבא {what} מתוך {file}…
-@plural	Imported {n} brush from {file}|Imported {n} brushes from {file}	יובאה {n} מברשת מתוך {file}|יובאו {n} מברשות מתוך {file}
-@plural	Imported {n} gradient from {file}|Imported {n} gradients from {file}	יובא {n} מעבר צבעים מתוך {file}|יובאו {n} מעברי צבעים מתוך {file}
-@plural	Imported {n} pattern from {file}|Imported {n} patterns from {file}	יובאה {n} תבנית מתוך {file}|יובאו {n} תבניות מתוך {file}
+@plural	Imported {n} brush from {file}|Imported {n} brushes from {file}	יובאה {n} מברשת מתוך {file}|יובאו {n} מברשות מתוך {file}|יובאו {n} מברשות מתוך {file}
+@plural	Imported {n} gradient from {file}|Imported {n} gradients from {file}	יובא {n} מעבר צבעים מתוך {file}|יובאו {n} מעברי צבעים מתוך {file}|יובאו {n} מעברי צבעים מתוך {file}
+@plural	Imported {n} pattern from {file}|Imported {n} patterns from {file}	יובאה {n} תבנית מתוך {file}|יובאו {n} תבניות מתוך {file}|יובאו {n} תבניות מתוך {file}
 	Data Set: {name}  ({index}/{total})	ערכת נתונים: {name}  ‏({index}/{total})
 	(none)	(ללא)
 navigator	Zoom	תקריב
@@ -4108,10 +4107,10 @@ navigator	Zoom	תקריב
 	Stop Recording	עצור הקלטה
 	{name} (Photoshop)	{name} ‏(Photoshop)
 	{message} ({note})	{message} ‏({note})
-@plural	Loaded {n} action from {file}|Loaded {n} actions from {file}	נטענה {n} פעולה מתוך {file}|נטענו {n} פעולות מתוך {file}
-@plural	{n} step has no Lienzo equivalent yet|{n} steps have no Lienzo equivalent yet	ל-{n} שלב אין עדיין מקביל ב-Lienzo|ל-{n} שלבים אין עדיין מקביל ב-Lienzo
-@plural	Saved {n} action to {file}|Saved {n} actions to {file}	נשמרה {n} פעולה אל {file}|נשמרו {n} פעולות אל {file}
-@plural	{n} step with no Photoshop equivalent left out|{n} steps with no Photoshop equivalent left out	{n} שלב בלי מקביל ב-Photoshop הושמט|{n} שלבים בלי מקביל ב-Photoshop הושמטו
+@plural	Loaded {n} action from {file}|Loaded {n} actions from {file}	נטענה {n} פעולה מתוך {file}|נטענו {n} פעולות מתוך {file}|נטענו {n} פעולות מתוך {file}
+@plural	{n} step has no Lienzo equivalent yet|{n} steps have no Lienzo equivalent yet	ל-{n} שלב אין עדיין מקביל ב-Lienzo|ל-{n} שלבים אין עדיין מקביל ב-Lienzo|ל-{n} שלבים אין עדיין מקביל ב-Lienzo
+@plural	Saved {n} action to {file}|Saved {n} actions to {file}	נשמרה {n} פעולה אל {file}|נשמרו {n} פעולות אל {file}|נשמרו {n} פעולות אל {file}
+@plural	{n} step with no Photoshop equivalent left out|{n} steps with no Photoshop equivalent left out	{n} שלב בלי מקביל ב-Photoshop הושמט|{n} שלבים בלי מקביל ב-Photoshop הושמטו|{n} שלבים בלי מקביל ב-Photoshop הושמטו
 	Starting serial	מספר סידורי התחלתי
 	Insert Stop…	הוסף נקודת עצירה…
 	Save Set…	שמור קבוצה…
@@ -4121,7 +4120,7 @@ navigator	Zoom	תקריב
 	Select an action first	בחר פעולה קודם
 	Action playback stopped	הפעלת הפעולה נעצרה
 	Step {step} is waiting for its dialog	השלב {step} מחכה לתיבת הדו-שיח שלו
-@plural	{n} action|{n} actions	{n} פעולה|{n} פעולות
+@plural	{n} action|{n} actions	{n} פעולה|{n} פעולות|{n} פעולות
 	Background (Default)	רקע (ברירת מחדל)
 	Include All Subfolders	הכלל את כל תיקיות המשנה
 	Auto Add/Delete	הוספה/מחיקה אוטומטית
@@ -4287,14 +4286,14 @@ navigator	Zoom	תקריב
 	DDS Options	אפשרויות DDS
 	Generate Mipmaps	צור Mipmaps
 	There is no color table to save.	אין טבלת צבעים לשמירה.
-@plural	Saved {n} color to {file}|Saved {n} colors to {file}	נשמר {n} צבע אל {file}|נשמרו {n} צבעים אל {file}
+@plural	Saved {n} color to {file}|Saved {n} colors to {file}	נשמר {n} צבע אל {file}|נשמרו {n} צבעים אל {file}|נשמרו {n} צבעים אל {file}
 	GPU adapter	מאיץ GPU
 	Import Styles…	ייבוא סגנונות…
 	Export Selected Styles…	ייצוא סגנונות נבחרים…
 	Export Styles…	ייצוא סגנונות…
 	{file} is not a style library (.asl)	{file} אינו ספריית סגנונות (‎.asl)
-@plural	Imported {n} style from {file}|Imported {n} styles from {file}	יובא {n} סגנון מתוך {file}|יובאו {n} סגנונות מתוך {file}
-@plural	Exported {n} style to {file}|Exported {n} styles to {file}	יוצא {n} סגנון אל {file}|יוצאו {n} סגנונות אל {file}
+@plural	Imported {n} style from {file}|Imported {n} styles from {file}	יובא {n} סגנון מתוך {file}|יובאו {n} סגנונות מתוך {file}|יובאו {n} סגנונות מתוך {file}
+@plural	Exported {n} style to {file}|Exported {n} styles to {file}	יוצא {n} סגנון אל {file}|יוצאו {n} סגנונות אל {file}|יוצאו {n} סגנונות אל {file}
 	Confirm or cancel the open action step dialog first	אשר או בטל קודם את תיבת הדו-שיח של שלב הפעולה הפתוחה
 	Pro Medium Gray	Pro אפור בינוני
 	Solarized	Solarized
@@ -4563,11 +4562,11 @@ navigator	Zoom	תקריב
 	{message} into “{group}”	{message} אל "{group}"
 	{ok} written to {dir}	{ok} נכתבו אל {dir}
 	{set} from {file} replaced the one from {earlier}	{set} מתוך {file} החליף את זה מתוך {earlier}
-@plural	The brush group “{group}” already has {n} brush of yours.|The brush group “{group}” already has {n} brushes of yours.	לקבוצת המברשות "{group}" כבר יש {n} מברשת שלך.|לקבוצת המברשות "{group}" כבר יש {n} מברשות שלך.
-@plural	The gradient group “{group}” already exists ({n} gradient).|The gradient group “{group}” already exists ({n} gradients).	קבוצת מעברי הצבעים "{group}" כבר קיימת ({n} מעבר צבעים).|קבוצת מעברי הצבעים "{group}" כבר קיימת ({n} מעברי צבעים).
-@plural	{n} action file loaded|{n} action files loaded	נטען {n} קובץ פעולות|נטענו {n} קובצי פעולות
-@plural	{n} file could not be loaded: {errors}|{n} files could not be loaded: {errors}	לא ניתן היה לטעון {n} קובץ: {errors}|לא ניתן היה לטעון {n} קבצים: {errors}
-@plural	{what}: {n} Image Assets output failed|{what}: {n} Image Assets outputs failed	{what}: {n} פלט נכסי תמונה נכשל|{what}: {n} פלטי נכסי תמונה נכשלו
+@plural	The brush group “{group}” already has {n} brush of yours.|The brush group “{group}” already has {n} brushes of yours.	לקבוצת המברשות "{group}" כבר יש {n} מברשת שלך.|לקבוצת המברשות "{group}" כבר יש {n} מברשות שלך.|לקבוצת המברשות "{group}" כבר יש {n} מברשות שלך.
+@plural	The gradient group “{group}” already exists ({n} gradient).|The gradient group “{group}” already exists ({n} gradients).	קבוצת מעברי הצבעים "{group}" כבר קיימת ({n} מעבר צבעים).|קבוצת מעברי הצבעים "{group}" כבר קיימת ({n} מעברי צבעים).|קבוצת מעברי הצבעים "{group}" כבר קיימת ({n} מעברי צבעים).
+@plural	{n} action file loaded|{n} action files loaded	נטען {n} קובץ פעולות|נטענו {n} קובצי פעולות|נטענו {n} קובצי פעולות
+@plural	{n} file could not be loaded: {errors}|{n} files could not be loaded: {errors}	לא ניתן היה לטעון {n} קובץ: {errors}|לא ניתן היה לטעון {n} קבצים: {errors}|לא ניתן היה לטעון {n} קבצים: {errors}
+@plural	{what}: {n} Image Assets output failed|{what}: {n} Image Assets outputs failed	{what}: {n} פלט נכסי תמונה נכשל|{what}: {n} פלטי נכסי תמונה נכשלו|{what}: {n} פלטי נכסי תמונה נכשלו
 	Move Toolbar to the Right	העבר את סרגל הכלים ימינה
 	Move Toolbar to the Left	העבר את סרגל הכלים שמאלה
 
@@ -4675,7 +4674,7 @@ navigator	Zoom	תקריב
 	brush tool	כלי מברשת
 	by Nodalia	מאת Nodalia
 	dodge tool	כלי הבהרה
-@plural	{what}: {n} file failed|{what}: {n} files failed	{what}: {n} קובץ נכשל|{what}: {n} קבצים נכשלו
+@plural	{what}: {n} file failed|{what}: {n} files failed	{what}: {n} קובץ נכשל|{what}: {n} קבצים נכשלו|{what}: {n} קבצים נכשלו
 	Align bottom edges	יישור הקצוות התחתונים
 	Align top edges	יישור הקצוות העליונים
 	Align vertical centers	יישור המרכזים האנכיים
@@ -4728,3 +4727,57 @@ navigator	Zoom	תקריב
 	Switch Foreground and Background Colors (X)	החלף בין צבעי הקדמה והרקע (X)
 	Working CMY Plates	לוחות CMY עובדים
 	{label} is writing the file and can no longer be canceled	{label} כותב את הקובץ ואי אפשר עוד לבטל
+	Clear Recent File List	נקה רשימת קבצים אחרונים
+	New Document…	מסמך חדש…
+	Open Document…	פתח מסמך…
+	Consolidate All to Here	אחד הכול לכאן
+	Move to New Window	העבר לחלון חדש
+	Reveal in Explorer	הצג ב-Explorer
+	Plugins	תוספים
+	Click to fill similar colors	לחץ כדי למלא צבעים דומים
+	Could not transform because the layer is locked.	לא ניתן לבצע טרנספורמציה כי השכבה נעולה.
+	Skip transform when placing	דלג על הטרנספורמציה בעת הצבה
+	Drag a crop box · drag inside to move · edges resize ({ratio} ratio, {centre} center) · Space moves while drawing · arrows nudge · X swaps orientation · {commit} commits · Esc cancels	גרור תיבת חיתוך · גרור פנימה כדי להזיז · הקצוות משנים גודל (יחס {ratio}, מרכז {centre}) · רווח מזיז בזמן ציור · החיצים מזיזים מעט · X מחליף כיוון · {commit} מאשר · Esc מבטל
+	Memory usage percent	אחוז שימוש בזיכרון
+	Save Full-Size Composite in .lienzo Files	שמור הרכבה בגודל מלא בקובצי .lienzo
+	Scratch Size Limit (MB, 0 = No Limit)	מגבלת גודל דיסק זמני (MB, 0 = ללא הגבלה)
+	How the camera's color filter mosaic is filled in. It is applied when the file opens; the preview shows the method it was opened with.	האופן שבו מושלם מוזאיקת מסנן הצבע של המצלמה. הוא מוחל בעת פתיחת הקובץ; התצוגה המקדימה מציגה את השיטה שבה הקובץ נפתח.
+	Hirakawa–Parks: the cleanest edges and the least color fringing, the slowest.	Hirakawa–Parks: הקצוות הנקיים ביותר והכי פחות שוליים צבעוניים, האיטי ביותר.
+	Gradient-corrected interpolation: sharp and fast, with some color fringing on fine detail.	אינטרפולציה מתוקנת-גרדיאנט: חדה ומהירה, עם מעט שוליים צבעוניים בפרטים עדינים.
+	The fastest and the softest, with color fringing on fine detail.	המהיר והרך ביותר, עם שוליים צבעוניים בפרטים עדינים.
+smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded source; format-specific features may change.	תוכן AI/PDF/EPS ייערך כ-SVG. השמירה מחליפה את המקור המוטמע; ייתכן שתכונות ספציפיות לפורמט ישתנו.
+	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	קלט מספרי לא תקין. נדרש מספר שלם בין {min}% ל-{max}%. הוכנס הערך הקודם.
+	Edit Brush…	ערוך מברשת…
+	Message	הודעה
+	Playback Options	אפשרויות ניגון
+	Generator enabled	המחולל מופעל
+	Not enough grayscale documents for this mode.	אין מספיק מסמכי גווני אפור למצב זה.
+	Pick a different document for each channel.	בחר מסמך שונה לכל ערוץ.
+	A picked document is no longer open.	מסמך שנבחר אינו פתוח עוד.
+	A picked document is no longer a grayscale document of the same size.	מסמך שנבחר אינו עוד מסמך גווני אפור באותו גודל.
+	Distribute Widths	פזר רוחבים
+	Distribute Heights	פזר גבהים
+	Auto-nest Layers	קינון אוטומטי של שכבות
+	Auto-size Canvas	גודל אוטומטי של הקנבס
+	Keep Relative Position During Layer Reordering	שמור על המיקום היחסי בעת סידור מחדש של שכבות
+	Shrinkwrap Canvas on Save	צמצם את הקנבס לתוכן בעת שמירה
+	Main Menu	תפריט ראשי
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	ההערכה גבוהה מ-8 GiB והזיכרון הזמין אינו ידוע, ולכן ייתכן שהזיכרון של התהליך או של לשונית הדפדפן הזו ייגמר. עדיין אפשר לנסות לפתוח אותו.
+	Twirl Counterclockwise	סחרור נגד כיוון השעון
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab קורא לחץ, הטיה, סיבוב וקצה המחק מדרייבר הטאבלט. כבה את Windows Ink בכלי התוכנה של הטאבלט (לדוגמה Wacom Center) לפני השימוש.
+	Start from a template	התחל מתבנית
+	Social	רשתות חברתיות
+	Print & paper	הדפסה ונייר
+	Web & art	אינטרנט ואמנות
+	Quiet Quote	ציטוט שקט
+	Weekend Notes	פתקי סוף שבוע
+	Little Things	דברים קטנים
+	Video Thumbnail	תמונה ממוזערת לסרטון
+	Evening Poster	כרזת ערב
+	Coast Postcard	גלויה מהחוף
+	Garden Invitation	הזמנה לגן
+	Business Card	כרטיס ביקור
+	Dusk Hills	גבעות בשקיעה
+	Web Banner	באנר אינטרנט
+	Album Cover	עטיפת אלבום
+	Colour Palette	לוח צבעים

@@ -2978,7 +2978,7 @@ curves	Smooth	Glätten
 	Next Brush	Nächster Pinsel
 	First Brush	Erster Pinsel
 	Last Brush	Letzter Pinsel
-	Preview size	Preview size
+	Preview size	Vorschaugröße
 	Temporary	Vorübergehend
 	Space	Leertaste
 	Hand Tool (hold)	Hand-Werkzeug (gedrückt halten)
@@ -3516,7 +3516,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Left-to-right paragraph direction	Absatzrichtung von links nach rechts
 	Right-to-left paragraph direction	Absatzrichtung von rechts nach links
 	Not rendered: this adjustment ({key}) is kept as imported.	Nicht dargestellt: Diese Einstellung ({key}) wird wie importiert beibehalten.
-	Print preview image	Print preview image
+	Print preview image	Druckvorschaubild
 	Hue Cube	Farbtonwürfel
 	Brightness Cube	Helligkeitswürfel
 	Color Wheel	Farbkreis
@@ -3559,7 +3559,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Leading presets	Zeilenabstand-Vorgaben
 	Tracking presets	Laufweiten-Vorgaben
 
-	The GPU compositor is still being prepared	The GPU compositor is still being prepared
+	The GPU compositor is still being prepared	Der GPU-Compositor wird noch vorbereitet
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Ungültige Zahleneingabe. Es ist eine ganze Zahl zwischen {min}% und {max}% erforderlich. Der vorherige Wert wurde eingesetzt.
 	Clear Selection	Auswahl löschen
 	Color Aware	Farbbezogen
@@ -3892,3 +3892,970 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Web Banner	Web-Banner
 	Album Cover	Albumcover
 	Colour Palette	Farbpalette
+cameraRaw	Lights	Helle Mitteltöne
+cameraRaw	Darks	Dunkle Mitteltöne
+cameraRaw	Red	Rot
+cameraRaw	Orange	Orange
+cameraRaw	Yellow	Gelb
+cameraRaw	Green	Grün
+cameraRaw	Aqua	Aqua
+cameraRaw	Blue	Blau
+cameraRaw	Purple	Lila
+cameraRaw	Magenta	Magenta
+cameraRaw	Blending	Überblendung
+cameraRaw	Tint	Tönung
+cameraRaw	Temperature	Temperatur
+cameraRaw	Amount	Stärke
+@id	select.all	Alles auswählen
+	Delete Smart Filters	Smartfilter löschen
+	Enable Smart Filters	Smartfilter aktivieren
+	Delete Layer…	Ebene löschen…
+	Select Similar Colors	Ähnliche Farben auswählen
+	Canvas rotation	Arbeitsflächendrehung
+	Extensions	Erweiterungen
+	Libraries	Bibliotheken
+	3D	3D
+	Toolbars	Werkzeugleisten
+	Wand	Zauberstab
+	Healing	Reparatur
+	Pen	Zeichenstift
+	Hand	Hand
+	Sampler	Farbaufnehmer
+	Magnetic Lasso	Magnetisches Lasso
+	Spot Healing	Bereichsreparatur
+	Patch	Ausbessern
+	Content-Aware Move	Inhaltsbasiertes Verschieben
+	Perspective Crop	Perspektivisch freistellen
+	Dodge/Burn	Abwedeln/Nachbelichten
+	Dynamics	Dynamik
+	Tilt	Neigung
+	Defaults restored.	Standardwerte wiederhergestellt.
+	Technology Previews	Technologievorschauen
+	Create new layer	Neue Ebene erstellen
+	Group · {n} layer	Gruppe · {n} Ebene
+	General Blend	Allgemeine Überblendung
+	RGB	RGB
+	Spot Channel	Volltonkanal
+	Working Gray Plate	Graue Arbeitsplatte
+	HSL/Grayscale	HSL/Graustufen
+	Tone Curve	Gradationskurve
+	Split Toning	Teiltonung
+	Lens Corrections	Objektivkorrekturen
+	Camera Calibration	Kamerakalibrierung
+	Snapshots	Momentaufnahmen
+	Recovery	Wiederherstellung
+	Fill Light	Aufhelllicht
+	Convert to Grayscale	In Graustufen konvertieren
+	Sharpness	Schärfe
+	Color Noise Reduction	Farbrauschreduzierung
+	Luminance Smoothness	Luminanzglättung
+	ISO	ISO
+	Focal Length35mm	Brennweite 35 mm
+	Time	Zeit
+	Enter description…	Beschreibung eingeben…
+	ColorSync	ColorSync
+	ProPhoto	ProPhoto
+	ACES	ACES
+	Industry Standard	Industriestandard
+	Uncoated CMYK	CMYK ungestrichen
+	Newspaper	Zeitung
+	Working Spaces	Arbeitsfarbräume
+	Color Management Policies	Richtlinien für Farbmanagement
+	Detect Faces	Gesichter erkennen
+	Localize Color Clusters	Farbcluster lokalisieren
+	Duplicated selection name	Doppelter Auswahlname
+	Operation	Vorgang
+	New channel only	Nur neuer Kanal
+	Color indicates	Farbe kennzeichnet
+	Create Snapshot	Momentaufnahme erstellen
+	Delete Snapshot	Momentaufnahme löschen
+	Snapshot 1	Momentaufnahme 1
+	Nonlinear History	Nichtlineares Protokoll
+	Set New Snapshot as Default	Neue Momentaufnahme als Standard festlegen
+	View menu	Menü „Ansicht“
+	Keep view in sync	Ansicht synchron halten
+	{zoom}%	{zoom}%
+	Mouse Controls	Mausbedienung
+	Initial Direction of Stroke	Anfängliche Strichrichtung
+	Direction of Stroke	Strichrichtung
+	Humidity	Feuchtigkeit
+	Auto Clean Brush	Pinsel automatisch reinigen
+	Spacing:	Abstand:
+	New Layer from Brush	Neue Ebene aus Pinsel
+	New Brush	Neuer Pinsel
+	New Tool Preset	Neue Werkzeugvorgabe
+	Auto-Leading	Automatischer Zeilenabstand
+	Scale Horizontally	Horizontal skalieren
+	Scale Vertically	Vertikal skalieren
+	Mac LCD	Mac LCD
+	Mac Sharp	Mac Sharp
+	Mac Crisp	Mac Crisp
+	Mac Strong	Mac Strong
+	Mac Smooth	Mac Smooth
+	Superscript	Hochgestellt
+	Subscript	Tiefgestellt
+	Ligature	Ligatur
+	Alternative	Alternative
+	Ultra Light	Ultraleicht
+	Extra Light	Extraleicht
+	Semi Bold	Halbfett
+	Extra Bold	Extrafett
+	Ultra Bold	Ultrafett
+	Condensed	Schmal
+	First Line Indent	Erstzeileneinzug
+	Hanging Punctuation	Hängende Interpunktion
+	Roman Hanging Punctuation	Hängende Interpunktion (lateinisch)
+	Avoid Widows/Orphans	Witwen/Waisen vermeiden
+	Compose	Satz
+	Word Spacing	Wortabstand
+	Letter Spacing	Buchstabenabstand
+	Glyph Scaling	Glyphenskalierung
+	Auto-leading %	Automatischer Zeilenabstand %
+	Single Word Justification	Einzelwortausrichtung
+	Justify	Blocksatz
+	Glyph	Glyphe
+	Alternates for Current Selection	Alternativen für aktuelle Auswahl
+	Digits	Ziffern
+	Path:	Pfad:
+	Path to Illustrator…	Pfad an Illustrator…
+	Clipping Path	Beschneidungspfad
+	New Path	Neuer Pfad
+	Duplicate Path	Pfad duplizieren
+	Auto-Hide	Automatisch ausblenden
+	Frame Sync	Bildsynchronisierung
+	Quick Sync	Schnellsynchronisierung
+	Audio	Audio
+	Frame Duration	Bilddauer
+	Loop	Schleife
+	Split at Playhead	An Abspielmarke teilen
+	Flatten Frames Into Clips	Bilder zu Clips reduzieren
+	Flatten Frames Into Layers	Bilder zu Ebenen reduzieren
+	Convert Frames > Video Layers	Bilder > Videoebenen konvertieren
+	New Video Layer	Neue Videoebene
+	New Video Group	Neue Videogruppe
+	Limit Playback	Wiedergabe begrenzen
+	Enable Timeline Quick Config	Schnellkonfiguration der Zeitleiste aktivieren
+	Set Start Timecode…	Start-Timecode festlegen…
+	Timecode	Timecode
+	30 fps	30 fps
+	25 fps	25 fps
+	24 fps	24 fps
+	15 fps	15 fps
+	10 fps	10 fps
+	Current Time	Aktuelle Zeit
+	Out	Aus
+	In	Ein
+	Duration	Dauer
+	Play Once	Einmal abspielen
+	Info Options…	Infooptionen…
+	First Color Readout	Erste Farbanzeige
+	Second Color Readout	Zweite Farbanzeige
+	Actual Color	Tatsächliche Farbe
+	Web Color	Webfarbe
+	HSB Color	HSB-Farbe
+	Total Ink	Gesamtfarbauftrag
+	Opacity Mask	Deckkraftmaske
+	Document Size	Dokumentgröße
+	Timing	Zeitmessung
+	Status Information	Statusinformationen
+	Saved Multichannel	Gespeicherter Mehrkanal
+	Mouse Coordinates	Mauskoordinaten
+	Ruler Units	Lineal-Einheiten
+	Hide	Ausblenden
+	Restore last viewed comp	Zuletzt angezeigte Komp wiederherstellen
+	Select All Layers	Alle Ebenen auswählen
+	Keep proportions	Proportionen beibehalten
+	Caption	Beschriftung
+	Caption Credits	Beschriftungsnachweis
+	Credit	Quelle
+	Transmission Reference	Übertragungsreferenz
+	Urgency	Dringlichkeit
+	Supplemental Categories	Weitere Kategorien
+	Object Name / Title	Objektname / Titel
+	Date Created	Erstellungsdatum
+	City	Stadt
+	Province / State	Bundesland / Provinz
+	Country	Land
+	Byline	Urheber
+	Byline Title	Urhebertitel
+	Phone	Telefon
+	Email	E-Mail
+	URLs	URLs
+	Last Modified	Zuletzt geändert
+	GPS	GPS
+	Camera Model	Kameramodell
+	Camera Make	Kamerahersteller
+	EXIF Version	EXIF-Version
+	Exposure Program	Belichtungsprogramm
+	Aperture	Blende
+	Shutter Speed	Verschlusszeit
+	Metering Mode	Messmethode
+	Light Source	Lichtquelle
+	Flash	Blitz
+	Lens Info	Objektivinformationen
+	ISO Speed	ISO-Empfindlichkeit
+	Subject Distance	Motivabstand
+	DateTime Original	Aufnahmedatum und -zeit
+	Create Date	Erstellungsdatum
+	Modify Date	Änderungsdatum
+	Raw Data	Rohdaten
+	Import…	Importieren…
+	PDF Presentation…	PDF-Präsentation…
+	Create Multiple Picture Packages	Mehrere Bildpakete erstellen
+	Picture Package…	Bildpaket…
+	Web Photo Gallery…	Web-Fotogalerie…
+	Choose…	Auswählen…
+	Select Folder…	Ordner auswählen…
+	Override Action "Save" Commands	Aktionsbefehle „Speichern“ überschreiben
+	Compatibility	Kompatibilität
+	Mac OS	Mac OS
+	Unix	Unix
+	Include ICC Profile	ICC-Profil einschließen
+	Error File	Fehlerdatei
+	Stop For Errors	Bei Fehlern anhalten
+	Log Errors To File	Fehler in Datei protokollieren
+	Errors	Fehler
+	Settings	Einstellungen
+	Settings:	Einstellungen:
+	Working Space	Arbeitsfarbraum
+	RGB:	RGB:
+	CMYK:	CMYK:
+	Gray:	Grau:
+	Spot:	Volltonfarbe:
+	Advanced Controls	Erweiterte Optionen
+	Desaturate Monitor Colors By	Monitorfarben entsättigen um
+	Blend RGB Colors Using Gamma 1.0	RGB-Farben mit Gamma 1,0 überblenden
+	Profile Mismatches: Ask When Opening	Profilabweichungen: Beim Öffnen fragen
+	Ask When Pasting	Beim Einfügen fragen
+	Missing Profiles: Ask When Opening	Fehlende Profile: Beim Öffnen fragen
+	Embed profiles	Profile einbetten
+	Ask Before Saving Saved Embedded	Vor dem Speichern bei eingebetteten Profilen fragen
+	Coerce to sRGB	Zu sRGB zwingen
+	sRGB IEC61966-2.1	sRGB IEC61966-2.1
+	Adobe RGB (1998)	Adobe RGB (1998)
+	ProPhoto RGB	ProPhoto RGB
+	ColorMatch RGB	ColorMatch RGB
+	Wide Gamut RGB	Wide Gamut RGB
+	Apple RGB	Apple RGB
+	NTSC (1953)	NTSC (1953)
+	PAL/SECAM	PAL/SECAM
+	SMPTE C	SMPTE C
+	HDTV (Rec. 709)	HDTV (Rec. 709)
+	CIE RGB	CIE RGB
+	Minimalistic	Minimalistisch
+	Expand All Groups	Alle Gruppen ausklappen
+	Photo (2 × 3 in)	Foto (2 × 3 Zoll)
+	Photo (4 × 6 in)	Foto (4 × 6 Zoll)
+	Photo (5 × 7 in)	Foto (5 × 7 Zoll)
+	Photo (8 × 10 in)	Foto (8 × 10 Zoll)
+	Recent Items	Zuletzt verwendet
+	Delete Preset…	Vorgabe löschen…
+	Preset Name:	Vorgabenname:
+	Width and Height	Breite und Höhe
+	Create new count group	Neue Zählgruppe erstellen
+	Adjustment Layer	Einstellungsebene
+	Drag to move the layer	Ziehen, um die Ebene zu verschieben
+	Go to Layer	Zur Ebene wechseln
+	After (X)	Nach (X)
+	Add Pins	Pins hinzufügen
+	Delete Pins	Pins löschen
+	Rotate Auto	Automatisch drehen
+	Rotate Fixed	Fest drehen
+	Select Plane	Fläche auswählen
+	Measure	Messen
+	Heal	Reparieren
+	Heal Off	Reparatur aus
+	Heal On	Reparatur an
+	Heal Auto	Reparatur automatisch
+	Brush Size	Pinselgröße
+	Heal Color	Reparaturfarbe
+	Fast	Schnell
+	Accurate	Genau
+	Add to	Hinzufügen zu
+	Subtract from	Abziehen von
+	Intersect with	Schnittmenge mit
+	Capture Comp	Komp aufnehmen
+	No Layer Comps	Keine Ebenenkompositionen
+	3D…	3D…
+	Technology Previews…	Technologievorschauen…
+	Add a mask  (from the selection; ⌥ inverts)	Maske hinzufügen  (aus der Auswahl; ⌥ kehrt um)
+	Add to selection  (⇧)	Zur Auswahl hinzufügen  (⇧)
+	Airbrush: keeps painting while the pointer rests.	Airbrush: Malt weiter, solange der Zeiger ruht.
+	Click the first point or press ↵ to close · Esc cancels	Auf den ersten Punkt klicken oder ↵ drücken, um zu schließen · Esc bricht ab
+	Click to add a point · drag off or ⌘/Ctrl-click or Delete to remove	Klicken fügt einen Punkt hinzu · Wegziehen, ⌘/Ctrl-Klick oder Entf löscht ihn
+	Click to apply, ⌥-click to clear overrides, double-click for Style Options	Klicken wendet an, ⌥-Klick löscht Überschreibungen, Doppelklick öffnet die Stiloptionen
+	Click to zoom in  ·  ⌥-click to zoom out	Klicken zum Vergrößern  ·  ⌥-Klick zum Verkleinern
+	Click: corner · Drag: smooth · Click first point: close · ↩ finish · Esc cancel	Klicken: Eckpunkt · Ziehen: glatt · Ersten Punkt anklicken: schließen · ↩ fertig · Esc abbrechen
+	Commit Perspective Warp (↩)	Perspektivverkrümmung bestätigen (↩)
+	Commit Puppet Warp (↩)	Formgitter bestätigen (↩)
+	Commit any current edits (⌘↩)	Alle aktuellen Änderungen bestätigen (⌘↩)
+	Commit current crop operation  (↵)	Aktuelle Freistellung bestätigen  (↵)
+	Commit transform (↩)	Transformation bestätigen (↩)
+	Commit warp (↩)	Verkrümmung bestätigen (↩)
+	Create a new layer  (⇧⌘N)	Neue Ebene erstellen  (⇧⌘N)
+	Custom pattern	Eigenes Muster
+	General Brushes	Allgemeine Pinsel
+	Grid  (⌘')	Raster  (⌘')
+	Intersect with selection  (⇧⌥)	Schnittmenge mit Auswahl bilden  (⇧⌥)
+	New document…     ⌘N	Neues Dokument…     ⌘N
+	Open…     ⌘O	Öffnen…     ⌘O
+	Rulers  (⌘R)	Lineale  (⌘R)
+	Search commands (⌘K)	Befehle suchen (⌘K)
+	Show Guides  (⌘;)	Hilfslinien anzeigen  (⌘;)
+	Subtract from selection  (⌥)	Von Auswahl abziehen  (⌥)
+	↑↓ navigate   ↵ run   esc close	↑↓ navigieren   ↵ ausführen   Esc schließen
+	Adds grain to the soft edges of the brush tip.	Fügt den weichen Rändern der Pinselspitze Körnung hinzu.
+	Keeps the current texture when switching presets.	Behält beim Wechseln der Vorgaben die aktuelle Textur bei.
+	Watercolour look: lighter interior, darker rims.	Aquarelloptik: hellere Mitte, dunklere Ränder.
+	Collapse group  (⌥-click: all groups)	Gruppe einklappen  (⌥-Klick: alle Gruppen)
+	Expand group  (⌥-click: all groups)	Gruppe ausklappen  (⌥-Klick: alle Gruppen)
+	Hide the layer's effects  (⌥-click: all layers)	Ebeneneffekte ausblenden  (⌥-Klick: alle Ebenen)
+	Show the layer's effects  (⌥-click: all layers)	Ebeneneffekte anzeigen  (⌥-Klick: alle Ebenen)
+cameraRaw	Blacks	Schwarz
+cameraRaw	Masking	Maskieren
+@id	edit.stroke	Kontur
+@id	edit.transform.scale	Skalieren
+cameraRaw	Luminance	Luminanz
+cameraRaw	Color	Farbe
+cameraRaw	Vibrance	Dynamik
+cameraRaw	Color Grading	Color Grading
+cameraRaw	Global	Global
+cameraRaw	Hue	Farbton
+cameraRaw	Luminance Detail	Luminanzdetail
+cameraRaw	Color Detail	Farbdetail
+cameraRaw	Roughness	Rauheit
+cameraRaw	Whites	Weiß
+	Preferences…	Voreinstellungen…
+	Actual Pixels	Tatsächliche Pixel
+	Clipping Mask	Schnittmaske
+	Tool Options	Werkzeugoptionen
+	Color Swatches	Farbfelder
+	Preview Image	Bildvorschau
+	Save As	Speichern unter
+	Remove All	Alle entfernen
+	Unlock	Entsperren
+	Enable	Aktivieren
+	Disable	Deaktivieren
+	On	Ein
+	Invert Selection	Auswahl umkehren
+	Select Inverse	Auswahl umkehren
+	Sample Size	Aufnahmegröße
+	Input	Eingabe
+	Input Levels	Eingabeebenen
+	Output Levels	Ausgabeebenen
+	Layer Styles	Ebenenstile
+	Blending Mode	Füllmethode
+	Stroke Width	Strichbreite
+	Adjustment Layers	Einstellungsebenen
+	Text Layer	Textebene
+	Documents	Dokumente
+	File Name	Dateiname
+	File Format	Dateiformat
+	Snap to Grid	Am Raster ausrichten
+	Full Screen	Vollbild
+	Fullscreen	Vollbild
+	Workspaces	Arbeitsbereiche
+	Show All	Alle anzeigen
+	Hidden	Ausgeblendet
+	Ungroup	Gruppierung aufheben
+	Guide Layout…	Hilfslinienlayout…
+	Page Setup…	Seite einrichten…
+	Reset Preferences	Voreinstellungen zurücksetzen
+	Documentation	Dokumentation
+	Check for Updates	Nach Updates suchen
+	Loading…	Wird geladen…
+	Processing…	Wird verarbeitet…
+	Saving…	Wird gespeichert…
+	Exporting…	Wird exportiert…
+	Please wait…	Bitte warten…
+	No selection	Keine Auswahl
+	No layers	Keine Ebenen
+	Unsupported file format	Nicht unterstütztes Dateiformat
+	Failed to open file	Datei konnte nicht geöffnet werden
+	Failed to save file	Datei konnte nicht gespeichert werden
+	Operation canceled	Vorgang abgebrochen
+	Changes have not been saved.	Änderungen wurden nicht gespeichert.
+	Are you sure?	Sind Sie sicher?
+	Discard Changes	Änderungen verwerfen
+	Open File	Datei öffnen
+	Save File	Datei speichern
+	Save Changes	Änderungen speichern
+	Rendering…	Wird gerendert…
+	Importing…	Wird importiert…
+	Ready	Bereit
+	Failed	Fehlgeschlagen
+	Warning	Warnung
+	Information	Information
+	Retry	Erneut versuchen
+	Skip	Überspringen
+	Resume	Fortsetzen
+	Reset All	Alles zurücksetzen
+	Defaults	Standardwerte
+	Confirm	Bestätigen
+	Finish	Fertig
+	Back	Zurück
+	Next	Weiter
+	Previous	Zurück
+	More	Mehr
+	Less	Weniger
+	Manual	Manuell
+	Disabled	Deaktiviert
+	Unlocked	Entsperrt
+	Delete…	Löschen…
+	Create…	Erstellen…
+	Edit…	Bearbeiten…
+	Change…	Ändern…
+	Transformation	Transformation
+	Scaling	Skalierung
+	Canvas Size	Arbeitsfläche
+	Percentage	Prozent
+	Degrees	Grad
+	Middle	Mitte
+	Diameter	Durchmesser
+	Sensitivity	Empfindlichkeit
+	Feather Radius	Radius der weichen Kante
+	Library	Bibliothek
+	Layer Properties	Layer-Eigenschaften
+	Groups	Gruppen
+	Masks	Masken
+	Add Mask	Maske hinzufügen
+	Delete Mask	Maske löschen
+	Invert Mask	Maske umkehren
+	Enable Mask	Maske aktivieren
+	Disable Mask	Maske deaktivieren
+	Apply Mask	Maske anwenden
+	Import Settings	Einstellungen importieren
+	Export Settings	Exporteinstellungen
+	Shortcuts	Tastaturbefehle
+	Keyboard	Tastatur
+	Mouse	Maus
+	Tablet	Tablet
+	Display	Anzeige
+	Panel	Bedienfeld
+	Hide Grid	Raster ausblenden
+	Fit to Window	An Fenster anpassen
+	Live Preview	Livevorschau
+	Before	Vorher
+	After	Nachher
+	Compare	Vergleichen
+	File Size	Dateigröße
+	Filename	Dateiname
+	Open Folder	Ordner öffnen
+	Choose Folder	Ordner auswählen
+	Browse	Durchsuchen
+	Date	Datum
+	Learn More	Mehr erfahren
+	Report a Bug	Fehler melden
+	Updates	Updates
+	Update	Aktualisieren
+	Restart Required	Neustart erforderlich
+	Restart	Neu starten
+	Quit	Beenden
+	Quit Lienzo	Lienzo beenden
+	Close Window	Fenster schließen
+	Open Image	Bild öffnen
+	Save Image	Bild speichern
+	Export Image	Bild exportieren
+	Import Image	Bild importieren
+	Export As	Exportieren als
+	Export to	Exportieren nach
+	Export Options	Exportoptionen
+	Import Options	Importoptionen
+	No Selection	Keine Auswahl
+	No Image	Kein Bild
+	No Layers	Keine Ebenen
+	No Results	Keine Ergebnisse
+	No Results Found	Keine Ergebnisse gefunden
+	Nothing to Undo	Nichts zum Rückgängigmachen
+	Nothing to Redo	Nichts zum Wiederholen
+	Changes Saved	Änderungen gespeichert
+	Save before closing?	Vor dem Schließen speichern?
+	Are you sure you want to quit?	Möchten Sie wirklich beenden?
+	The file could not be opened.	Die Datei konnte nicht geöffnet werden.
+	The file could not be saved.	Die Datei konnte nicht gespeichert werden.
+	Unsupported format	Nicht unterstütztes Format
+	Out of memory	Nicht genug Speicher
+	Permission denied	Zugriff verweigert
+	File not found	Datei nicht gefunden
+	Operation failed	Vorgang fehlgeschlagen
+	Operation completed	Vorgang abgeschlossen
+	Operation cancelled	Vorgang abgebrochen
+	Sharpen Amount	Stärke der Scharfzeichnung
+	Sharpen Radius	Schärfungsradius
+	Sharpen Detail	Schärfungsdetail
+	Sharpen Masking	Schärfungsmaskierung
+	Noise Luminance	Rauschluminanz
+	Noise Luminance Detail	Rauschluminanzdetail
+	Noise Color	Rauschfarbe
+	Noise Color Detail	Rauschfarbdetail
+	Grain Amount	Körnungsmenge
+	Grain Size	Körnungsgröße
+	Grain Roughness	Körnungsrauheit
+	Vignette Roundness	Vignettenrundung
+	Vignette Feather	Vignettenweichheit
+	Vignette Highlights	Vignettenlichter
+	Vignette Style	Vignettenstil
+	Planes	Flächen
+	Plane	Fläche
+	Source Layer	Quellebene
+	In Black	Eingangsschwarz
+	In White	Eingangsweiß
+	Out Black	Ausgangsschwarz
+	Out White	Ausgangsweiß
+	Stops	Stopps
+	Map Layer	Ebene zuordnen
+	Hotspot	Hotspot
+	Radius X	Radius X
+	Radius Y	Radius Y
+	Pins	Pins
+	Start X	Start X
+	Start Y	Start Y
+	List	Liste
+	Pencil Width	Stiftbreite
+	Stroke Pressure	Strichdruck
+	Paper Brightness	Papierhelligkeit
+	Number Of Levels	Anzahl der Stufen
+	Edge Simplicity	Kantenvereinfachung
+	Edge Fidelity	Kantentreue
+	Brush Detail	Pinseldetail
+	Highlight Area	Lichterbereich
+	Glow Size	Leuchtgröße
+	Glow Brightness	Leuchthelligkeit
+	Brush Type	Pinseltyp
+	Stroke Size	Strichgröße
+	Stroke Detail	Strichdetail
+	Highlight Strength	Lichterstärke
+	Smoothness	Glättung
+	Edge Thickness	Kantenstärke
+	Edge Intensity	Kantenintensität
+	Posterization	Tontrennung
+	Stroke Length	Strichlänge
+	Relief	Relief
+	Definition	Definition
+	Texture Coverage	Texturabdeckung
+	Shadow Intensity	Schattenintensität
+	Edge Width	Kantenbreite
+	Edge Brightness	Kantenhelligkeit
+	Direction Balance	Richtungsbalance
+	Black Intensity	Schwarzintensität
+	White Intensity	Weißintensität
+	Dark Intensity	Dunkle Intensität
+	Custom Pixel Aspect Ratio	Eigenes Pixelseitenverhältnis
+	New Guide	Neue Hilfslinie
+	Join the ArtCraft Discord	Dem ArtCraft-Discord beitreten
+	Report an Issue	Problem melden
+	Load Files into Stack	Dateien in Stapel laden
+	Statistics	Statistiken
+	Duplicate Layers	Ebenen duplizieren
+	Edit Toolbar	Werkzeugleiste bearbeiten
+	Import Brushes	Pinsel importieren
+	Load 3D LUT	3D-LUT laden
+	Press keys	Tasten drücken
+	Rename Group	Gruppe umbenennen
+	Rename Tool Preset	Werkzeugvorgabe umbenennen
+	Search commands, tools and panels	Befehle, Werkzeuge und Bedienfelder suchen
+	Slice Options	Slice-Optionen
+	Rename Brush	Pinsel umbenennen
+	Opening	Wird geöffnet
+	Reading	Wird gelesen
+	Accented Edges	Kanten betonen
+	Angled Strokes	Schräge Striche
+	Artistic	Kunstfilter
+	Bas Relief	Basrelief
+	Bleach Bypass	Bleach Bypass
+	Brick	Ziegelstein
+	Brush Strokes	Pinselstriche
+	Burlap	Sackleinen
+	Clumped	Klumpig
+	Colored Pencil	Buntstift
+	Contrasty	Kontrastreich
+	Craquelure	Risse
+	Crosshatch	Kreuzschraffur
+	Cutout	Farbpapier-Collage
+	Dark Rough	Dunkel rau
+	Dark Strokes	Dunkle Striche
+	Deep Blue	Tiefblau
+	Deep Emerald	Tiefes Smaragdgrün
+	Deep Red	Tiefrot
+	Deep Yellow	Tiefgelb
+	Dot	Punkt
+	Dry Brush	Trockener Pinsel
+	Enlarged	Vergrößert
+	Film Grain	Filmkörnung
+	Fresco	Fresko
+	Frosted	Mattiert
+	Glass	Glas
+	Glowing Edges	Leuchtende Konturen
+	Ink Outlines	Tuschkonturen
+	Left Diagonal	Diagonal nach links
+	Light Rough	Hell rau
+	Mosaic Tiles	Mosaikfliesen
+	Oval	Oval
+	Palette Knife	Spachteltechnik
+	Parallel	Parallel
+	Patchwork	Patchwork
+	Right Diagonal	Diagonal nach rechts
+	Sandstone	Sandstein
+	Sepia	Sepia
+	Simple	Einfach
+	Light Intensity	Lichtintensität
+	Spray Radius	Sprühradius
+	Stroke Direction	Strichrichtung
+	Graininess	Körnung
+	Glow Amount	Leuchtstärke
+	Clear Amount	Klarheit
+	Ripple Size	Wellengröße
+	Ripple Magnitude	Wellenstärke
+	Charcoal Area	Kohlebereich
+	Chalk Area	Kreidebereich
+	Charcoal Thickness	Kohlestärke
+	Light Dark Balance	Hell-Dunkel-Balance
+	Foreground Level	Vordergrundstufe
+	Background Level	Hintergrundstufe
+	Pattern Type	Musterart
+	Image Balance	Bildbalance
+	Darkness	Dunkelheit
+	Fiber Length	Faserlänge
+	Crack Spacing	Rissabstand
+	Crack Depth	Risstiefe
+	Crack Brightness	Risshelligkeit
+	Grain Type	Körnungsart
+	Tile Size	Kachelgröße
+	Grout Width	Fugenbreite
+	Lighten Grout	Fugen aufhellen
+	Square Size	Quadratgröße
+	Border Thickness	Randstärke
+	Constraints	Einschränkungen
+	Curve Highlights	Kurve Lichter
+	Curve Lights	Kurve Helle Mitteltöne
+	Curve Darks	Kurve Dunkle Mitteltöne
+	Curve Shadows	Kurve Tiefen
+	Curve Splits	Kurve Teilungen
+	Point Curve	Punktkurve
+	Point Curve Red	Punktkurve Rot
+	Point Curve Green	Punktkurve Grün
+	Point Curve Blue	Punktkurve Blau
+	Hsl Hue	HSL-Farbton
+	Hsl Sat	HSL-Sättigung
+	Hsl Lum	HSL-Luminanz
+	Grade Shadows	Grading Tiefen
+	Grade Midtones	Grading Mitteltöne
+	Grade Highlights	Grading Lichter
+	Grade Global	Grading Global
+	Grade Blending	Grading Überblendung
+	Grade Balance	Grading Balance
+	Sketch	Zeichenfilter
+	Sparkle	Funkeln
+	Spatter	Spritzer
+	Speckle	Sprenkel
+	Sprinkles	Streusel
+	Stained Glass	Buntglas-Mosaik
+	Stippled	Punktiert
+	Tiny Lens	Winziges Objektiv
+	Underpainting	Grundierung
+	Underwater	Unterwasser
+	Warm	Warm
+	Watercolor	Aquarell
+	Wide Blurry	Breit unscharf
+	Wide Sharp	Breit scharf
+	Wetness	Nässe
+	AI Integrations	KI-Integrationen
+	Add Noise	Rauschen hinzufügen
+	Apply Data Set	Datensatz anwenden
+	Apply Image	Bild berechnen
+	Arbitrary	Beliebig
+	Artboard from Group	Zeichenfläche aus Gruppe
+	Artboard from Layers	Zeichenfläche aus Ebenen
+	Artboards to Files	Zeichenflächen in Dateien
+	Artboards to PDF	Zeichenflächen in PDF
+	Assign Profile	Profil zuweisen
+	At	Bei
+	Auto-Align Layers	Ebenen automatisch ausrichten
+	Auto-Blend Layers	Ebenen automatisch überblenden
+	Border	Rand
+	Box Blur	Matter Filter
+	Calculations	Kanalberechnungen
+	Clone	Klonen
+	Color Decontaminate	Farbverunreinigung entfernen
+	Color Halftone	Farbraster
+	Color Lookup Tables	Color-Lookup-Tabellen
+	Color Settings	Farbeinstellungen
+	Conditional Mode Change	Bedingte Modusänderung
+	Convert to Linked	In verknüpftes Objekt konvertieren
+	Convert to Profile	In Profil umwandeln
+	Crystallize	Kristallisieren
+	Data	Daten
+	Data Sets as Files	Datensätze als Dateien
+	De-Interlace	Zeilensprung entfernen
+	Define Brush Preset	Pinselvorgabe festlegen
+	Define Custom Shape	Eigene Form festlegen
+	Define Pattern	Muster festlegen
+	Defringe	Fransen entfernen
+	Diffuse	Diffus
+	Diffuse Glow	Weiches Licht
+	Displace	Verschiebungseffekt
+	Do you want to save you made to “{name}” before quitting?	Möchten Sie die an „{name}“ vorgenommenen Änderungen vor dem Beenden speichern?
+	Dust & Scratches	Staub und Kratzer entfernen
+	Export Contents	Inhalte exportieren
+	Export Preferences	Voreinstellungen exportieren
+	Export/Import Presets	Vorgaben exportieren/importieren
+	Extrude	Extrudieren
+	Fibers	Fasern
+	Field Blur	Feld-Weichzeichnung
+	File Info	Dateiinformationen
+	Filter Gallery	Filtergalerie
+	Find and Replace Text	Text suchen und ersetzen
+	Fit Image	Bild anpassen
+	Flame	Flamme
+	Focus Area	Fokusbereich
+	Gaussian Blur	Gaußscher Weichzeichner
+	Global Light	Globale Beleuchtung
+	Group from Layers	Gruppe aus Ebenen
+	HDR Toning	HDR-Tonung
+	High Pass	Hochpass
+	Image Processor	Bildprozessor
+	Install Plug-in	Plug-in installieren
+	Interpret Footage	Material interpretieren
+	Iris Blur	Iris-Weichzeichnung
+	Layer Comps to Files	Ebenenkomps in Dateien
+	Layer Content Options	Ebeneninhaltsoptionen
+	Layer From Background	Ebene aus Hintergrund
+	Layer from Background	Ebene aus Hintergrund
+	Layers to Files	Ebenen in Dateien
+	Legacy	Älter
+	Lens Blur	Objektivunschärfe
+	Lens Correction	Objektivkorrektur
+	Lens Flare	Blendenflecke
+	Lighting Effects	Beleuchtungseffekte
+	Liquify	Verflüssigen
+	Lum	Lum.
+	Match Color	Farbe abgleichen
+	Merge to HDR Pro	Zu HDR Pro zusammenfügen
+	Mezzotint	Mezzotint
+	Mosaic	Mosaik
+	Motion Blur	Bewegungsunschärfe
+	Native file drag-and-drop is not supported on Wayland yet. Use File › Open, or run Lienzo under XWayland with `WAYLAND_DISPLAY= lienzo`.	Das Ziehen von Dateien aus dem System wird unter Wayland noch nicht unterstützt. Verwenden Sie Datei › Öffnen oder starten Sie Lienzo unter XWayland mit `WAYLAND_DISPLAY= lienzo`.
+	Neon Glow	Neonglühen
+	New Guide Layout	Neues Hilfslinienlayout
+	New Video Layer from File	Neue Videoebene aus Datei
+	Ocean Ripple	Meereswellen
+	Oil Paint	Ölfarbe getupft
+	Open As	Öffnen als
+	Package	Verpacken
+	Paint Daubs	Farbtupfer
+	Path Blur	Pfad-Weichzeichnung
+	Paths to Illustrator	Pfade nach Illustrator
+	Photomerge	Photomerge
+	Picture Frame	Bilderrahmen
+	Pinch	Einziehen
+	Place Embedded	Eingebettet platzieren
+	Place Linked	Verknüpft platzieren
+	Place Scale Marker	Skalenmarkierung platzieren
+	Plastic Wrap	Kunststofffolie
+	Pointillize	Pointillismus
+	Polar Coordinates	Polarkoordinaten
+	Poster Edges	Posterkanten
+	Preset Manager	Vorgabenmanager
+	Radial Blur	Radialer Weichzeichner
+	Raw Defaults	Raw-Standardwerte
+	Relink to File	Mit Datei neu verknüpfen
+	Render Video	Video rendern
+	Replace Color	Farbe ersetzen
+	Replace Contents	Inhalt ersetzen
+	Replace Footage	Footage ersetzen
+	Resolve Missing Fonts	Fehlende Schriften auflösen
+	Ripple	Kräuselung
+	Rough Pastels	Grobes Pastell
+	Sat	Sät.
+	Save a Copy	Kopie speichern
+	Save for Web (Legacy)	Für Web speichern (Alt)
+	Scale Effects	Effekte skalieren
+	Script Events Manager	Skriptereignis-Manager
+	Search menus	Menüs durchsuchen
+	Select and Mask	Auswählen und maskieren
+	Set Measurement Scale	Maßstab festlegen
+	Shadows/Highlights	Tiefen/Lichter
+	Shape Blur	Form-Weichzeichner
+	Shear	Scherung
+	Smart Blur	Selektiver Weichzeichner
+	Smart Sharpen	Selektiver Scharfzeichner
+	Smudge Stick	Wischstift
+	Spherize	Wölben
+	Spin Blur	Radial-Weichzeichner
+	Spot	Punkt
+	Sprayed Strokes	Gesprühte Striche
+	Strokes	Konturen
+	Sumi-e	Sumi-e
+	Surface Blur	Oberflächen-Weichzeichner
+	Texturizer	Mit Struktur versehen
+	Tiles	Kacheleffekt
+	Tilt-Shift	Tilt-Shift
+	Trace Contour	Konturen nachzeichnen
+	Trap	Überfüllen
+	Tree	Baum
+	Trim	Zuschneiden
+	Turbulent	Turbulent
+	Twirl	Strudel
+	Unsharp Mask	Unscharf maskieren
+	Use File › Open to open an image.	Verwenden Sie Datei › Öffnen, um ein Bild zu öffnen.
+	Vanishing Point	Fluchtpunkt
+	Variable Data Sets	Variablendatensätze
+	Video Frames to Layers	Videoeinzelbilder in Ebenen
+	WIA Support	WIA-Unterstützung
+	Warp Text	Text verkrümmen
+	Wind	Wind-Effekt
+	About {app}	Über {app}
+	Hide {app}	{app} ausblenden
+	Quit {app}	{app} beenden
+	Services	Dienste
+	Hide Others	Andere ausblenden
+	Cooling L B B	Kühlfilter (LBB)
+	Cooling80	Kühlfilter (80)
+	Cooling82	Kühlfilter (82)
+	Warming L B A	Wärmefilter (LBA)
+	Warming81	Wärmefilter (81)
+	Warming85	Wärmefilter (85)
+@id	filter.sharpen.sharpen	Schärfen
+	Adjustment Properties	Einstellungseigenschaften
+	Move Layer	Ebene verschieben
+	Rectangular Selection	Rechteckige Auswahl
+	Reorder Layer	Ebene neu anordnen
+	Select Layer	Ebene auswählen
+	Set Colors	Farben festlegen
+	Make Work Path…	Arbeitspfad erstellen…
+	Create Vector Mask	Vektormaske erstellen
+	Make Selection…	Auswahl erstellen…
+	Fill Path…	Pfad füllen…
+	Clipping Path…	Beschneidungspfad…
+	Free Transform Path	Pfad frei transformieren
+	Copy Fill	Füllung kopieren
+	Copy Complete Stroke	Kompletten Strich kopieren
+	Paste Fill	Füllung einfügen
+	Paste Complete Stroke	Kompletten Strich einfügen
+	Make Symmetry Path	Symmetriepfad erstellen
+	Disable Symmetry Path	Symmetriepfad deaktivieren
+	Select Custom Color…	Eigene Farbe auswählen…
+	Color Picker (Custom Canvas Color)	Farbwähler (Eigene Arbeitsflächenfarbe)
+	Rename Channel…	Kanal umbenennen…
+	Convert to Alpha Channel	In Alphakanal konvertieren
+	Exit Quick Mask	Maskierungsmodus verlassen
+	Color Indicates Masked Areas	Farbe kennzeichnet maskierte Bereiche
+	Color Indicates Selected Areas	Farbe kennzeichnet ausgewählte Bereiche
+	✓ Color Indicates Masked Areas	✓ Farbe kennzeichnet maskierte Bereiche
+	✓ Color Indicates Selected Areas	✓ Farbe kennzeichnet ausgewählte Bereiche
+	Shallow	Flach
+	Deep	Tief
+	Preferences saved	Einstellungen gespeichert
+	Invalid panel layout; restored the default dock	Ungültiges Bedienfeldlayout; das Standard-Dock wurde wiederhergestellt
+	Preferences were reset: {error}	Einstellungen wurden zurückgesetzt: {error}
+	Recovered {name}	{name} wiederhergestellt
+	Couldn't save preferences: {error}. Retrying…	Einstellungen konnten nicht gespeichert werden: {error}. Neuer Versuch…
+	Autosave failed: {error}	Automatisches Speichern fehlgeschlagen: {error}
+	Exported presets to {path}	Vorgaben nach {path} exportiert
+	Ran script {name}	Skript {name} ausgeführt
+	Sent to the printer ({spooler})	An den Drucker gesendet ({spooler})
+	Printed to {path}	Nach {path} gedruckt
+	Exported {path} ({size})	{path} exportiert ({size})
+	Exported {path}	{path} exportiert
+	Added swatch {name}	Farbfeld {name} hinzugefügt
+	Step {step} ({id}) failed: {error}	Schritt {step} ({id}) fehlgeschlagen: {error}
+	Could not rename the action: {error}	Die Aktion konnte nicht umbenannt werden: {error}
+	Action playback failed: {error}	Wiedergabe der Aktion fehlgeschlagen: {error}
+	Clone source set at {x}, {y}	Klonquelle auf {x}, {y} festgelegt
+	Color management: {error}	Farbmanagement: {error}
+	No custom shape "{name}": pick one in the options bar or Window › Shapes	Keine eigene Form „{name}“: Wählen Sie eine in der Optionsleiste oder unter Fenster › Formen
+	Saved a copy as {path}	Kopie als {path} gespeichert
+	Exported contents to {path}	Inhalte nach {path} exportiert
+	{label} is not available: {reason}	{label} ist nicht verfügbar: {reason}
+	Saved {path}; image assets: {n} in {dir}	{path} gespeichert; Bild-Assets: {n} in {dir}
+	{message} (notes: {n}; {warning})	{message} (Hinweise: {n}; {warning})
+	Preferences can't be saved	Einstellungen können nicht gespeichert werden
+	Lienzo keeps retrying; until a save succeeds, preference changes are lost when it closes.	Lienzo versucht es weiter; bis ein Speichern gelingt, gehen Änderungen an den Einstellungen beim Schließen verloren.
+	GPU retry scheduled	Neuer GPU-Versuch geplant
+	Save your work and restart Lienzo to retry GPU acceleration. CPU rendering remains active for this session.	Speichern Sie Ihre Arbeit und starten Sie Lienzo neu, um die GPU-Beschleunigung erneut zu versuchen. Das CPU-Rendering bleibt für diese Sitzung aktiv.
+	GPU device was lost; using the CPU renderer.	GPU-Gerät verloren; der CPU-Renderer wird verwendet.
+	GPU error; using the CPU renderer.	GPU-Fehler; der CPU-Renderer wird verwendet.
+	Couldn't open {name}: {error}	{name} konnte nicht geöffnet werden: {error}
+	Toggle the Brush Settings panel	Bedienfeld „Pinseleinstellungen“ ein-/ausblenden
+	New Brush Preset	Neue Pinselvorgabe
+	{verb} {mask} {layer}	{verb} {mask} {layer}
+	Unlink	Verknüpfung aufheben
+	Link	Verknüpfen
+	Commit transform	Transformation bestätigen
+	Cancel transform	Transformation abbrechen
+	Scroll menu up	Menü nach oben scrollen
+	Scroll menu down	Menü nach unten scrollen
+	This type layer must be rasterized before proceeding. Its text will no longer be editable. Rasterize the type?	Diese Textebene muss gerastert werden, bevor Sie fortfahren. Ihr Text kann dann nicht mehr bearbeitet werden. Text rastern?
+	This shape layer must be rasterized before proceeding. It will no longer be editable as a shape. Rasterize the shape?	Diese Formebene muss gerastert werden, bevor Sie fortfahren. Sie kann dann nicht mehr als Form bearbeitet werden. Form rastern?
+	This smart object must be rasterized before proceeding. Edit Contents will no longer be available. Rasterize the smart object?	Dieses Smartobjekt muss gerastert werden, bevor Sie fortfahren. „Inhalt bearbeiten“ ist dann nicht mehr verfügbar. Smartobjekt rastern?
+	The fill for this layer must be rasterized before proceeding. It will no longer be editable as a fill. Rasterize the fill?	Die Füllung dieser Ebene muss gerastert werden, bevor Sie fortfahren. Sie kann dann nicht mehr als Füllung bearbeitet werden. Füllung rastern?
+	This layer must be rasterized before proceeding.	Diese Ebene muss gerastert werden, bevor Sie fortfahren.
+	Color Picker (Background Color)	Farbwähler (Hintergrundfarbe)
+	Color Picker (Foreground Color)	Farbwähler (Vordergrundfarbe)
+	Adwaita (Light)	Adwaita (Hell)
+	Adwaita (Dark)	Adwaita (Dunkel)
+	Open Recent is unavailable on the web	„Zuletzt geöffnet“ ist im Web nicht verfügbar
+	Fallback: {reason}	Ausweichlösung: {reason}
+	This session: {reason}	Diese Sitzung: {reason}
+	Software adapter	Softwareadapter
+	unknown type	unbekannter Typ
+	previous reading kept; the last re-read failed: {reason}	vorherige Messung beibehalten; das letzte erneute Lesen ist fehlgeschlagen: {reason}
+	Display profiles: {reason}	Anzeigeprofile: {reason}
+	Monitor profile in use on {display}: {profile}	Verwendetes Monitorprofil auf {display}: {profile}
+	Monitor profile in use: {profile}	Verwendetes Monitorprofil: {profile}
+	The canvas is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	Die Arbeitsfläche wird als sRGB angezeigt. Wählen Sie ein Monitorprofil unter Bearbeiten › Farbeinstellungen.
+	The canvas on {display} is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	Die Arbeitsfläche auf {display} wird als sRGB angezeigt. Wählen Sie ein Monitorprofil unter Bearbeiten › Farbeinstellungen.
+	Display profile not used	Bildschirmprofil nicht verwendet
+	Monitor profile on {display} (main window): {profile}	Monitorprofil auf {display} (Hauptfenster): {profile}
+	Monitor profile on {display}: {profile}	Monitorprofil auf {display}: {profile}
+	fallback	Ausweichlösung
+	The document does not have an embedded colour profile. Working space: {working}.	Das Dokument hat kein eingebettetes Farbprofil. Arbeitsfarbraum: {working}.
+	The document has an embedded colour profile that does not match the working space.\nEmbedded: {embedded}\nWorking: {working}	Das Dokument hat ein eingebettetes Farbprofil, das nicht zum Arbeitsfarbraum passt.\nEingebettet: {embedded}\nArbeitsfarbraum: {working}
+	Importing {what} from {file}…	{what} aus {file} wird importiert…
+@plural	Imported {n} brush from {file}|Imported {n} brushes from {file}	{n} Pinsel aus {file} importiert|{n} Pinsel aus {file} importiert
+@plural	Imported {n} gradient from {file}|Imported {n} gradients from {file}	{n} Verlauf aus {file} importiert|{n} Verläufe aus {file} importiert
+@plural	Imported {n} pattern from {file}|Imported {n} patterns from {file}	{n} Muster aus {file} importiert|{n} Muster aus {file} importiert
+	Data Set: {name}  ({index}/{total})	Datensatz: {name}  ({index}/{total})
+	(none)	(keine)
+navigator	Zoom	Zoom
+	Apply {option}: {state}	{option} anwenden: {state}
+	This adjustment ({key}) is kept as imported and can't be edited yet.	Diese Einstellung ({key}) wird wie importiert beibehalten und kann noch nicht bearbeitet werden.
+	{shortcut} assigned.	{shortcut} zugewiesen.
+	{shortcut} is already in use by {commands} and will be removed from it when you click OK.	{shortcut} wird bereits von {commands} verwendet und wird dort entfernt, wenn Sie auf „OK“ klicken.
+	auto	automatisch
+	Baseline Shift	Grundlinienversatz
+	Breeze Dark	Breeze Dark
+	Breeze Light	Breeze Light
+	brushes	Pinsel
+	Current	Aktuell
+	Dark Gray	Dunkelgrau
+	Fill Color	Füllfarbe
+	gradients	Verläufe
+	Graphic and web	Grafik und Web
+	layer mask	Ebenenmaske
+	Lock All	Alles sperren
+	Lock Image Pixels	Bildpixel sperren
+	Lock Position	Position sperren
+	Lock Transparent Pixels	Transparente Pixel sperren
+	manual	manuell
+	Medium Gray	Mittelgrau
+	New document	Neues Dokument
+	New Selection	Neue Auswahl
+	No Document	Kein Dokument
+	Note tool	Notiz-Werkzeug
+	off	aus
+	on	an
+	Shortcut	Tastenkürzel
+	Show Rulers	Lineale anzeigen
+	Solarized Dark	Solarized Dark
+	sRGB	sRGB
+	Stroke Color	Konturfarbe
+	unknown	unbekannt
+	Unsaved Changes	Ungespeicherte Änderungen
+	vector mask	Vektormaske
+	ZigZag	Zickzack
+	Select Layer Under Cursor	Ebene unter Cursor auswählen
+	Main Menu	Hauptmenü
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	Die Schätzung liegt über 8 GiB und der verfügbare Speicher ist unbekannt, daher kann diesem Prozess oder Browser-Tab der Speicher ausgehen. Sie können dennoch versuchen, es zu öffnen.
+	Twirl Counterclockwise	Strudel gegen den Uhrzeigersinn
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab liest Druck, Neigung, Drehung und das Radiererende vom Tablet-Treiber. Deaktivieren Sie Windows Ink im Software-Dienstprogramm Ihres Tablets (zum Beispiel Wacom Center), bevor Sie es verwenden.

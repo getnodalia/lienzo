@@ -4068,7 +4068,7 @@ curves	Smooth	Wygładź
 	Next Brush	Następny pędzel
 	First Brush	Pierwszy pędzel
 	Last Brush	Ostatni pędzel
-	Preview size	Preview size
+	Preview size	Rozmiar podglądu
 	Memory Usage	Użycie pamięci
 	Per-document RAM limit (MB)	Limit RAM na dokument (MB)
 	Installed RAM: {ram} MB; this limit: {percent}%	Zainstalowany RAM: {ram} MB; ten limit: {percent}%
@@ -4105,7 +4105,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Left-to-right paragraph direction	Kierunek akapitu od lewej do prawej
 	Right-to-left paragraph direction	Kierunek akapitu od prawej do lewej
 	Not rendered: this adjustment ({key}) is kept as imported.	Nie jest renderowana: ta korekta ({key}) jest zachowana w postaci zaimportowanej.
-	Print preview image	Print preview image
+	Print preview image	Obraz podglądu wydruku
 	Hue Cube	Sześcian odcienia
 	Brightness Cube	Sześcian jasności
 	Color Wheel	Koło kolorów
@@ -4140,7 +4140,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Leading presets	Ustawienia wstępne interlinii
 	Tracking presets	Ustawienia wstępne światła
 
-	The GPU compositor is still being prepared	The GPU compositor is still being prepared
+	The GPU compositor is still being prepared	Kompozytor GPU jest jeszcze przygotowywany
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Nieprawidłowa wartość liczbowa. Wymagana jest liczba całkowita od {min}% do {max}%. Wstawiono poprzednią wartość.
 	Clear Selection	Wyczyść zaznaczenie
 	Color Aware	Według kolorów
@@ -4464,3 +4464,324 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Web Banner	Baner internetowy
 	Album Cover	Okładka albumu
 	Colour Palette	Paleta kolorów
+	Delete and Fill Selection	Usuń i wypełnij zaznaczenie
+layerLabel	No Color	Brak koloru
+	Preferences…	Preferencje…
+	Actual Pixels	Rzeczywiste piksele
+	Clipping Mask	Maska przycinająca
+	Tool Options	Opcje narzędzia
+	Color Swatches	Próbki kolorów
+	Linear Dodge	Rozjaśnianie liniowe
+	Preview Image	Podgląd obrazu
+	Remove All	Usuń wszystko
+	Unlock	Odblokuj
+	Enable	Włącz
+	Disable	Wyłącz
+	On	Wł.
+	Invert Selection	Odwróć zaznaczenie
+	Select Inverse	Zaznacz odwrotność
+	Sample Size	Rozmiar próbki
+	Input	Wejście
+	Input Levels	Poziomy wejściowe
+	Output Levels	Poziomy wyjściowe
+	Layer Styles	Style warstwy
+	Blending Mode	Tryb mieszania
+	Adjustment Layers	Warstwy dopasowania
+	Text Layer	Warstwa tekstowa
+	Documents	Dokumenty
+	File Name	Nazwa pliku
+	File Format	Format pliku
+	Snap to Grid	Przyciągaj do siatki
+	Full Screen	Pełny ekran
+	Fullscreen	Pełny ekran
+	Workspaces	Obszary robocze
+	Show All	Pokaż wszystko
+	Hidden	Ukryte
+	Ungroup	Rozgrupuj
+	Guide Layout…	Układ linii pomocniczych…
+	Page Setup…	Ustawienia strony…
+	Reset Preferences	Resetuj preferencje
+	Documentation	Dokumentacja
+	Check for Updates	Sprawdź aktualizacje
+	Loading…	Wczytywanie…
+	Processing…	Przetwarzanie…
+	Saving…	Zapisywanie…
+	Exporting…	Eksportowanie…
+	Please wait…	Proszę czekać…
+	No selection	Brak zaznaczenia
+	No layers	Brak warstw
+	Unsupported file format	Nieobsługiwany format pliku
+	Failed to open file	Nie udało się otworzyć pliku
+	Failed to save file	Nie udało się zapisać pliku
+	Operation canceled	Operacja anulowana
+	Changes have not been saved.	Zmiany nie zostały zapisane.
+	Are you sure?	Czy na pewno?
+	Discard Changes	Odrzuć zmiany
+	Open File	Otwórz plik
+	Save File	Zapisz plik
+	Save Changes	Zapisz zmiany
+	Rendering…	Renderowanie…
+	Importing…	Importowanie…
+	Ready	Gotowe
+	Failed	Niepowodzenie
+	Warning	Ostrzeżenie
+	Information	Informacje
+	Retry	Ponów
+	Skip	Pomiń
+	Resume	Wznów
+	Reset All	Resetuj wszystko
+	Defaults	Domyślne
+	Confirm	Potwierdź
+	Finish	Zakończ
+	Back	Tył
+	Next	Dalej
+	Previous	Wstecz
+	More	Więcej
+	Less	Mniej
+	Manual	Ręcznie
+	Disabled	Wyłączone
+	Unlocked	Odblokowane
+	Delete…	Usuń…
+	Create…	Utwórz…
+	Edit…	Edytuj…
+	Change…	Zmień…
+	Transformation	Przekształcenie
+	Percentage	Procent
+	Degrees	Stopnie
+	Middle	Środek
+	Diameter	Średnica
+	Sensitivity	Czułość
+	Feather Radius	Promień wygładzania
+	Library	Biblioteka
+	Layer Properties	Właściwości warstwy
+	Groups	Grupy
+	Masks	Maski
+	Add Mask	Dodaj maskę
+	Delete Mask	Usuń maskę
+	Invert Mask	Odwróć maskę
+	Enable Mask	Włącz maskę
+	Disable Mask	Wyłącz maskę
+	Apply Mask	Zastosuj maskę
+	Import Settings	Importuj ustawienia
+	Export Settings	Ustawienia eksportu
+	Shortcuts	Skróty
+	Keyboard	Klawiatura
+	Mouse	Mysz
+	Tablet	Tablet
+	Display	Wyświetlanie
+	Panel	Panel
+	Hide Grid	Ukryj siatkę
+	Fit to Window	Dopasuj do okna
+	Live Preview	Podgląd na żywo
+	Before	Przed
+	After	Po
+	Compare	Porównaj
+	File Size	Rozmiar pliku
+	Filename	Nazwa pliku
+	Open Folder	Otwórz folder
+	Choose Folder	Wybierz folder
+	Find	Znajdź
+	Date	Data
+	Learn More	Dowiedz się więcej
+	Report a Bug	Zgłoś błąd
+	Updates	Aktualizacje
+	Update	Aktualizuj
+	Restart Required	Wymagane ponowne uruchomienie
+	Restart	Uruchom ponownie
+	Quit	Zakończ
+	Quit Lienzo	Zakończ Lienzo
+	Close Window	Zamknij okno
+	Open Image	Otwórz obraz
+	Save Image	Zapisz obraz
+	Export Image	Eksportuj obraz
+	Import Image	Importuj obraz
+	Export to	Eksportuj do
+	Export Options	Opcje eksportu
+	Import Options	Opcje importu
+	No Selection	Brak zaznaczenia
+	No Image	Brak obrazu
+	No Layers	Brak warstw
+	No Results	Brak wyników
+	No Results Found	Nie znaleziono wyników
+	Nothing to Undo	Nie ma czego cofnąć
+	Nothing to Redo	Nie ma czego ponowić
+	Changes Saved	Zmiany zapisane
+	Save before closing?	Zapisać przed zamknięciem?
+	Are you sure you want to quit?	Czy na pewno chcesz zakończyć?
+	The file could not be opened.	Nie można otworzyć pliku.
+	The file could not be saved.	Nie można zapisać pliku.
+	Unsupported format	Nieobsługiwany format
+	Out of memory	Brak pamięci
+	Permission denied	Odmowa dostępu
+	File not found	Nie znaleziono pliku
+	Operation failed	Operacja nie powiodła się
+	Operation completed	Operacja zakończona
+	Operation cancelled	Operacja anulowana
+	Do you want to save you made to “{name}” before quitting?	Czy zapisać zmiany wprowadzone w „{name}” przed zakończeniem?
+	Search menus	Przeszukaj menu
+	About {app}	O programie {app}
+	Hide {app}	Ukryj {app}
+	Quit {app}	Zakończ {app}
+	Services	Usługi
+	Hide Others	Ukryj pozostałe
+	Good	Dobra
+	Best	Najlepsza
+	Adjustment Properties	Właściwości dopasowania
+	Default Foreground and Background Colors	Domyślne kolory pierwszego planu i tła
+	Move Layer	Przenieś warstwę
+	Rectangular Selection	Zaznaczenie prostokątne
+	Reorder Layer	Zmień kolejność warstwy
+	Select Layer	Zaznacz warstwę
+	Set Colors	Ustaw kolory
+	Switch Foreground and Background Colors	Zamień kolory pierwszego planu i tła
+	Make Work Path…	Utwórz ścieżkę roboczą…
+	Create Vector Mask	Utwórz maskę wektorową
+	Make Selection…	Utwórz zaznaczenie…
+	Fill Path…	Wypełnij ścieżkę…
+	Clipping Path…	Ścieżka przycinająca…
+	Free Transform Path	Dowolne przekształcanie ścieżki
+	Copy Fill	Kopiuj wypełnienie
+	Copy Complete Stroke	Kopiuj całą obwódkę
+	Paste Fill	Wklej wypełnienie
+	Paste Complete Stroke	Wklej całą obwódkę
+	Make Symmetry Path	Utwórz ścieżkę symetrii
+	Disable Symmetry Path	Wyłącz ścieżkę symetrii
+	Select Custom Color…	Wybierz kolor niestandardowy…
+	Color Picker (Custom Canvas Color)	Próbnik kolorów (niestandardowy kolor płótna)
+	Rename Channel…	Zmień nazwę kanału…
+	Convert to Alpha Channel	Konwertuj na kanał alfa
+	Exit Quick Mask	Wyjdź z szybkiej maski
+	Color Indicates Masked Areas	Kolor oznacza obszary maskowane
+	Color Indicates Selected Areas	Kolor oznacza obszary zaznaczone
+	✓ Color Indicates Masked Areas	✓ Kolor oznacza obszary maskowane
+	✓ Color Indicates Selected Areas	✓ Kolor oznacza obszary zaznaczone
+	Up	W górę
+	To	Do
+	Shallow	Płytko
+	Deep	Głęboko
+	Blend Interior Effects as Group	Mieszaj efekty wewnętrzne jako grupę
+	Blend Clipped Layers as Group	Mieszaj przycięte warstwy jako grupę
+	Transparency Shapes Layer	Przezroczystość kształtuje warstwę
+	Layer Mask Hides Effects	Maska warstwy ukrywa efekty
+	Vector Mask Hides Effects	Maska wektorowa ukrywa efekty
+	General Blending	Mieszanie ogólne
+	Nothing to paste: the clipboard holds no image	Nic do wklejenia: schowek nie zawiera obrazu
+	Preferences saved	Zapisano preferencje
+	Invalid panel layout; restored the default dock	Nieprawidłowy układ paneli; przywrócono domyślny dok
+	Preferences were reset: {error}	Zresetowano preferencje: {error}
+	Recovered {name}	Odzyskano {name}
+	Couldn't save preferences: {error}. Retrying…	Nie udało się zapisać preferencji: {error}. Ponawianie…
+	Autosave failed: {error}	Autozapis nie powiódł się: {error}
+	Exported presets to {path}	Wyeksportowano ustawienia wstępne do {path}
+	Ran script {name}	Uruchomiono skrypt {name}
+	Sent to the printer ({spooler})	Wysłano do drukarki ({spooler})
+	Printed to {path}	Wydrukowano do {path}
+	Exported {path} ({size})	Wyeksportowano {path} ({size})
+	Exported {path}	Wyeksportowano {path}
+	Added swatch {name}	Dodano próbkę {name}
+	Step {step} ({id}) failed: {error}	Krok {step} ({id}) nie powiódł się: {error}
+	Could not rename the action: {error}	Nie udało się zmienić nazwy akcji: {error}
+	Action playback failed: {error}	Odtwarzanie akcji nie powiodło się: {error}
+	Clone source set at {x}, {y}	Ustawiono źródło klonowania w punkcie {x}, {y}
+	Color management: {error}	Zarządzanie kolorami: {error}
+	Opened {url}	Otwarto {url}
+	No custom shape "{name}": pick one in the options bar or Window › Shapes	Brak kształtu niestandardowego „{name}”: wybierz go na pasku opcji lub w menu Okno › Kształty
+	Saved a copy as {path}	Zapisano kopię jako {path}
+	Exported contents to {path}	Wyeksportowano zawartość do {path}
+	{label} is not available: {reason}	Opcja {label} jest niedostępna: {reason}
+	Saved {path}; image assets: {n} in {dir}	Zapisano {path}; zasoby obrazów: {n} w {dir}
+	{message} (notes: {n}; {warning})	{message} (uwagi: {n}; {warning})
+	Preferences can't be saved	Nie można zapisać preferencji
+	Lienzo keeps retrying; until a save succeeds, preference changes are lost when it closes.	Lienzo ponawia próby; dopóki zapis się nie powiedzie, zmiany preferencji zostaną utracone po zamknięciu programu.
+	GPU retry scheduled	Zaplanowano ponowną próbę użycia GPU
+	Save your work and restart Lienzo to retry GPU acceleration. CPU rendering remains active for this session.	Zapisz pracę i uruchom Lienzo ponownie, aby ponowić próbę przyspieszenia przez GPU. W tej sesji nadal działa renderowanie przez procesor.
+	GPU device was lost; using the CPU renderer.	Utracono urządzenie GPU; używany jest renderer procesora.
+	GPU error; using the CPU renderer.	Błąd GPU; używany jest renderer procesora.
+	Couldn't open {name}: {error}	Nie udało się otworzyć {name}: {error}
+	Toggle the Brush Settings panel	Przełącz panel Ustawienia pędzla
+	New Brush Preset	Nowe ustawienie wstępne pędzla
+	{verb} {mask} {layer}	{verb} {mask} {layer}
+	Unlink	Rozłącz
+	Link	Połącz
+	Commit transform	Zastosuj przekształcenie
+	Cancel transform	Anuluj przekształcenie
+	Scroll menu up	Przewiń menu w górę
+	Scroll menu down	Przewiń menu w dół
+	This type layer must be rasterized before proceeding. Its text will no longer be editable. Rasterize the type?	Ta warstwa tekstowa musi zostać zrasteryzowana, zanim będzie można kontynuować. Jej tekst nie będzie już edytowalny. Zrasteryzować tekst?
+	This shape layer must be rasterized before proceeding. It will no longer be editable as a shape. Rasterize the shape?	Ta warstwa kształtu musi zostać zrasteryzowana, zanim będzie można kontynuować. Nie będzie już edytowalna jako kształt. Zrasteryzować kształt?
+	This smart object must be rasterized before proceeding. Edit Contents will no longer be available. Rasterize the smart object?	Ten obiekt inteligentny musi zostać zrasteryzowany, zanim będzie można kontynuować. Opcja Edytuj zawartość nie będzie już dostępna. Zrasteryzować obiekt inteligentny?
+	The fill for this layer must be rasterized before proceeding. It will no longer be editable as a fill. Rasterize the fill?	Wypełnienie tej warstwy musi zostać zrasteryzowane, zanim będzie można kontynuować. Nie będzie już edytowalne jako wypełnienie. Zrasteryzować wypełnienie?
+	This layer must be rasterized before proceeding.	Ta warstwa musi zostać zrasteryzowana, zanim będzie można kontynuować.
+	Color Picker (Background Color)	Próbnik kolorów (kolor tła)
+	Color Picker (Foreground Color)	Próbnik kolorów (kolor pierwszego planu)
+	Adwaita (Light)	Adwaita (jasny)
+	Adwaita (Dark)	Adwaita (ciemny)
+	Open Recent is unavailable on the web	Opcja Otwórz ostatnie jest niedostępna w sieci
+	Graphics adapter: {adapter}	Karta graficzna: {adapter}
+	Backend: {backend} ({type})	Backend: {backend} ({type})
+	Driver: {driver}	Sterownik: {driver}
+	GPU backend preference: {backend}	Preferowany backend GPU: {backend}
+	Selected at launch: {backend}	Wybrano przy uruchomieniu: {backend}
+	Image compositor: {processor}	Kompozytor obrazu: {processor}
+	Fallback: {reason}	Tryb zapasowy: {reason}
+	This session: {reason}	Ta sesja: {reason}
+	Window renderer: {renderer}	Renderer okna: {renderer}
+	Software adapter	Adapter programowy
+	Graphics adapter	Karta graficzna
+	unknown type	nieznany typ
+	Platform: {os} {arch}	Platforma: {os} {arch}
+	previous reading kept; the last re-read failed: {reason}	poprzedni odczyt zachowany; ostatnie ponowne wczytanie nie powiodło się: {reason}
+	Monitor profile: {profile}	Profil monitora: {profile}
+	Display profiles: {reason}	Profile ekranu: {reason}
+	Monitor profile in use on {display}: {profile}	Profil monitora używany na {display}: {profile}
+	Monitor profile in use: {profile}	Używany profil monitora: {profile}
+	The canvas is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	Płótno jest wyświetlane jako sRGB. Wybierz profil monitora w menu Edycja › Ustawienia kolorów.
+	The canvas on {display} is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	Płótno na {display} jest wyświetlane jako sRGB. Wybierz profil monitora w menu Edycja › Ustawienia kolorów.
+	Display profile not used	Profil wyświetlacza nie jest używany
+	Monitor profile on {display} (main window): {profile}	Profil monitora na {display} (okno główne): {profile}
+	Monitor profile on {display}: {profile}	Profil monitora na {display}: {profile}
+	fallback	tryb zapasowy
+	The document does not have an embedded colour profile. Working space: {working}.	Dokument nie ma osadzonego profilu kolorów. Przestrzeń robocza: {working}.
+	The document has an embedded colour profile that does not match the working space.\nEmbedded: {embedded}\nWorking: {working}	Dokument ma osadzony profil kolorów, który nie pasuje do przestrzeni roboczej.\nOsadzony: {embedded}\nRoboczy: {working}
+	Importing {what} from {file}…	Importowanie {what} z {file}…
+@plural	Imported {n} brush from {file}|Imported {n} brushes from {file}	Zaimportowano {n} pędzel z {file}|Zaimportowano {n} pędzle z {file}|Zaimportowano {n} pędzli z {file}
+@plural	Imported {n} gradient from {file}|Imported {n} gradients from {file}	Zaimportowano {n} gradient z {file}|Zaimportowano {n} gradienty z {file}|Zaimportowano {n} gradientów z {file}
+@plural	Imported {n} pattern from {file}|Imported {n} patterns from {file}	Zaimportowano {n} wzór z {file}|Zaimportowano {n} wzory z {file}|Zaimportowano {n} wzorów z {file}
+	Data Set: {name}  ({index}/{total})	Zestaw danych: {name}  ({index}/{total})
+	(none)	(brak)
+navigator	Zoom	Powiększenie
+	Apply {option}: {state}	Zastosuj {option}: {state}
+	This adjustment ({key}) is kept as imported and can't be edited yet.	To dopasowanie ({key}) zostało zachowane w takiej postaci, w jakiej je zaimportowano, i nie można go jeszcze edytować.
+	Join the ArtCraft Discord ({url})	Dołącz do Discorda ArtCraft ({url})
+	{index} of {total}	{index} z {total}
+	{shortcut} assigned.	Przypisano {shortcut}.
+	{shortcut} is already in use by {commands} and will be removed from it when you click OK.	Skrót {shortcut} jest już używany przez: {commands} i zostanie stamtąd usunięty po kliknięciu przycisku OK.
+	auto	automatycznie
+	Breeze Dark	Breeze ciemny
+	Breeze Light	Breeze jasny
+	brushes	pędzle
+	Dark Gray	Ciemnoszary
+	Fill Color	Kolor wypełnienia
+	gradients	gradienty
+	layer mask	maska warstwy
+	Lock All	Zablokuj wszystko
+	Lock Image Pixels	Zablokuj piksele obrazu
+	Lock Position	Zablokuj położenie
+	Lock Transparent Pixels	Zablokuj przezroczyste piksele
+	manual	ręcznie
+	Medium Gray	Średnio szary
+	No Document	Brak dokumentu
+	off	wył.
+	on	wł.
+	Shortcut	Skrót
+	Show Rulers	Pokaż linijki
+	Solarized Dark	Solarized ciemny
+	Stroke Color	Kolor obrysu
+	unknown	nieznane
+	Unsaved Changes	Niezapisane zmiany
+	vector mask	maska wektorowa
+	This Layer:	Ta warstwa:
+	Main Menu	Menu główne
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	Szacowany rozmiar przekracza 8 GiB, a ilość dostępnej pamięci jest nieznana, więc w tym procesie lub tej karcie przeglądarki może zabraknąć pamięci. Nadal możesz spróbować to otworzyć.
+	Twirl Counterclockwise	Skręcanie przeciwnie do ruchu wskazówek zegara
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab odczytuje nacisk, nachylenie, obrót i końcówkę gumki ze sterownika tabletu. Przed użyciem wyłącz Windows Ink w narzędziu dostarczanym z tabletem (na przykład Wacom Center).
