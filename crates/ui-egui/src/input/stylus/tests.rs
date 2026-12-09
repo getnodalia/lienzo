@@ -231,9 +231,44 @@ fn a_light_windows_pen_tap_is_not_full_pressure() {
     assert_eq!(s.pressure(), 0.0);
     s.update(&[touch_id(8, Move, Some(0.3))]);
     assert_eq!(s.pressure(), 0.3);
-    // A force-less move mid-stroke keeps the last force.
+    // A pen's force-less move mid-stroke is the pen easing off to nothing (winit maps pressure 0
+    // to no force), not the last force held on to.
     s.update(&[touch_id(8, Move, None)]);
+    assert_eq!(s.pressure(), 0.0);
+    s.update(&[touch_id(8, Move, Some(0.5))]);
+    assert_eq!(s.pressure(), 0.5, "and the pen picks up again");
+}
+
+#[test]
+fn a_stroke_eases_off_to_nothing_move_by_move() {
+    use egui::TouchPhase::{End, Move, Start};
+    // The pen pressed, then eased off to pressure 0 within one frame: the frame's three moves
+    // follow it down instead of the last one staying at the previous force.
+    let mut s = Stylus::default();
+    s.update(&[touch_id(3, Start, Some(0.5))]);
+    s.begin_stroke();
+    s.update(&[touch_id(3, Move, Some(0.4)), touch_id(3, Move, Some(0.2)), touch_id(3, Move, None), touch_id(3, End, None)]);
+    let got: Vec<f32> = (0..3)
+        .map(|k| {
+            s.select(k, 3);
+            s.pressure()
+        })
+        .collect();
+    assert!(got[0] > got[1] && got[1] > got[2] && got[2] == 0.0, "{got:?}");
+}
+
+#[test]
+fn a_pens_hover_zero_still_does_not_thin_the_frames_contact_samples() {
+    use egui::TouchPhase::{Move, Start};
+    // The first sample of a contact (0) and the feed's hover and lift zeros are no contact: a
+    // frame that also pressed keeps only what the pen pressed.
+    let mut s = Stylus::default();
+    s.feed.set(Some(pen(0.0)));
+    s.update(&[touch_id(4, Start, None), touch_id(4, Move, Some(0.3)), touch_id(4, Move, Some(0.6))]);
+    s.select(0, 2);
     assert_eq!(s.pressure(), 0.3);
+    s.select(1, 2);
+    assert_eq!(s.pressure(), 0.6);
 }
 
 #[test]
