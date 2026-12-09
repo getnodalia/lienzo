@@ -3458,7 +3458,7 @@ curves	Smooth	Lisser
 	Next Brush	Pinceau suivant
 	First Brush	Premier pinceau
 	Last Brush	Dernier pinceau
-	Preview size	Preview size
+	Preview size	Taille de l'aperçu
 	Memory Usage	Utilisation de la mémoire
 	Per-document RAM limit (MB)	Limite RAM par document (Mo)
 	Installed RAM: {ram} MB; this limit: {percent}%	RAM installée : {ram} Mo ; cette limite : {percent}%
@@ -4521,7 +4521,7 @@ shape	Appearance	Apparence
 	Left-to-right paragraph direction	Sens du paragraphe de gauche à droite
 	Right-to-left paragraph direction	Sens du paragraphe de droite à gauche
 	Not rendered: this adjustment ({key}) is kept as imported.	Non rendu : ce réglage ({key}) est conservé tel qu'importé.
-	Print preview image	Print preview image
+	Print preview image	Image de l'aperçu avant impression
 	Hue Cube	Cube de teinte
 	Brightness Cube	Cube de luminosité
 	Color Wheel	Roue chromatique
@@ -4555,7 +4555,7 @@ shape	Appearance	Apparence
 	Leading presets	Interlignages prédéfinis
 	Tracking presets	Approches prédéfinies
 
-	The GPU compositor is still being prepared	The GPU compositor is still being prepared
+	The GPU compositor is still being prepared	Le compositeur GPU est encore en cours de préparation
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Entrée numérique non valide. Un entier compris entre {min}% et {max}% est requis. La valeur précédente a été insérée.
 	Color Aware	Selon la couleur
 	Decontaminate Colors	Décontaminer les couleurs
@@ -4863,3 +4863,8 @@ shape	Appearance	Apparence
 	Web Banner	Bannière web
 	Album Cover	Pochette d’album
 	Colour Palette	Palette de couleurs
+@plural	Imported {n} pattern from {file}|Imported {n} patterns from {file}	{n} motif importé depuis {file}|{n} motifs importés depuis {file}
+	Select Layer Under Cursor	Sélectionner le calque sous le curseur
+	Main Menu	Menu principal
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	L'estimation dépasse 8 Gio et la mémoire disponible est inconnue : ce processus ou cet onglet du navigateur risque de manquer de mémoire. Vous pouvez tout de même essayer de l'ouvrir.
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab lit la pression, l'inclinaison, la rotation et l'extrémité gomme depuis le pilote de la tablette. Désactivez Windows Ink dans l'utilitaire logiciel de votre tablette (par exemple Wacom Center) avant de l'utiliser.

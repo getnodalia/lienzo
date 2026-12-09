@@ -4209,7 +4209,7 @@ curves	Smooth	Vloeiend maken
 	Next Brush	Volgend penseel
 	First Brush	Eerste penseel
 	Last Brush	Laatste penseel
-	Preview size	Preview size
+	Preview size	Voorbeeldgrootte
 	Memory Usage	Geheugengebruik
 	Per-document RAM limit (MB)	RAM-limiet per document (MB)
 	Installed RAM: {ram} MB; this limit: {percent}%	Geïnstalleerd RAM: {ram} MB; deze limiet: {percent}%
@@ -4245,7 +4245,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Left-to-right paragraph direction	Alinearichting van links naar rechts
 	Right-to-left paragraph direction	Alinearichting van rechts naar links
 	Not rendered: this adjustment ({key}) is kept as imported.	Niet weergegeven: deze aanpassing ({key}) blijft behouden zoals geïmporteerd.
-	Print preview image	Print preview image
+	Print preview image	Afbeelding voor afdrukvoorbeeld
 	Hue Cube	Kleurtoonkubus
 	Brightness Cube	Helderheidskubus
 	Color Wheel	Kleurenwiel
@@ -4279,7 +4279,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Leading presets	Voorinstellingen interlinie
 	Tracking presets	Voorinstellingen spatiëring
 
-	The GPU compositor is still being prepared	The GPU compositor is still being prepared
+	The GPU compositor is still being prepared	De GPU-compositor wordt nog voorbereid
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Ongeldige numerieke invoer. Er is een geheel getal tussen {min}% en {max}% vereist. De vorige waarde is ingevoegd.
 	Color Aware	Kleurbewust
 	Decontaminate Colors	Kleuren zuiveren
@@ -4596,3 +4596,146 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Web Banner	Webbanner
 	Album Cover	Albumhoes
 	Colour Palette	Kleurenpalet
+	Transparency Threshold	Transparantiedrempel
+	Opacity Threshold	Dekkingsdrempel
+	Make Work Path…	Werkpad maken…
+	Create Vector Mask	Vectormasker maken
+	Make Selection…	Selectie maken…
+	Fill Path…	Pad vullen…
+	Clipping Path…	Uitknippad…
+	Free Transform Path	Pad vrij transformeren
+	Copy Fill	Vulling kopiëren
+	Copy Complete Stroke	Volledige lijn kopiëren
+	Paste Fill	Vulling plakken
+	Paste Complete Stroke	Volledige lijn plakken
+	Make Symmetry Path	Symmetriepad maken
+	Disable Symmetry Path	Symmetriepad uitschakelen
+	Select Custom Color…	Aangepaste kleur selecteren…
+	Color Picker (Custom Canvas Color)	Kleurkiezer (aangepaste canvaskleur)
+	Rename Channel…	Kanaal hernoemen…
+	Convert to Alpha Channel	Omzetten naar alfakanaal
+	Exit Quick Mask	Snelmasker verlaten
+	Color Indicates Masked Areas	Kleur geeft gemaskeerde gebieden aan
+	Color Indicates Selected Areas	Kleur geeft geselecteerde gebieden aan
+	✓ Color Indicates Masked Areas	✓ Kleur geeft gemaskeerde gebieden aan
+	✓ Color Indicates Selected Areas	✓ Kleur geeft geselecteerde gebieden aan
+	Up	Omhoog
+	To	Naar
+	Shallow	Ondiep
+	Deep	Diep
+	Blend Interior Effects as Group	Interne effecten als groep mengen
+	Blend Clipped Layers as Group	Uitgeknipte lagen als groep mengen
+	Transparency Shapes Layer	Transparantie bepaalt laagvorm
+	Layer Mask Hides Effects	Lagenmasker verbergt effecten
+	Vector Mask Hides Effects	Vectormasker verbergt effecten
+	General Blending	Algemeen mengen
+	Nothing to paste: the clipboard holds no image	Niets om te plakken: het klembord bevat geen afbeelding
+	Preferences saved	Voorkeuren opgeslagen
+	Invalid panel layout; restored the default dock	Ongeldige paneelindeling; de standaarddock is hersteld
+	Preferences were reset: {error}	Voorkeuren zijn teruggezet: {error}
+	Recovered {name}	{name} hersteld
+	Couldn't save preferences: {error}. Retrying…	Voorkeuren opslaan mislukt: {error}. Opnieuw proberen…
+	Autosave failed: {error}	Automatisch opslaan mislukt: {error}
+	Exported presets to {path}	Voorinstellingen geëxporteerd naar {path}
+	Ran script {name}	Script {name} uitgevoerd
+	Sent to the printer ({spooler})	Naar de printer verzonden ({spooler})
+	Printed to {path}	Afgedrukt naar {path}
+	Exported {path} ({size})	{path} geëxporteerd ({size})
+	Exported {path}	{path} geëxporteerd
+	Added swatch {name}	Staal {name} toegevoegd
+	Step {step} ({id}) failed: {error}	Stap {step} ({id}) mislukt: {error}
+	Could not rename the action: {error}	De actie kon niet worden hernoemd: {error}
+	Action playback failed: {error}	Afspelen van de actie mislukt: {error}
+	Clone source set at {x}, {y}	Kloonbron ingesteld op {x}, {y}
+	Color management: {error}	Kleurbeheer: {error}
+	Opened {url}	{url} geopend
+	No custom shape "{name}": pick one in the options bar or Window › Shapes	Geen aangepaste vorm "{name}": kies er een in de optiebalk of via Venster › Vormen
+	Saved a copy as {path}	Kopie opgeslagen als {path}
+	Exported contents to {path}	Inhoud geëxporteerd naar {path}
+	{label} is not available: {reason}	{label} is niet beschikbaar: {reason}
+	Saved {path}; image assets: {n} in {dir}	{path} opgeslagen; afbeeldingsbestanden: {n} in {dir}
+	{message} (notes: {n}; {warning})	{message} (opmerkingen: {n}; {warning})
+	Preferences can't be saved	Voorkeuren kunnen niet worden opgeslagen
+	Lienzo keeps retrying; until a save succeeds, preference changes are lost when it closes.	Lienzo blijft het proberen; totdat opslaan lukt, gaan wijzigingen in de voorkeuren verloren zodra het programma sluit.
+	GPU retry scheduled	Nieuwe GPU-poging gepland
+	Save your work and restart Lienzo to retry GPU acceleration. CPU rendering remains active for this session.	Sla je werk op en start Lienzo opnieuw om GPU-versnelling opnieuw te proberen. CPU-rendering blijft actief voor deze sessie.
+	GPU device was lost; using the CPU renderer.	GPU-apparaat is verloren gegaan; de CPU-renderer wordt gebruikt.
+	GPU error; using the CPU renderer.	GPU-fout; de CPU-renderer wordt gebruikt.
+	Couldn't open {name}: {error}	{name} kon niet worden geopend: {error}
+	Toggle the Brush Settings panel	Paneel Penseelinstellingen tonen of verbergen
+	New Brush Preset	Nieuwe penseelvoorinstelling
+	{verb} {mask} {layer}	{verb} {mask} {layer}
+	Unlink	Ontkoppelen
+	Link	Koppeling
+	Commit transform	Transformatie toepassen
+	Cancel transform	Transformatie annuleren
+	Scroll menu up	Menu omhoog scrollen
+	Scroll menu down	Menu omlaag scrollen
+	This type layer must be rasterized before proceeding. Its text will no longer be editable. Rasterize the type?	Deze tekstlaag moet worden gerasteriseerd voordat je verdergaat. De tekst is dan niet meer bewerkbaar. De tekst rasteriseren?
+	This shape layer must be rasterized before proceeding. It will no longer be editable as a shape. Rasterize the shape?	Deze vormlaag moet worden gerasteriseerd voordat je verdergaat. De laag is dan niet meer bewerkbaar als vorm. De vorm rasteriseren?
+	This smart object must be rasterized before proceeding. Edit Contents will no longer be available. Rasterize the smart object?	Dit slimme object moet worden gerasteriseerd voordat je verdergaat. Inhoud bewerken is dan niet meer beschikbaar. Het slimme object rasteriseren?
+	The fill for this layer must be rasterized before proceeding. It will no longer be editable as a fill. Rasterize the fill?	De vulling van deze laag moet worden gerasteriseerd voordat je verdergaat. De vulling kan dan niet meer als vulling worden bewerkt. De vulling rasteriseren?
+	This layer must be rasterized before proceeding.	Deze laag moet worden gerasteriseerd voordat je verdergaat.
+	Color Picker (Background Color)	Kleurkiezer (achtergrondkleur)
+	Color Picker (Foreground Color)	Kleurkiezer (voorgrondkleur)
+	Adwaita (Light)	Adwaita (licht)
+	Adwaita (Dark)	Adwaita (donker)
+	Open Recent is unavailable on the web	Onlangs geopend is niet beschikbaar op het web
+	Graphics adapter: {adapter}	Grafische adapter: {adapter}
+	Backend: {backend} ({type})	Backend: {backend} ({type})
+	Driver: {driver}	Stuurprogramma: {driver}
+	GPU backend preference: {backend}	GPU-backendvoorkeur: {backend}
+	Selected at launch: {backend}	Bij het opstarten geselecteerd: {backend}
+	Image compositor: {processor}	Afbeeldingscompositor: {processor}
+	Fallback: {reason}	Terugval: {reason}
+	This session: {reason}	Deze sessie: {reason}
+	Window renderer: {renderer}	Vensterrenderer: {renderer}
+	Software adapter	Softwareadapter
+	Graphics adapter	Grafische adapter
+	unknown type	onbekend type
+	Platform: {os} {arch}	Platform: {os} {arch}
+	previous reading kept; the last re-read failed: {reason}	vorige uitlezing behouden; het opnieuw inlezen is mislukt: {reason}
+	Monitor profile: {profile}	Monitorprofiel: {profile}
+	Display profiles: {reason}	Beeldschermprofielen: {reason}
+	Monitor profile in use on {display}: {profile}	Monitorprofiel in gebruik op {display}: {profile}
+	Monitor profile in use: {profile}	Monitorprofiel in gebruik: {profile}
+	The canvas is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	Het canvas wordt weergegeven als sRGB. Kies een monitorprofiel via Bewerken › Kleurinstellingen.
+	The canvas on {display} is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	Het canvas op {display} wordt weergegeven als sRGB. Kies een monitorprofiel via Bewerken › Kleurinstellingen.
+	Display profile not used	Beeldschermprofiel niet gebruikt
+	Monitor profile on {display} (main window): {profile}	Monitorprofiel op {display} (hoofdvenster): {profile}
+	Monitor profile on {display}: {profile}	Monitorprofiel op {display}: {profile}
+	fallback	terugval
+	The document does not have an embedded colour profile. Working space: {working}.	Het document heeft geen ingebed kleurprofiel. Werkruimte: {working}.
+	The document has an embedded colour profile that does not match the working space.\nEmbedded: {embedded}\nWorking: {working}	Het document heeft een ingebed kleurprofiel dat niet overeenkomt met de werkruimte.\nIngebed: {embedded}\nWerkruimte: {working}
+	Importing {what} from {file}…	{what} importeren uit {file}…
+@plural	Imported {n} brush from {file}|Imported {n} brushes from {file}	{n} penseel geïmporteerd uit {file}|{n} penselen geïmporteerd uit {file}
+@plural	Imported {n} gradient from {file}|Imported {n} gradients from {file}	{n} verloop geïmporteerd uit {file}|{n} verlopen geïmporteerd uit {file}
+@plural	Imported {n} pattern from {file}|Imported {n} patterns from {file}	{n} patroon geïmporteerd uit {file}|{n} patronen geïmporteerd uit {file}
+	Data Set: {name}  ({index}/{total})	Gegevensset: {name}  ({index}/{total})
+	(none)	(geen)
+navigator	Zoom	Zoom
+	Apply {option}: {state}	{option} toepassen: {state}
+	This adjustment ({key}) is kept as imported and can't be edited yet.	Deze aanpassing ({key}) blijft behouden zoals geïmporteerd en kan nog niet worden bewerkt.
+	Join the ArtCraft Discord ({url})	Deelnemen aan de ArtCraft-Discord ({url})
+	{index} of {total}	{index} van {total}
+	{shortcut} assigned.	{shortcut} toegewezen.
+	{shortcut} is already in use by {commands} and will be removed from it when you click OK.	{shortcut} wordt al gebruikt door {commands} en wordt daar verwijderd wanneer je op OK klikt.
+	auto	automatisch
+	Breeze Dark	Breeze donker
+	Breeze Light	Breeze licht
+	brushes	penselen
+	Dark Gray	Donkergrijs
+	gradients	verlopen
+	layer mask	lagenmasker
+	manual	handmatig
+	Medium Gray	Middelgrijs
+	off	uit
+	on	aan
+	Solarized Dark	Solarized donker
+	unknown	onbekend
+	vector mask	vectormasker
+	This Layer:	Deze laag:
+	Main Menu	Hoofdmenu
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	De schatting is hoger dan 8 GiB en het beschikbare geheugen is onbekend, dus dit proces of dit browsertabblad kan zonder geheugen komen te zitten. Je kunt nog steeds proberen het te openen.
+	Twirl Counterclockwise	Wervelen tegen de klok in
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab leest druk, kanteling, rotatie en het gummetje van de tablet uit het stuurprogramma. Schakel Windows Ink uit in het hulpprogramma van je tablet (bijvoorbeeld Wacom Center) voordat je het gebruikt.

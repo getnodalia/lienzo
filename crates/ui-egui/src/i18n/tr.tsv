@@ -4251,7 +4251,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Leading presets	Satır aralığı hazır ayarları
 	Tracking presets	İzleme hazır ayarları
 
-	The GPU compositor is still being prepared	The GPU compositor is still being prepared
+	The GPU compositor is still being prepared	GPU birleştiricisi hâlâ hazırlanıyor
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Geçersiz sayısal giriş. {min}% ile {max}% arasında bir tam sayı gerekiyor. Önceki değer eklendi.
 	Color Aware	Renge Duyarlı
 	Decontaminate Colors	Renkleri Arındır
@@ -4554,3 +4554,172 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 @plural	The gradient group “{group}” already exists ({n} gradient).|The gradient group “{group}” already exists ({n} gradients).	“{group}” degrade grubu zaten var ({n} degrade).
 @plural	{what}: {n} Image Assets output failed|{what}: {n} Image Assets outputs failed	{what}: {n} Görüntü Varlığı çıktısı başarısız oldu
 @plural	{what}: {n} file failed|{what}: {n} files failed	{what}: {n} dosya başarısız oldu
+	Import Brushes… (.abr or image)	Fırçaları İçe Aktar… (.abr veya görüntü)
+	Import Brush from Image…	Görüntüden Fırça İçe Aktar…
+	Simulate Pressure	Basıncı Simüle Et
+	Stroke Path…	Yolu Konturla…
+	Background Eraser	Arka Plan Silgisi
+	Healing Brush	İyileştirme Fırçası
+	Spot Healing Brush	Nokta İyileştirme Fırçası
+	Smudge	Bulaştır
+curves	Smooth	Düzgün
+	Apply mask to layer before removing?	Kaldırmadan önce maske katmana uygulansın mı?
+	Delete the vector mask?	Vektör maskesi silinsin mi?
+	Make Work Path…	Çalışma Yolu Oluştur…
+	Create Vector Mask	Vektör Maskesi Oluştur
+	Make Selection…	Seçim Oluştur…
+	Fill Path…	Yolu Doldur…
+	Clipping Path…	Kırpma Yolu…
+	Free Transform Path	Yolu Serbest Dönüştür
+	Copy Fill	Dolguyu Kopyala
+	Copy Complete Stroke	Tüm Konturu Kopyala
+	Paste Fill	Dolguyu Yapıştır
+	Paste Complete Stroke	Tüm Konturu Yapıştır
+	Make Symmetry Path	Simetri Yolu Oluştur
+	Disable Symmetry Path	Simetri Yolunu Devre Dışı Bırak
+	Select Custom Color…	Özel Renk Seç…
+	Color Picker (Custom Canvas Color)	Renk Seçici (Özel Tuval Rengi)
+	Rename Channel…	Kanalı Yeniden Adlandır…
+	Convert to Alpha Channel	Alfa Kanalına Dönüştür
+	Exit Quick Mask	Hızlı Maskeden Çık
+	Color Indicates Masked Areas	Renk Maskelenmiş Alanları Gösterir
+	Color Indicates Selected Areas	Renk Seçili Alanları Gösterir
+	✓ Color Indicates Masked Areas	✓ Renk Maskelenmiş Alanları Gösterir
+	✓ Color Indicates Selected Areas	✓ Renk Seçili Alanları Gösterir
+	Up	Yukarı
+	To	Hedef
+	Shallow	Sığ
+	Deep	Derin
+	Blend Interior Effects as Group	İç Efektleri Grup Olarak Karıştır
+	Blend Clipped Layers as Group	Kırpılmış Katmanları Grup Olarak Karıştır
+	Transparency Shapes Layer	Saydamlık Katman Şeklini Belirler
+	Layer Mask Hides Effects	Katman Maskesi Efektleri Gizler
+	Vector Mask Hides Effects	Vektör Maskesi Efektleri Gizler
+	General Blending	Genel Karıştırma
+	Nothing to paste: the clipboard holds no image	Yapıştırılacak bir şey yok: panoda görüntü yok
+	Preferences saved	Tercihler kaydedildi
+	Invalid panel layout; restored the default dock	Panel düzeni geçersiz; varsayılan dok geri yüklendi
+	Preferences were reset: {error}	Tercihler sıfırlandı: {error}
+	Recovered {name}	{name} kurtarıldı
+	Couldn't save preferences: {error}. Retrying…	Tercihler kaydedilemedi: {error}. Yeniden deneniyor…
+	Autosave failed: {error}	Otomatik kayıt başarısız oldu: {error}
+	Exported presets to {path}	Hazır ayarlar {path} konumuna dışa aktarıldı
+	Ran script {name}	{name} betiği çalıştırıldı
+	Sent to the printer ({spooler})	Yazıcıya gönderildi ({spooler})
+	Printed to {path}	{path} konumuna yazdırıldı
+	Exported {path} ({size})	{path} dışa aktarıldı ({size})
+	Exported {path}	{path} dışa aktarıldı
+	Added swatch {name}	{name} renk örneği eklendi
+	Step {step} ({id}) failed: {error}	{step}. adım ({id}) başarısız oldu: {error}
+	Could not rename the action: {error}	Eylem yeniden adlandırılamadı: {error}
+	Action playback failed: {error}	Eylem oynatma başarısız oldu: {error}
+	Clone source set at {x}, {y}	Klon kaynağı {x}, {y} konumunda ayarlandı
+	Color management: {error}	Renk yönetimi: {error}
+	Opened {url}	{url} açıldı
+	No custom shape "{name}": pick one in the options bar or Window › Shapes	"{name}" adlı özel şekil yok: seçenekler çubuğundan veya Pencere › Şekiller menüsünden bir şekil seçin
+	Saved a copy as {path}	Kopya {path} olarak kaydedildi
+	Exported contents to {path}	İçerik {path} konumuna dışa aktarıldı
+	{label} is not available: {reason}	{label} kullanılamıyor: {reason}
+	Saved {path}; image assets: {n} in {dir}	{path} kaydedildi; görüntü varlıkları: {dir} içinde {n}
+	{message} (notes: {n}; {warning})	{message} (notlar: {n}; {warning})
+	Preferences can't be saved	Tercihler kaydedilemiyor
+	Lienzo keeps retrying; until a save succeeds, preference changes are lost when it closes.	Lienzo yeniden denemeyi sürdürüyor; bir kayıt başarılı olana kadar tercih değişiklikleri kapanırken kaybolur.
+	GPU retry scheduled	GPU yeniden denemesi planlandı
+	Save your work and restart Lienzo to retry GPU acceleration. CPU rendering remains active for this session.	Çalışmanızı kaydedin ve GPU hızlandırmayı yeniden denemek için Lienzo'yu yeniden başlatın. CPU ile oluşturma bu oturum için etkin kalır.
+	GPU device was lost; using the CPU renderer.	GPU aygıtı kaybedildi; CPU oluşturucu kullanılıyor.
+	GPU error; using the CPU renderer.	GPU hatası; CPU oluşturucu kullanılıyor.
+	Couldn't open {name}: {error}	{name} açılamadı: {error}
+	Toggle the Brush Settings panel	Fırça Ayarları panelini aç/kapat
+	New Brush Preset	Yeni Fırça Hazır Ayarı
+	{verb} {mask} {layer}	{verb} {mask} {layer}
+	Unlink	Bağlantıyı Kaldır
+	Link	Bağlantı
+	Commit transform	Dönüştürmeyi uygula
+	Cancel transform	Dönüştürmeyi iptal et
+	Scroll menu up	Menüyü yukarı kaydır
+	Scroll menu down	Menüyü aşağı kaydır
+	This type layer must be rasterized before proceeding. Its text will no longer be editable. Rasterize the type?	Bu yazı katmanı devam etmeden önce rasterleştirilmelidir. Metni artık düzenlenemez olacak. Yazı rasterleştirilsin mi?
+	This shape layer must be rasterized before proceeding. It will no longer be editable as a shape. Rasterize the shape?	Bu şekil katmanı devam etmeden önce rasterleştirilmelidir. Artık şekil olarak düzenlenemez olacak. Şekil rasterleştirilsin mi?
+	This smart object must be rasterized before proceeding. Edit Contents will no longer be available. Rasterize the smart object?	Bu akıllı nesne devam etmeden önce rasterleştirilmelidir. İçeriği Düzenle artık kullanılamayacak. Akıllı nesne rasterleştirilsin mi?
+	The fill for this layer must be rasterized before proceeding. It will no longer be editable as a fill. Rasterize the fill?	Bu katmanın dolgusu devam etmeden önce rasterleştirilmelidir. Artık dolgu olarak düzenlenemez olacak. Dolgu rasterleştirilsin mi?
+	This layer must be rasterized before proceeding.	Bu katman devam etmeden önce rasterleştirilmelidir.
+	Color Picker (Background Color)	Renk Seçici (Arka Plan Rengi)
+	Color Picker (Foreground Color)	Renk Seçici (Ön Plan Rengi)
+	Adwaita (Light)	Adwaita (Açık)
+	Adwaita (Dark)	Adwaita (Koyu)
+	Open Recent is unavailable on the web	Son Açılanlar web'de kullanılamaz
+	Graphics adapter: {adapter}	Grafik bağdaştırıcısı: {adapter}
+	Backend: {backend} ({type})	Arka uç: {backend} ({type})
+	Driver: {driver}	Sürücü: {driver}
+	GPU backend preference: {backend}	GPU arka ucu tercihi: {backend}
+	Selected at launch: {backend}	Başlatmada seçilen: {backend}
+	Image compositor: {processor}	Görüntü birleştirici: {processor}
+	Fallback: {reason}	Yedek: {reason}
+	This session: {reason}	Bu oturum: {reason}
+	Window renderer: {renderer}	Pencere oluşturucu: {renderer}
+	Software adapter	Yazılım bağdaştırıcısı
+	Graphics adapter	Grafik bağdaştırıcısı
+	unknown type	bilinmeyen tür
+	Platform: {os} {arch}	Platform: {os} {arch}
+	previous reading kept; the last re-read failed: {reason}	önceki okuma korundu; son yeniden okuma başarısız oldu: {reason}
+	Monitor profile: {profile}	Monitör profili: {profile}
+	Display profiles: {reason}	Ekran profilleri: {reason}
+	Monitor profile in use on {display}: {profile}	{display} üzerinde kullanılan monitör profili: {profile}
+	Monitor profile in use: {profile}	Kullanılan monitör profili: {profile}
+	The canvas is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	Tuval sRGB olarak gösteriliyor. Düzen › Renk Ayarları bölümünden bir monitör profili seçin.
+	The canvas on {display} is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	{display} üzerindeki tuval sRGB olarak gösteriliyor. Düzen › Renk Ayarları bölümünden bir monitör profili seçin.
+	Display profile not used	Ekran profili kullanılmıyor
+	Monitor profile on {display} (main window): {profile}	{display} üzerindeki monitör profili (ana pencere): {profile}
+	Monitor profile on {display}: {profile}	{display} üzerindeki monitör profili: {profile}
+	fallback	yedek
+	The document does not have an embedded colour profile. Working space: {working}.	Belgenin gömülü bir renk profili yok. Çalışma alanı: {working}.
+	The document has an embedded colour profile that does not match the working space.\nEmbedded: {embedded}\nWorking: {working}	Belgede, çalışma alanıyla eşleşmeyen gömülü bir renk profili var.\nGömülü: {embedded}\nÇalışma: {working}
+	Importing {what} from {file}…	{what}, {file} dosyasından içe aktarılıyor…
+@plural	Imported {n} brush from {file}|Imported {n} brushes from {file}	{file} dosyasından {n} fırça içe aktarıldı
+@plural	Imported {n} gradient from {file}|Imported {n} gradients from {file}	{file} dosyasından {n} degrade içe aktarıldı
+@plural	Imported {n} pattern from {file}|Imported {n} patterns from {file}	{file} dosyasından {n} desen içe aktarıldı
+	Data Set: {name}  ({index}/{total})	Veri Kümesi: {name}  ({index}/{total})
+	(none)	(yok)
+navigator	Zoom	Yakınlaştırma
+	Apply {option}: {state}	{option} uygula: {state}
+	This adjustment ({key}) is kept as imported and can't be edited yet.	Bu ayarlama ({key}) içe aktarıldığı gibi tutuluyor ve henüz düzenlenemiyor.
+	Join the ArtCraft Discord ({url})	ArtCraft Discord'una katılın ({url})
+	{index} of {total}	{index} / {total}
+	{shortcut} assigned.	{shortcut} atandı.
+	{shortcut} is already in use by {commands} and will be removed from it when you click OK.	{shortcut} zaten {commands} tarafından kullanılıyor ve Tamam'a tıkladığınızda bundan kaldırılacak.
+	auto	otomatik
+	Breeze Dark	Breeze Koyu
+	Breeze Light	Breeze Açık
+	brushes	fırçalar
+	Dark Gray	Koyu Gri
+	gradients	degradeler
+	layer mask	katman maskesi
+	manual	elle
+	Medium Gray	Orta Gri
+	off	kapalı
+	on	açık
+	Solarized Dark	Solarized Koyu
+	unknown	bilinmiyor
+	vector mask	vektör maskesi
+	Select Layer Under Cursor	İmlecin Altındaki Katmanı Seç
+	This Layer:	Bu Katman:
+	Main Menu	Ana Menü
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	Tahmin 8 GiB'ın üzerinde ve kullanılabilir bellek bilinmiyor; bu nedenle bu işlemin veya tarayıcı sekmesinin belleği tükenebilir. Yine de açmayı deneyebilirsiniz.
+	Twirl Counterclockwise	Saat Yönünün Tersine Döndür
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab; basıncı, eğimi, dönüşü ve silgi ucunu tablet sürücüsünden okur. Kullanmadan önce tabletinizin yazılım yardımcı programında (örneğin Wacom Center) Windows Ink'i kapatın.
+	Start from a template	Bir şablonla başla
+	Social	Sosyal
+	Print & paper	Baskı ve kâğıt
+	Web & art	Web ve sanat
+	Quiet Quote	Sessiz Alıntı
+	Weekend Notes	Hafta Sonu Notları
+	Little Things	Küçük Şeyler
+	Video Thumbnail	Video Küçük Resmi
+	Evening Poster	Akşam Posteri
+	Coast Postcard	Sahil Kartpostalı
+	Garden Invitation	Bahçe Daveti
+	Business Card	Kartvizit
+	Dusk Hills	Alacakaranlık Tepeleri
+	Web Banner	Web Afişi
+	Album Cover	Albüm Kapağı
+	Colour Palette	Renk Paleti

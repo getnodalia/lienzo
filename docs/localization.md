@@ -29,15 +29,16 @@ contextual, command-ID and plural translations; missing entries fall back to Eng
 | Tiếng Việt | `vi` | one form |
 | ไทย | `th` | one form |
 | தமிழ் | `ta` | one / other |
-| Srpski | `sr` | one / few / many (teens use many) |
+| Српски | `sr` | one / few / many (teens use many) |
 | Bosanski | `bs` | one / few / other (teens use other) |
+| Български | `bg` | one / other |
 | हिन्दी | `hi` | one / other |
 | Svenska | `sv` | one / other |
 | Suomi | `fi` | one / other (partitive after every count but 1) |
 | Dansk | `da` | one / other |
 | Norsk bokmål | `nb` | one / other |
 | ქართული | `ka` | one form (count-neutral: `შრე: {n}`) |
-| עברית | `he` | one / other |
+| עברית | `he` | one / two / other |
 | اردو | `ur` | one / other |
 | Română | `ro` | one / few (0, 2–19, 101–119 …) / other (20–100, 120 …) |
 | Azərbaycanca | `az` | one (1) / other (all other integer counts) |
@@ -47,6 +48,26 @@ such as `az-AZ` and `az-Latn-AZ` select it. The catalog includes the existing ca
 dynamic labels, contextual translations and two integer plural forms. Machine-assisted
 drafts have edited core terminology; native-speaker review is pending. See
 [`localization-az.md`](localization-az.md) for terminology, provenance and validation limits.
+
+### The 29 common languages
+
+Every Nodalia app offers the same 29 interface languages, so no word of the interface needs to
+be English any more: ar, bg, bs, cs, da, de, es, fi, fr, he, hu, id, it, ja, ka, ko, nb, nl, pl,
+pt-BR, ro, ru, sr, sv, tr, uk, vi, zh-Hans and zh-Hant. Their catalogs cover the same keys
+(a test pins it) with the plural forms of their CLDR rules, and Lienzo keeps a few more (Azerbaijani,
+Greek, Hindi, Tamil, Thai, Urdu). Notes on the script and locale conventions:
+
+- **Serbian** (`sr`) is written in Cyrillic. `sr-Latn-*` and `sr_RS@latin` locales select it too, so
+  a reader of Latin-script Serbian gets Cyrillic rather than English. Latin brand names keep their
+  letters and take a hyphenated Cyrillic ending (`Photoshop-у`).
+- **Bosnian** (`bs`) is Latin script; `bs-Cyrl` locales read it.
+- **Norwegian** is Bokmål (`nb`); the macrolanguage `no` and Nynorsk `nn` resolve to it.
+- **Chinese**: `zh-TW`, `zh-HK`, `zh-MO` and every `zh-Hant` tag select Traditional Chinese
+  (`zh-hant`, Taiwan terminology); other `zh` tags select Simplified (`zh-hans`).
+- **Portuguese** is Brazilian (`pt-br`); `pt-PT` resolves to it.
+- **Hebrew** (`he`) has CLDR's one / two / other forms; the retired code `iw` resolves to it, as
+  `in` does to Indonesian and `mo` to Romanian.
+- **Arabic** (`ar`) has six plural forms. Arabic and Hebrew mirror the chrome right to left.
 
 Languages registered with `complete_menus` cover the current menu labels, `tl!` literals, blend
 mode names, and generated preference labels. A string a catalog lacks shows in English:
@@ -152,6 +173,9 @@ The native lazy CJK font loader prioritises the selected Japanese, Korean or Chi
 Switching languages rebuilds the font definitions and resets the existing loader, so fonts
 removed from the definitions can be registered again. Idle frames keep their font cache.
 Other languages retain the system's CJK fallback preference for document names and text.
+Arabic, Hebrew and Georgian labels load the first installed face that covers the script, and
+Hangul and Traditional Chinese follow the Korean and `zh-hant` choice above; Bulgarian and the
+other Cyrillic languages need nothing beyond the bundled UI font.
 
 Font files are not added to this repository. Native rendering uses installed system fonts
 and the optional nodalia-fonts build input; see [Fonts](development.md#fonts-nodalia-fonts).

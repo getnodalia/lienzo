@@ -4361,7 +4361,7 @@ navigator	Zoom	Zoom
 	Next Brush	Pincel siguiente
 	First Brush	Primer pincel
 	Last Brush	Último pincel
-	Preview size	Preview size
+	Preview size	Tamaño de la vista previa
 	Memory Usage	Uso de memoria
 	Per-document RAM limit (MB)	Límite de RAM por documento (MB)
 	Installed RAM: {ram} MB; this limit: {percent}%	RAM instalada: {ram} MB; este límite: {percent}%
@@ -4397,7 +4397,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Left-to-right paragraph direction	Dirección de párrafo de izquierda a derecha
 	Right-to-left paragraph direction	Dirección de párrafo de derecha a izquierda
 	Not rendered: this adjustment ({key}) is kept as imported.	No se renderiza: este ajuste ({key}) se conserva tal como se importó.
-	Print preview image	Print preview image
+	Print preview image	Imagen de la vista previa de impresión
 	Hue Cube	Cubo de tono
 	Brightness Cube	Cubo de brillo
 	Color Wheel	Rueda de color
@@ -4431,7 +4431,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Leading presets	Valores predefinidos de interlineado
 	Tracking presets	Valores predefinidos de tracking
 
-	The GPU compositor is still being prepared	The GPU compositor is still being prepared
+	The GPU compositor is still being prepared	El compositor de GPU aún se está preparando
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Entrada numérica no válida. Se requiere un número entero entre {min}% y {max}%. Se ha insertado el valor anterior.
 	Color Aware	Según color
 	Decontaminate Colors	Descontaminar colores

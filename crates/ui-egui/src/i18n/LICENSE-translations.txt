@@ -1,5 +1,5 @@
 Lienzo's Korean, German, Spanish, Brazilian Portuguese, Italian, Ukrainian, Dutch, Czech,
-Turkish, Hungarian, Serbian, Russian, Swedish, Finnish, Danish, Norwegian Bokmål, Bosnian, Hebrew,
+Turkish, Hungarian, Serbian, Bulgarian, Russian, Swedish, Finnish, Danish, Norwegian Bokmål, Bosnian, Hebrew,
 Urdu, Romanian, Azerbaijani, Thai and Tamil UI translation catalogs are licensed under MIT OR
 Apache-2.0, at your option.
 The full license texts are in ../../../../LICENSE-MIT and ../../../../LICENSE-APACHE.
@@ -85,3 +85,12 @@ localisation resource was used.
 Tamil translations: @newsbaba24x7 and PhotoCraft contributors, original translations of
 Lienzo's English labels written from their plain meaning; no proprietary localisation
 resource was used.
+
+Bulgarian translations: written with Claude (Anthropic) as an AI contributor and not yet
+reviewed by a native speaker; original translations of Lienzo's English labels, and no
+proprietary translation resources were used.
+
+Serbian is written in Cyrillic script: the earlier Latin-script catalog was converted letter by
+letter and completed with Claude (Anthropic) as an AI contributor. The strings added to every
+other catalog for the 29-language set were written the same way and are not yet reviewed by native
+speakers.

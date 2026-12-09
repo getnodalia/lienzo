@@ -4127,7 +4127,7 @@ curves	Smooth	スムーズ
 	Next Brush	次のブラシ
 	First Brush	最初のブラシ
 	Last Brush	最後のブラシ
-	Preview size	Preview size
+	Preview size	プレビューのサイズ
 	Memory Usage	メモリ使用量
 	Per-document RAM limit (MB)	ドキュメントあたりの RAM 上限 (MB)
 	Installed RAM: {ram} MB; this limit: {percent}%	搭載 RAM: {ram} MB、この上限: {percent}%
@@ -4164,7 +4164,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Left-to-right paragraph direction	左から右への段落方向
 	Right-to-left paragraph direction	右から左への段落方向
 	Not rendered: this adjustment ({key}) is kept as imported.	レンダリングされません: この調整（{key}）はインポートされたまま保持されます。
-	Print preview image	Print preview image
+	Print preview image	印刷プレビュー画像
 	Hue Cube	色相キューブ
 	Brightness Cube	明るさキューブ
 	Color Wheel	カラーホイール
@@ -4198,7 +4198,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Leading presets	行送りのプリセット
 	Tracking presets	トラッキングのプリセット
 
-	The GPU compositor is still being prepared	The GPU compositor is still being prepared
+	The GPU compositor is still being prepared	GPU コンポジターはまだ準備中です
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	無効な数値です。{min}% から {max}% までの整数が必要です。以前の値が挿入されました。
 	Clear Selection	選択範囲をクリア
 	Color Aware	カラー認識
@@ -4516,3 +4516,324 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Web Banner	ウェブバナー
 	Album Cover	アルバムカバー
 	Colour Palette	カラーパレット
+@id	edit.purge.undo	取り消し
+cameraRaw	Darks	暗い色調
+cameraRaw	Red	赤
+cameraRaw	Orange	オレンジ
+cameraRaw	Yellow	黄
+cameraRaw	Green	緑
+cameraRaw	Aqua	アクア
+cameraRaw	Blue	青
+cameraRaw	Purple	紫
+cameraRaw	Magenta	マゼンタ
+cameraRaw	Tint	色合い
+cameraRaw	Temperature	色温度
+	Group · {n} layer	グループ · {n} レイヤー
+cameraRaw	Masking	マスク
+@id	edit.stroke	境界線を描く
+@id	edit.transform.scale	拡大・縮小
+cameraRaw	Luminance	輝度
+cameraRaw	Vibrance	自然な彩度
+cameraRaw	Color Grading	カラーグレーディング
+cameraRaw	Global	グローバル
+cameraRaw	Hue	色相
+cameraRaw	Luminance Detail	輝度のディテール
+cameraRaw	Color Detail	カラーのディテール
+cameraRaw	Roughness	粗さ
+cameraRaw	Whites	白レベル
+layerLabel	No Color	カラーなし
+	Preferences…	環境設定…
+	Actual Pixels	ピクセル等倍
+	Clipping Mask	クリッピングマスク
+	Tool Options	ツールオプション
+	Color Swatches	カラースウォッチ
+	Linear Dodge	覆い焼き (リニア)
+	Preview Image	プレビュー画像
+	Remove All	すべて削除
+	Unlock	ロック解除
+	Enable	有効
+	Disable	無効にする
+	On	オン
+	Invert Selection	選択範囲を反転
+	Select Inverse	選択範囲を反転
+	Sample Size	サンプルサイズ
+	Input	入力
+	Input Levels	入力レベル
+	Output Levels	出力レベル
+	Layer Styles	レイヤースタイル
+	Blending Mode	描画モード
+	Adjustment Layers	調整レイヤー
+	Text Layer	テキストレイヤー
+	Documents	ドキュメント
+	File Name	ファイル名
+	File Format	ファイル形式
+	Snap to Grid	グリッドにスナップ
+	Full Screen	フルスクリーン
+	Fullscreen	フルスクリーン
+	Workspaces	ワークスペース
+	Show All	すべてを表示
+	Hidden	非表示
+	Ungroup	グループ解除
+	Guide Layout…	ガイドレイアウト…
+	Page Setup…	ページ設定…
+	Reset Preferences	環境設定をリセット
+	Documentation	ドキュメンテーション
+	Check for Updates	アップデートを確認
+	Loading…	読み込み中…
+	Processing…	処理中…
+	Saving…	保存中…
+	Exporting…	書き出し中…
+	Please wait…	お待ちください…
+	No selection	選択なし
+	No layers	レイヤーなし
+	Unsupported file format	サポートされていないファイル形式
+	Failed to open file	ファイルを開けませんでした
+	Failed to save file	ファイルを保存できませんでした
+	Operation canceled	操作がキャンセルされました
+	Changes have not been saved.	変更は保存されていません。
+	Are you sure?	よろしいですか?
+	Discard Changes	変更を破棄
+	Open File	ファイルを開く
+	Save File	ファイルを保存
+	Save Changes	変更を保存
+	Rendering…	レンダリング中…
+	Importing…	インポート中…
+	Ready	準備完了
+	Failed	失敗
+	Warning	警告
+	Information	情報
+	Retry	再試行
+	Skip	スキップ
+	Resume	再開
+	Reset All	すべてリセット
+	Defaults	初期設定
+	Confirm	確認
+	Finish	完了
+	Back	戻る
+	Next	次へ
+	Previous	前へ
+	More	その他
+	Less	少なく
+	Manual	手動
+	Disabled	無効
+	Unlocked	ロック解除済み
+	Delete…	削除…
+	Create…	作成…
+	Edit…	編集…
+	Change…	変更…
+	Transformation	変形
+	Percentage	パーセンテージ
+	Degrees	度
+	Middle	中央
+	Diameter	直径
+	Sensitivity	感度
+	Feather Radius	ぼかしの半径
+	Library	ライブラリ
+	Groups	グループ
+	Masks	マスク
+	Add Mask	マスクを追加
+	Delete Mask	マスクを削除
+	Invert Mask	マスクを反転
+	Enable Mask	マスクを有効にする
+	Disable Mask	マスクを無効にする
+	Apply Mask	マスクを適用
+	Import Settings	設定を読み込む
+	Export Settings	書き出し設定
+	Shortcuts	ショートカット
+	Keyboard	キーボード
+	Mouse	マウス
+	Tablet	タブレット
+	Display	表示
+	Panel	パネル
+	Hide Grid	グリッドを隠す
+	Fit to Window	ウィンドウに合わせる
+	Live Preview	ライブプレビュー
+	Before	変更前
+	After	変更後
+	Compare	比較
+	File Size	ファイルサイズ
+	Filename	ファイル名
+	Open Folder	フォルダーを開く
+	Choose Folder	フォルダーを選択
+	Find	検索
+	Date	日付
+	Learn More	詳細を見る
+	Report a Bug	バグを報告
+	Updates	更新
+	Update	更新
+	Restart Required	再起動が必要です
+	Restart	再起動
+	Quit	終了
+	Quit Lienzo	Lienzo を終了
+	Close Window	ウィンドウを閉じる
+	Open Image	画像を開く
+	Save Image	画像を保存
+	Export Image	画像を書き出す
+	Import Image	画像を読み込む
+	Export to	書き出し先
+	Export Options	書き出しオプション
+	Import Options	読み込みオプション
+	No Selection	選択なし
+	No Image	画像なし
+	No Layers	レイヤーなし
+	No Results	結果なし
+	No Results Found	結果が見つかりません
+	Nothing to Undo	取り消す操作はありません
+	Nothing to Redo	やり直す操作はありません
+	Changes Saved	変更を保存しました
+	Save before closing?	閉じる前に保存しますか?
+	Are you sure you want to quit?	終了してもよろしいですか?
+	The file could not be opened.	ファイルを開けませんでした。
+	The file could not be saved.	ファイルを保存できませんでした。
+	Unsupported format	サポートされていない形式
+	Out of memory	メモリ不足
+	Permission denied	アクセス権がありません
+	File not found	ファイルが見つからない
+	Operation failed	操作に失敗しました
+	Operation completed	操作が完了しました
+	Operation cancelled	操作がキャンセルされました
+	About {app}	{app} について
+	Hide {app}	{app} を非表示
+	Quit {app}	{app} を終了
+	Services	サービス
+	Hide Others	ほかを非表示
+@id	filter.sharpen.sharpen	シャープ
+	Make Work Path…	作業用パスを作成…
+	Create Vector Mask	ベクトルマスクを作成
+	Make Selection…	選択範囲を作成…
+	Fill Path…	パスを塗りつぶし…
+	Clipping Path…	クリッピングパス…
+	Free Transform Path	パスを自由変形
+	Copy Fill	塗りをコピー
+	Copy Complete Stroke	境界線全体をコピー
+	Paste Fill	塗りをペースト
+	Paste Complete Stroke	境界線全体をペースト
+	Make Symmetry Path	シンメトリパスを作成
+	Disable Symmetry Path	シンメトリパスを無効にする
+	Color Picker (Custom Canvas Color)	カラーピッカー (カスタムカンバスカラー)
+	Color Indicates Masked Areas	色でマスクされた領域を表示
+	Color Indicates Selected Areas	色で選択範囲を表示
+	✓ Color Indicates Masked Areas	✓ 色でマスクされた領域を表示
+	✓ Color Indicates Selected Areas	✓ 色で選択範囲を表示
+	Up	上
+	To	変更先
+	Shallow	浅い
+	Deep	深い
+	Nothing to paste: the clipboard holds no image	ペーストするものがありません: クリップボードに画像がありません
+	Preferences saved	環境設定を保存しました
+	Invalid panel layout; restored the default dock	パネルのレイアウトが無効です。既定のドックに戻しました
+	Preferences were reset: {error}	環境設定をリセットしました: {error}
+	Recovered {name}	{name} を復元しました
+	Couldn't save preferences: {error}. Retrying…	環境設定を保存できませんでした: {error}。再試行しています…
+	Autosave failed: {error}	自動保存に失敗しました: {error}
+	Exported presets to {path}	プリセットを {path} に書き出しました
+	Ran script {name}	スクリプト {name} を実行しました
+	Sent to the printer ({spooler})	プリンターに送信しました ({spooler})
+	Printed to {path}	{path} に印刷しました
+	Exported {path} ({size})	{path} を書き出しました ({size})
+	Exported {path}	{path} を書き出しました
+	Added swatch {name}	スウォッチ {name} を追加しました
+	Step {step} ({id}) failed: {error}	ステップ {step} ({id}) に失敗しました: {error}
+	Could not rename the action: {error}	アクションの名前を変更できませんでした: {error}
+	Action playback failed: {error}	アクションの再生に失敗しました: {error}
+	Clone source set at {x}, {y}	コピー元を {x}, {y} に設定しました
+	Color management: {error}	カラーマネジメント: {error}
+	Opened {url}	{url} を開きました
+	No custom shape "{name}": pick one in the options bar or Window › Shapes	カスタムシェイプ「{name}」がありません: オプションバーまたはウィンドウ › シェイプから選択してください
+	Saved a copy as {path}	コピーを {path} として保存しました
+	Exported contents to {path}	コンテンツを {path} に書き出しました
+	{label} is not available: {reason}	{label} は使用できません: {reason}
+	Saved {path}; image assets: {n} in {dir}	{path} を保存しました。画像アセット: {dir} に {n} 件
+	{message} (notes: {n}; {warning})	{message} (メモ: {n}; {warning})
+	Preferences can't be saved	環境設定を保存できません
+	Lienzo keeps retrying; until a save succeeds, preference changes are lost when it closes.	Lienzo は再試行を続けています。保存に成功するまで、環境設定の変更は終了時に失われます。
+	GPU retry scheduled	GPU の再試行を予約しました
+	Save your work and restart Lienzo to retry GPU acceleration. CPU rendering remains active for this session.	作業内容を保存し、Lienzo を再起動して GPU アクセラレーションを再試行してください。このセッションでは CPU レンダリングが引き続き有効です。
+	GPU device was lost; using the CPU renderer.	GPU デバイスが失われました。CPU レンダラーを使用します。
+	GPU error; using the CPU renderer.	GPU エラー。CPU レンダラーを使用します。
+	Couldn't open {name}: {error}	{name} を開けませんでした: {error}
+	Toggle the Brush Settings panel	ブラシ設定パネルの表示/非表示を切り替え
+	New Brush Preset	新規ブラシプリセット
+	{verb} {mask} {layer}	{verb} {mask} {layer}
+	Unlink	リンク解除
+	Link	リンク
+	Commit transform	変形を確定
+	Cancel transform	変形をキャンセル
+	Scroll menu up	メニューを上にスクロール
+	Scroll menu down	メニューを下にスクロール
+	This type layer must be rasterized before proceeding. Its text will no longer be editable. Rasterize the type?	このテキストレイヤーは、続行する前にラスタライズする必要があります。テキストは編集できなくなります。テキストをラスタライズしますか?
+	This shape layer must be rasterized before proceeding. It will no longer be editable as a shape. Rasterize the shape?	このシェイプレイヤーは、続行する前にラスタライズする必要があります。シェイプとして編集できなくなります。シェイプをラスタライズしますか?
+	This smart object must be rasterized before proceeding. Edit Contents will no longer be available. Rasterize the smart object?	このスマートオブジェクトは、続行する前にラスタライズする必要があります。「コンテンツを編集」は使用できなくなります。スマートオブジェクトをラスタライズしますか?
+	The fill for this layer must be rasterized before proceeding. It will no longer be editable as a fill. Rasterize the fill?	このレイヤーの塗りは、続行する前にラスタライズする必要があります。塗りとして編集できなくなります。塗りをラスタライズしますか?
+	This layer must be rasterized before proceeding.	このレイヤーは、続行する前にラスタライズする必要があります。
+	Color Picker (Background Color)	カラーピッカー (背景色)
+	Color Picker (Foreground Color)	カラーピッカー (描画色)
+	Adwaita (Light)	Adwaita (ライト)
+	Adwaita (Dark)	Adwaita (ダーク)
+	Open Recent is unavailable on the web	「最近使った項目」はウェブでは使用できません
+	Graphics adapter: {adapter}	グラフィックアダプター: {adapter}
+	Backend: {backend} ({type})	バックエンド: {backend} ({type})
+	Driver: {driver}	ドライバー: {driver}
+	GPU backend preference: {backend}	GPU バックエンドの優先設定: {backend}
+	Selected at launch: {backend}	起動時に選択: {backend}
+	Image compositor: {processor}	画像コンポジター: {processor}
+	Fallback: {reason}	フォールバック: {reason}
+	This session: {reason}	このセッション: {reason}
+	Window renderer: {renderer}	ウィンドウレンダラー: {renderer}
+	Software adapter	ソフトウェアアダプター
+	Graphics adapter	グラフィックアダプター
+	unknown type	不明な種類
+	Platform: {os} {arch}	プラットフォーム: {os} {arch}
+	previous reading kept; the last re-read failed: {reason}	前回の読み取りを保持しました。最後の再読み取りに失敗しました: {reason}
+	Monitor profile: {profile}	モニタープロファイル: {profile}
+	Display profiles: {reason}	ディスプレイプロファイル: {reason}
+	Monitor profile in use on {display}: {profile}	{display} で使用中のモニタープロファイル: {profile}
+	Monitor profile in use: {profile}	使用中のモニタープロファイル: {profile}
+	The canvas is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	カンバスは sRGB として表示されます。編集 › カラー設定でモニタープロファイルを選択してください。
+	The canvas on {display} is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	{display} のカンバスは sRGB として表示されます。編集 › カラー設定でモニタープロファイルを選択してください。
+	Display profile not used	ディスプレイプロファイルは使用されていません
+	Monitor profile on {display} (main window): {profile}	{display} のモニタープロファイル (メインウィンドウ): {profile}
+	Monitor profile on {display}: {profile}	{display} のモニタープロファイル: {profile}
+	fallback	フォールバック
+	The document does not have an embedded colour profile. Working space: {working}.	ドキュメントに埋め込みカラープロファイルがありません。作業用スペース: {working}。
+	The document has an embedded colour profile that does not match the working space.\nEmbedded: {embedded}\nWorking: {working}	ドキュメントの埋め込みカラープロファイルが作業用スペースと一致しません。\n埋め込み: {embedded}\n作業用: {working}
+	Importing {what} from {file}…	{file} から {what} を読み込み中…
+@plural	Imported {n} brush from {file}|Imported {n} brushes from {file}	{file} から {n} 個のブラシを読み込みました
+@plural	Imported {n} gradient from {file}|Imported {n} gradients from {file}	{file} から {n} 個のグラデーションを読み込みました
+@plural	Imported {n} pattern from {file}|Imported {n} patterns from {file}	{file} から {n} 個のパターンを読み込みました
+	Data Set: {name}  ({index}/{total})	データセット: {name}  ({index}/{total})
+	(none)	(なし)
+navigator	Zoom	ズーム
+	Apply {option}: {state}	{option} を適用: {state}
+	This adjustment ({key}) is kept as imported and can't be edited yet.	この調整 ({key}) は読み込まれた状態のまま保持され、まだ編集できません。
+	Join the ArtCraft Discord ({url})	ArtCraft の Discord に参加 ({url})
+	{index} of {total}	{index} / {total}
+	{shortcut} assigned.	{shortcut} を割り当てました。
+	{shortcut} is already in use by {commands} and will be removed from it when you click OK.	{shortcut} は {commands} で既に使用されています。OK をクリックすると、そこから削除されます。
+	The current gradient (pick one in Window › Gradients)	現在のグラデーション (ウィンドウ › グラデーションから選択)
+	auto	自動
+	Breeze Dark	Breeze Dark
+	Breeze Light	Breeze Light
+	brushes	ブラシ
+	Fill Color	塗りの色
+	gradients	グラデーション
+	layer mask	レイヤーマスク
+	Lock All	すべてをロック
+	Lock Image Pixels	画像ピクセルをロック
+	Lock Position	位置をロック
+	Lock Transparent Pixels	透明ピクセルをロック
+	manual	手動
+	No Document	ドキュメントなし
+	off	オフ
+	on	オン
+	Shortcut	ショートカット
+	Show Rulers	定規を表示
+	Solarized Dark	Solarized Dark
+	Stroke Color	境界線の色
+	unknown	不明
+	Unsaved Changes	未保存の変更
+	vector mask	ベクトルマスク
+	Select Layer Under Cursor	カーソル下のレイヤーを選択
+	Main Menu	メインメニュー
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	見積もりが 8 GiB を超えており、使用可能なメモリが不明なため、このプロセスまたはブラウザータブのメモリが不足する可能性があります。それでも開くことはできます。
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab はタブレットドライバーから筆圧、傾き、回転、消しゴム側の情報を読み取ります。使用する前に、タブレットのソフトウェアユーティリティ (例: Wacom Center) で Windows Ink をオフにしてください。

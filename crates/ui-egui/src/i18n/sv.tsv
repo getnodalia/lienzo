@@ -5062,3 +5062,13 @@ cameraRaw	White Balance: As Shot	Vitbalans: som tagen
 	Web Banner	Webbanner
 	Album Cover	Albumomslag
 	Colour Palette	Färgpalett
+	Skip transform when placing	Hoppa över ombildning vid placering
+	Memory usage percent	Minnesanvändning i procent
+	Save Full-Size Composite in .lienzo Files	Spara sammansatt bild i full storlek i .lienzo-filer
+smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded source; format-specific features may change.	Innehåll från AI/PDF/EPS redigeras som SVG. Sparning ersätter den inbäddade källan. Formatspecifika funktioner kan ändras.
+	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Ogiltigt numeriskt värde. Ett heltal mellan {min} % och {max} % krävs. Föregående värde infogades.
+	Select Layer Under Cursor	Markera lagret under pekaren
+	Generator enabled	Generator aktiverad
+	Main Menu	Huvudmeny
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	Uppskattningen är över 8 GiB och tillgängligt minne är okänt, så den här processen eller webbläsarfliken kan få slut på minne. Du kan ändå försöka öppna den.
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab läser tryck, lutning, rotation och suddgummit från surfplattans drivrutin. Stäng av Windows Ink i surfplattans programvaruverktyg (till exempel Wacom Center) innan du använder det.

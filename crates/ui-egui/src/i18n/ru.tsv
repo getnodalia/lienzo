@@ -1584,7 +1584,7 @@
 	RGB:	RGB:
 	CMYK:	CMYK:
 	Gray:	Серый:
-	Spot:	Sepia:
+	Spot:	Плашечный:
 	Advanced Controls	Дополнительное управление
 	Desaturate Monitor Colors By	Снизить насыщенность цветов монитора на
 	Blend RGB Colors Using Gamma 1.0	Смешивать цвета RGB с гаммой 1.0
@@ -3924,7 +3924,7 @@ curves	Smooth	Сгладить
 	Next Brush	Следующая кисть
 	First Brush	Первая кисть
 	Last Brush	Последняя кисть
-	Preview size	Preview size
+	Preview size	Размер предпросмотра
 	Memory Usage	Использование памяти
 	Per-document RAM limit (MB)	Лимит ОЗУ на документ (МБ)
 	Installed RAM: {ram} MB; this limit: {percent}%	Установлено ОЗУ: {ram} МБ; этот лимит: {percent}%
@@ -4682,7 +4682,7 @@ shape	Appearance	Оформление
 	Left-to-right paragraph direction	Направление абзаца слева направо
 	Right-to-left paragraph direction	Направление абзаца справа налево
 	Not rendered: this adjustment ({key}) is kept as imported.	Не отображается: эта коррекция ({key}) сохранена как при импорте.
-	Print preview image	Print preview image
+	Print preview image	Изображение предпросмотра печати
 	Hue Cube	Куб цветового тона
 	Brightness Cube	Куб яркости
 	Color Wheel	Цветовой круг
@@ -4716,7 +4716,7 @@ shape	Appearance	Оформление
 	Leading presets	Наборы интерлиньяжа
 	Tracking presets	Наборы трекинга
 
-	The GPU compositor is still being prepared	The GPU compositor is still being prepared
+	The GPU compositor is still being prepared	Композитор GPU ещё подготавливается
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Недопустимое числовое значение. Требуется целое число от {min}% до {max}%. Вставлено предыдущее значение.
 	Color Aware	С учетом цвета
 	Decontaminate Colors	Очистить цвета
@@ -5023,3 +5023,7 @@ shape	Appearance	Оформление
 	Web Banner	Веб-баннер
 	Album Cover	Обложка альбома
 	Colour Palette	Цветовая палитра
+	Select Layer Under Cursor	Выбрать слой под курсором
+	Main Menu	Главное меню
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	Оценка превышает 8 ГиБ, а объём доступной памяти неизвестен, поэтому этому процессу или вкладке браузера может не хватить памяти. Вы всё равно можете попытаться открыть файл.
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab считывает нажим, наклон, поворот и обратный конец пера («ластик») из драйвера планшета. Перед использованием отключите Windows Ink в служебной программе планшета (например, в Wacom Center).

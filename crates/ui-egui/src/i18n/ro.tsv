@@ -4770,3 +4770,57 @@ navigator	Zoom	Zoom
 	Switch Foreground and Background Colors (X)	Inversează culorile de prim-plan și de fundal (X)
 	Working CMY Plates	Plăci CMY de lucru
 	{label} is writing the file and can no longer be canceled	{label} scrie fișierul și nu mai poate fi anulat
+	Clear Recent File List	Golire listă fișiere recente
+	New Document…	Document nou…
+	Open Document…	Deschidere document…
+	Consolidate All to Here	Consolidare toate aici
+	Move to New Window	Mutare în fereastră nouă
+	Reveal in Explorer	Afișare în Explorer
+	Plugins	Pluginuri
+	Click to fill similar colors	Clic pentru a umple culorile similare
+	Could not transform because the layer is locked.	Transformarea nu a fost posibilă deoarece stratul este blocat.
+	Skip transform when placing	Omitere transformare la plasare
+	Drag a crop box · drag inside to move · edges resize ({ratio} ratio, {centre} center) · Space moves while drawing · arrows nudge · X swaps orientation · {commit} commits · Esc cancels	Trageți o casetă de decupare · trageți în interior pentru a muta · marginile redimensionează (raport {ratio}, centru {centre}) · Space mută în timpul desenării · săgețile deplasează ușor · X schimbă orientarea · {commit} confirmă · Esc anulează
+	Memory usage percent	Procent utilizare memorie
+	Save Full-Size Composite in .lienzo Files	Salvare compoziție la dimensiune completă în fișierele .lienzo
+	Scratch Size Limit (MB, 0 = No Limit)	Limită dimensiune disc de lucru (MB, 0 = fără limită)
+	How the camera's color filter mosaic is filled in. It is applied when the file opens; the preview shows the method it was opened with.	Modul în care se completează mozaicul filtrului de culoare al camerei. Se aplică la deschiderea fișierului; previzualizarea arată metoda cu care a fost deschis.
+	Hirakawa–Parks: the cleanest edges and the least color fringing, the slowest.	Hirakawa–Parks: cele mai curate margini și cele mai puține franjuri de culoare, cea mai lentă.
+	Gradient-corrected interpolation: sharp and fast, with some color fringing on fine detail.	Interpolare cu corecție de gradient: clară și rapidă, cu unele franjuri de culoare pe detaliile fine.
+	The fastest and the softest, with color fringing on fine detail.	Cea mai rapidă și cea mai moale, cu franjuri de culoare pe detaliile fine.
+smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded source; format-specific features may change.	Conținutul AI/PDF/EPS va fi editat ca SVG. Salvarea înlocuiește sursa încorporată; funcțiile specifice formatului se pot modifica.
+	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Valoare numerică nevalidă. Este necesar un număr întreg între {min}% și {max}%. A fost inserată valoarea anterioară.
+	Edit Brush…	Editare pensulă…
+	Message	Mesaj
+	Playback Options	Opțiuni redare
+	Generator enabled	Generator activat
+	Not enough grayscale documents for this mode.	Nu există suficiente documente în tonuri de gri pentru acest mod.
+	Pick a different document for each channel.	Alegeți un document diferit pentru fiecare canal.
+	A picked document is no longer open.	Un document ales nu mai este deschis.
+	A picked document is no longer a grayscale document of the same size.	Un document ales nu mai este un document în tonuri de gri de aceeași dimensiune.
+	Distribute Widths	Distribuire lățimi
+	Distribute Heights	Distribuire înălțimi
+	Auto-nest Layers	Imbricare automată straturi
+	Auto-size Canvas	Dimensionare automată pânză
+	Keep Relative Position During Layer Reordering	Păstrare poziție relativă la reordonarea straturilor
+	Shrinkwrap Canvas on Save	Ajustare strânsă a pânzei la salvare
+	Main Menu	Meniu principal
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	Estimarea depășește 8 GiB, iar memoria disponibilă este necunoscută, așa că acest proces sau această filă de browser poate rămâne fără memorie. Puteți totuși încerca să-l deschideți.
+	Twirl Counterclockwise	Răsucire în sens antiorar
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab citește presiunea, înclinarea, rotația și capătul radierei din driverul tabletei. Dezactivați Windows Ink în utilitarul software al tabletei (de exemplu Wacom Center) înainte de a-l folosi.
+	Start from a template	Începeți de la un șablon
+	Social	Rețele sociale
+	Print & paper	Tipărire și hârtie
+	Web & art	Web și artă
+	Quiet Quote	Citat liniștit
+	Weekend Notes	Note de weekend
+	Little Things	Lucruri mărunte
+	Video Thumbnail	Miniatură video
+	Evening Poster	Afiș de seară
+	Coast Postcard	Carte poștală de pe litoral
+	Garden Invitation	Invitație în grădină
+	Business Card	Carte de vizită
+	Dusk Hills	Dealuri la amurg
+	Web Banner	Banner web
+	Album Cover	Copertă de album
+	Colour Palette	Paletă de culori

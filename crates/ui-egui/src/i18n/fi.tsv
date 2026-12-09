@@ -5048,3 +5048,29 @@ cameraRaw	White Balance: As Shot	Valkotasapaino: kuvauksen mukainen
 	The frame is locked	Kehys on lukittu
 	The frame is unavailable	Kehys ei ole käytettävissä
 	Website	Verkkosivusto
+	Skip transform when placing	Ohita muunnos sijoitettaessa
+	Memory usage percent	Muistin käyttö prosentteina
+	Save Full-Size Composite in .lienzo Files	Tallenna täysikokoinen yhdistelmäkuva .lienzo-tiedostoihin
+smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded source; format-specific features may change.	AI/PDF/EPS-sisältöä muokataan SVG:nä. Tallennus korvaa upotetun lähteen; muotokohtaiset ominaisuudet voivat muuttua.
+	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Virheellinen numerosyöte. Vaaditaan kokonaisluku väliltä {min}% ja {max}%. Edellinen arvo lisättiin.
+	Select Layer Under Cursor	Valitse taso kohdistimen alta
+	Generator enabled	Generaattori käytössä
+	Main Menu	Päävalikko
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	Arvio ylittää 8 GiB, eikä käytettävissä olevaa muistia tiedetä, joten tämän prosessin tai selaimen välilehden muisti saattaa loppua. Voit silti yrittää avata sen.
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab lukee paineen, kallistuksen, kierron ja pyyhekumipään tablettiohjaimesta. Poista Windows Ink käytöstä tabletin ohjelmistotyökalussa (esimerkiksi Wacom Center) ennen sen käyttöä.
+	Start from a template	Aloita mallista
+	Social	Sosiaalinen media
+	Print & paper	Tuloste ja paperi
+	Web & art	Web ja taide
+	Quiet Quote	Hiljainen lainaus
+	Weekend Notes	Viikonloppumuistiinpanot
+	Little Things	Pieniä asioita
+	Video Thumbnail	Videon pikkukuva
+	Evening Poster	Iltajuliste
+	Coast Postcard	Rannikkokortti
+	Garden Invitation	Puutarhakutsu
+	Business Card	Käyntikortti
+	Dusk Hills	Hämärän kukkulat
+	Web Banner	Verkkobanneri
+	Album Cover	Albumin kansi
+	Colour Palette	Väripaletti

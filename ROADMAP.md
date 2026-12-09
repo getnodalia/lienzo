@@ -106,6 +106,8 @@ because engine messages are still English. Detail: [localization-parity](docs/lo
 
 Also shipped: Traditional Chinese, Russian (every dynamic label, [notes](docs/localization-ru.md)), Ukrainian, Czech, Polish, Greek, Dutch, Italian (8).
 
+The interface is also available in the 29 languages every Nodalia app offers (ar, bg, bs, cs, da, de, es, fi, fr, he, hu, id, it, ja, ka, ko, nb, nl, pl, pt-BR, ro, ru, sr, sv, tr, uk, vi, zh-Hans, zh-Hant), so no word of it has to be English; the table above counts the 1,608 measured keys of the older catalogs, [localization.md](docs/localization.md#the-29-common-languages) has the set.
+
 ## Upcoming
 
 | Rank | Milestone | Estimate |

@@ -4147,7 +4147,7 @@ curves	Smooth	Згладити
 	Next Brush	Наступний пензель
 	First Brush	Перший пензель
 	Last Brush	Останній пензель
-	Preview size	Preview size
+	Preview size	Розмір попереднього перегляду
 	Color Picker (Background Color)	Вибір кольору (колір тла)
 	Color Picker (Foreground Color)	Вибір кольору (основний колір)
 	Color Picker (Custom Canvas Color)	Вибір кольору (власний колір полотна)
@@ -4198,7 +4198,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Left-to-right paragraph direction	Напрямок абзацу зліва направо
 	Right-to-left paragraph direction	Напрямок абзацу справа наліво
 	Not rendered: this adjustment ({key}) is kept as imported.	Не відображається: це коригування ({key}) збережено як було імпортовано.
-	Print preview image	Print preview image
+	Print preview image	Зображення попереднього перегляду друку
 	Hue Cube	Куб тону
 	Brightness Cube	Куб яскравості
 	Color Wheel	Колірне коло
@@ -4233,7 +4233,7 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Leading presets	Набори інтерліньяжу
 	Tracking presets	Набори трекінгу
 
-	The GPU compositor is still being prepared	The GPU compositor is still being prepared
+	The GPU compositor is still being prepared	Композитор GPU ще готується
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Неприпустиме числове значення. Потрібне ціле число від {min}% до {max}%. Вставлено попереднє значення.
 	Clear Selection	Очистити виділення
 	Color Aware	З урахуванням кольору
@@ -4556,3 +4556,311 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Web Banner	Веббанер
 	Album Cover	Обкладинка альбому
 	Colour Palette	Колірна палітра
+	Preferences…	Налаштування…
+	Actual Pixels	Реальні пікселі
+	Clipping Mask	Відсічна маска
+	Tool Options	Параметри інструмента
+	Color Swatches	Колірні зразки
+	Linear Dodge	Лінійний освітлювач
+	Preview Image	Попередній перегляд зображення
+	Remove All	Вилучити все
+	Unlock	Розблокувати
+	Enable	Увімкнути
+	Disable	Вимкнути
+	On	Увімк.
+	Invert Selection	Інвертувати виділення
+	Select Inverse	Виділити інверсію
+	Sample Size	Розмір зразка
+	Input	Вхід
+	Input Levels	Вхідні рівні
+	Output Levels	Вихідні рівні
+	Layer Styles	Стилі шару
+	Blending Mode	Режим накладання
+	Adjustment Layers	Коригувальні шари
+	Text Layer	Текстовий шар
+	Documents	Документи
+	File Name	Назва файлу
+	File Format	Формат файлу
+	Snap to Grid	Прив’язати до сітки
+	Full Screen	На весь екран
+	Fullscreen	Повноекранний режим
+	Workspaces	Робочі середовища
+	Hidden	Приховані
+	Ungroup	Розгрупувати
+	Guide Layout…	Розкладка напрямних…
+	Page Setup…	Параметри сторінки…
+	Reset Preferences	Скинути налаштування
+	Documentation	Документація
+	Check for Updates	Перевірити оновлення
+	Loading…	Завантаження…
+	Processing…	Обробка…
+	Saving…	Збереження…
+	Exporting…	Експорт…
+	Please wait…	Зачекайте…
+	No selection	Немає виділення
+	No layers	Немає шарів
+	Unsupported file format	Непідтримуваний формат файлу
+	Failed to open file	Не вдалося відкрити файл
+	Failed to save file	Не вдалося зберегти файл
+	Operation canceled	Операцію скасовано
+	Changes have not been saved.	Зміни не збережено.
+	Are you sure?	Ви впевнені?
+	Discard Changes	Відхилити зміни
+	Open File	Відкрити файл
+	Save File	Зберегти файл
+	Save Changes	Зберегти зміни
+	Rendering…	Рендеринг…
+	Importing…	Імпорт…
+	Ready	Готово
+	Failed	Помилка
+	Warning	Попередження
+	Information	Інформація
+	Retry	Повторити
+	Skip	Пропустити
+	Resume	Продовжити
+	Reset All	Скинути все
+	Defaults	Типові
+	Confirm	Підтвердити
+	Finish	Завершити
+	Back	Назад
+	Next	Далі
+	Previous	Попередній
+	More	Більше
+	Less	Менше
+	Manual	Вручну
+	Disabled	Вимкнено
+	Unlocked	Розблоковано
+	Delete…	Видалити…
+	Create…	Створити…
+	Edit…	Редагувати…
+	Change…	Змінити…
+	Transformation	Перетворення
+	Percentage	Відсоток
+	Degrees	Градуси
+	Middle	Середина
+	Diameter	Діаметр
+	Sensitivity	Чутливість
+	Feather Radius	Радіус розтушування
+	Library	Бібліотека
+	Layer Properties	Властивості шару
+	Groups	Групи
+	Masks	Маски
+	Add Mask	Додати маску
+	Delete Mask	Видалити маску
+	Invert Mask	Інвертувати маску
+	Enable Mask	Увімкнути маску
+	Disable Mask	Вимкнути маску
+	Apply Mask	Застосувати маску
+	Import Settings	Імпортувати налаштування
+	Export Settings	Параметри експорту
+	Shortcuts	Сполучення клавіш
+	Keyboard	Клавіатура
+	Mouse	Миша
+	Tablet	Планшет
+	Display	Відображення
+	Panel	Панель
+	Hide Grid	Приховати сітку
+	Fit to Window	Умістити у вікні
+	Live Preview	Попередній перегляд наживо
+	Before	До
+	After	Після
+	Compare	Порівняти
+	File Size	Розмір файлу
+	Filename	Назва файлу
+	Open Folder	Відкрити теку
+	Choose Folder	Вибрати теку
+	Find	Знайти
+	Date	Дата
+	Learn More	Докладніше
+	Report a Bug	Повідомити про помилку
+	Updates	Оновлення
+	Update	Оновити
+	Restart Required	Потрібен перезапуск
+	Restart	Перезапустити
+	Quit	Вийти
+	Quit Lienzo	Вийти з Lienzo
+	Close Window	Закрити вікно
+	Open Image	Відкрити зображення
+	Save Image	Зберегти зображення
+	Export Image	Експортувати зображення
+	Import Image	Імпортувати зображення
+	Export to	Експортувати до
+	Export Options	Параметри експорту
+	Import Options	Параметри імпорту
+	No Selection	Немає виділення
+	No Image	Немає зображення
+	No Layers	Немає шарів
+	No Results	Немає результатів
+	No Results Found	Результатів не знайдено
+	Nothing to Undo	Нічого скасовувати
+	Nothing to Redo	Нічого повертати
+	Changes Saved	Зміни збережено
+	Save before closing?	Зберегти перед закриттям?
+	Are you sure you want to quit?	Справді вийти?
+	The file could not be opened.	Не вдалося відкрити файл.
+	The file could not be saved.	Не вдалося зберегти файл.
+	Unsupported format	Непідтримуваний формат
+	Out of memory	Недостатньо пам'яті
+	Permission denied	Відмовлено в доступі
+	File not found	Файл не знайдено
+	Operation failed	Операція не вдалася
+	Operation completed	Операцію завершено
+	Operation cancelled	Операцію скасовано
+	Wetness	Вологість
+	Do you want to save you made to “{name}” before quitting?	Зберегти зміни, внесені до «{name}», перед виходом?
+	Native file drag-and-drop is not supported on Wayland yet. Use File › Open, or run Lienzo under XWayland with `WAYLAND_DISPLAY= lienzo`.	Нативне перетягування файлів у Wayland поки що не підтримується. Скористайтеся Файл › Відкрити або запустіть Lienzo під XWayland командою `WAYLAND_DISPLAY= lienzo`.
+	Search menus	Пошук у меню
+	Use File › Open to open an image.	Скористайтеся Файл › Відкрити, щоб відкрити зображення.
+	Adjustment Properties	Властивості коригування
+	Default Foreground and Background Colors	Типові кольори переднього плану та фону
+	Move Layer	Перемістити шар
+	Rectangular Selection	Прямокутне виділення
+	Reorder Layer	Змінити порядок шарів
+	Select Layer	Вибрати шар
+	Set Colors	Задати кольори
+	Switch Foreground and Background Colors	Поміняти місцями кольори переднього плану та фону
+	Make Work Path…	Створити робочий контур…
+	Create Vector Mask	Створити векторну маску
+	Make Selection…	Створити виділення…
+	Fill Path…	Залити контур…
+	Clipping Path…	Відсічний контур…
+	Free Transform Path	Вільне трансформування контуру
+	Copy Fill	Копіювати заливку
+	Copy Complete Stroke	Копіювати весь штрих
+	Paste Fill	Вставити заливку
+	Paste Complete Stroke	Вставити весь штрих
+	Make Symmetry Path	Створити контур симетрії
+	Disable Symmetry Path	Вимкнути контур симетрії
+	Select Custom Color…	Вибрати власний колір…
+	Rename Channel…	Перейменувати канал…
+	Convert to Alpha Channel	Перетворити на альфа-канал
+	Exit Quick Mask	Вийти зі швидкої маски
+	Color Indicates Masked Areas	Колір позначає маскувані ділянки
+	Color Indicates Selected Areas	Колір позначає виділені ділянки
+	✓ Color Indicates Masked Areas	✓ Колір позначає маскувані ділянки
+	✓ Color Indicates Selected Areas	✓ Колір позначає виділені ділянки
+	Up	Угору
+	To	До
+	Shallow	Неглибоко
+	Deep	Глибоко
+	Blend Interior Effects as Group	Змішувати внутрішні ефекти як групу
+	Blend Clipped Layers as Group	Змішувати відсічені шари як групу
+	Transparency Shapes Layer	Прозорість визначає форму шару
+	Layer Mask Hides Effects	Маска шару приховує ефекти
+	Vector Mask Hides Effects	Векторна маска приховує ефекти
+	General Blending	Загальне змішування
+	Nothing to paste: the clipboard holds no image	Нічого вставляти: буфер обміну не містить зображення
+	Preferences saved	Налаштування збережено
+	Invalid panel layout; restored the default dock	Недійсне компонування панелей; відновлено типове розташування
+	Preferences were reset: {error}	Налаштування скинуто: {error}
+	Recovered {name}	Відновлено {name}
+	Couldn't save preferences: {error}. Retrying…	Не вдалося зберегти налаштування: {error}. Повторна спроба…
+	Autosave failed: {error}	Не вдалося виконати автозбереження: {error}
+	Exported presets to {path}	Набори експортовано до {path}
+	Ran script {name}	Виконано скрипт {name}
+	Sent to the printer ({spooler})	Надіслано на принтер ({spooler})
+	Printed to {path}	Надруковано до {path}
+	Exported {path} ({size})	Експортовано {path} ({size})
+	Exported {path}	Експортовано {path}
+	Added swatch {name}	Додано зразок {name}
+	Step {step} ({id}) failed: {error}	Крок {step} ({id}) не вдався: {error}
+	Could not rename the action: {error}	Не вдалося перейменувати дію: {error}
+	Action playback failed: {error}	Не вдалося відтворити дію: {error}
+	Clone source set at {x}, {y}	Джерело клонування встановлено в точці {x}, {y}
+	Color management: {error}	Керування кольором: {error}
+	Opened {url}	Відкрито {url}
+	No custom shape "{name}": pick one in the options bar or Window › Shapes	Немає власної фігури «{name}»: виберіть її на панелі параметрів або в меню Вікно › Фігури
+	Saved a copy as {path}	Копію збережено як {path}
+	Exported contents to {path}	Вміст експортовано до {path}
+	{label} is not available: {reason}	{label} недоступно: {reason}
+	Saved {path}; image assets: {n} in {dir}	Збережено {path}; ресурси зображень: {n} у {dir}
+	{message} (notes: {n}; {warning})	{message} (примітки: {n}; {warning})
+	Preferences can't be saved	Не вдається зберегти налаштування
+	Lienzo keeps retrying; until a save succeeds, preference changes are lost when it closes.	Lienzo повторює спроби; доки збереження не вдасться, зміни налаштувань буде втрачено після закриття.
+	GPU retry scheduled	Заплановано повторну спробу використання GPU
+	Save your work and restart Lienzo to retry GPU acceleration. CPU rendering remains active for this session.	Збережіть роботу та перезапустіть Lienzo, щоб повторити спробу прискорення на GPU. У цьому сеансі й надалі використовується рендеринг на CPU.
+	GPU device was lost; using the CPU renderer.	Пристрій GPU втрачено; використовується рендерер CPU.
+	GPU error; using the CPU renderer.	Помилка GPU; використовується рендерер CPU.
+	Couldn't open {name}: {error}	Не вдалося відкрити {name}: {error}
+	Toggle the Brush Settings panel	Показати або сховати панель «Параметри пензля»
+	New Brush Preset	Новий набір пензля
+	{verb} {mask} {layer}	{verb} {mask} {layer}
+	Unlink	Розірвати зв'язок
+	Link	Зв'язати
+	Commit transform	Застосувати трансформування
+	Cancel transform	Скасувати трансформування
+	Scroll menu up	Прокрутити меню вгору
+	Scroll menu down	Прокрутити меню вниз
+	This layer must be rasterized before proceeding.	Цей шар потрібно растеризувати, перш ніж продовжити.
+	Adwaita (Light)	Adwaita (світла)
+	Adwaita (Dark)	Adwaita (темна)
+	Open Recent is unavailable on the web	Функція «Відкрити нещодавні» недоступна у вебверсії
+	Graphics adapter: {adapter}	Графічний адаптер: {adapter}
+	Backend: {backend} ({type})	Бекенд: {backend} ({type})
+	Driver: {driver}	Драйвер: {driver}
+	GPU backend preference: {backend}	Бажаний бекенд GPU: {backend}
+	Selected at launch: {backend}	Вибрано під час запуску: {backend}
+	Image compositor: {processor}	Композитор зображень: {processor}
+	Fallback: {reason}	Запасний варіант: {reason}
+	This session: {reason}	Цей сеанс: {reason}
+	Window renderer: {renderer}	Рендерер вікна: {renderer}
+	Software adapter	Програмний адаптер
+	Graphics adapter	Графічний адаптер
+	unknown type	невідомий тип
+	Platform: {os} {arch}	Платформа: {os} {arch}
+	previous reading kept; the last re-read failed: {reason}	попереднє зчитування збережено; останнє повторне зчитування не вдалося: {reason}
+	Monitor profile: {profile}	Профіль монітора: {profile}
+	Display profiles: {reason}	Профілі дисплея: {reason}
+	Monitor profile in use on {display}: {profile}	Профіль монітора, що використовується на {display}: {profile}
+	Monitor profile in use: {profile}	Використовуваний профіль монітора: {profile}
+	The canvas is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	Полотно відображається як sRGB. Виберіть профіль монітора в меню Редагування › Параметри кольору.
+	The canvas on {display} is shown as sRGB. Choose a monitor profile in Edit › Color Settings.	Полотно на {display} відображається як sRGB. Виберіть профіль монітора в меню Редагування › Параметри кольору.
+	Display profile not used	Профіль дисплея не використовується
+	Monitor profile on {display} (main window): {profile}	Профіль монітора на {display} (головне вікно): {profile}
+	Monitor profile on {display}: {profile}	Профіль монітора на {display}: {profile}
+	fallback	запасний варіант
+	The document does not have an embedded colour profile. Working space: {working}.	Документ не має вбудованого профілю кольору. Робочий простір: {working}.
+	The document has an embedded colour profile that does not match the working space.\nEmbedded: {embedded}\nWorking: {working}	Документ має вбудований профіль кольору, що не збігається з робочим простором.\nВбудований: {embedded}\nРобочий: {working}
+	Importing {what} from {file}…	Імпорт {what} із {file}…
+@plural	Imported {n} brush from {file}|Imported {n} brushes from {file}	Імпортовано {n} пензель із {file}|Імпортовано {n} пензлі із {file}|Імпортовано {n} пензлів із {file}
+@plural	Imported {n} gradient from {file}|Imported {n} gradients from {file}	Імпортовано {n} градієнт із {file}|Імпортовано {n} градієнти із {file}|Імпортовано {n} градієнтів із {file}
+@plural	Imported {n} pattern from {file}|Imported {n} patterns from {file}	Імпортовано {n} візерунок із {file}|Імпортовано {n} візерунки із {file}|Імпортовано {n} візерунків із {file}
+	Data Set: {name}  ({index}/{total})	Набір даних: {name}  ({index}/{total})
+	(none)	(немає)
+navigator	Zoom	Масштаб
+	Apply {option}: {state}	Застосувати {option}: {state}
+	This adjustment ({key}) is kept as imported and can't be edited yet.	Це коригування ({key}) збережено в імпортованому вигляді й поки що не піддається редагуванню.
+	Join the ArtCraft Discord ({url})	Приєднуйтеся до Discord ArtCraft ({url})
+	{index} of {total}	{index} з {total}
+	{shortcut} assigned.	Призначено {shortcut}.
+	{shortcut} is already in use by {commands} and will be removed from it when you click OK.	{shortcut} уже використовується для {commands} і буде звідти вилучено, коли ви натиснете «OK».
+	auto	авто
+	Breeze Dark	Breeze темна
+	Breeze Light	Breeze світла
+	brushes	пензлі
+	Dark Gray	Темно-сірий
+	Fill Color	Колір заливки
+	gradients	градієнти
+	layer mask	маска шару
+	Lock All	Заблокувати все
+	Lock Image Pixels	Заблокувати пікселі зображення
+	Lock Position	Заблокувати положення
+	Lock Transparent Pixels	Заблокувати прозорі пікселі
+	manual	уручну
+	Medium Gray	Середньо-сірий
+	No Document	Немає документа
+	off	вимк.
+	on	увімк.
+	Shortcut	Комбінація клавіш
+	Show Rulers	Показати лінійки
+	Solarized Dark	Solarized темна
+	Stroke Color	Колір обведення
+	unknown	невідомо
+	Unsaved Changes	Незбережені зміни
+	vector mask	векторна маска
+	Select Layer Under Cursor	Вибрати шар під курсором
+	This Layer:	Цей шар:
+	Main Menu	Головне меню
+	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	Оцінка перевищує 8 ГіБ, а обсяг доступної пам'яті невідомий, тому цьому процесу або вкладці браузера може не вистачити пам'яті. Ви все одно можете спробувати відкрити файл.
+	Twirl Counterclockwise	Закручування проти годинникової стрілки
+	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab зчитує натиск, нахил, обертання та кінець-гумку з драйвера планшета. Перед використанням вимкніть Windows Ink у службовій програмі планшета (наприклад, Wacom Center).

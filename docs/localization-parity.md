@@ -1,6 +1,6 @@
 # Localization parity
 
-> **Last reviewed:** 2026-10-12 · **Last updated:** 2026-11-06 · **Change:** minor (Georgian interface catalog; previously minor: Azerbaijani UI catalog merged with current languages; native review pending; Bosnian UI catalog; previously minor: Swedish, Finnish, Danish and Norwegian Bokmål UI catalogs; previously minor: Arabic UI catalog) · **Target:** Adobe Photoshop 2026
+> **Last reviewed:** 2026-10-12 · **Last updated:** 2026-12-09 · **Change:** minor (29 common languages: Bulgarian catalog, Serbian in Cyrillic, Hebrew plural forms; previously minor: Georgian interface catalog; previously minor: Azerbaijani UI catalog merged with current languages; native review pending; Bosnian UI catalog; previously minor: Swedish, Finnish, Danish and Norwegian Bokmål UI catalogs; previously minor: Arabic UI catalog) · **Target:** Adobe Photoshop 2026
 
 Per-language status of Lienzo's UI. How catalogs work and how to add one:
 [`localization.md`](localization.md). Language notes: [Korean](localization-ko.md), [Spanish](localization-es.md),
@@ -55,7 +55,7 @@ Polish `pl` (3,366), Greek `el` (3,481), Dutch `nl` (3,568), Italian `it` (4,164
 other catalogs translate; reviewed by a native speaker, [notes](localization-it.md)). Hungarian
 `hu` (4,347 rows) is also registered. Georgian `ka` (4,530 rows; every measured key on 2026-10-31;
 Georgian UI fallback font: Noto Sans Georgian, Segoe UI, Sylfaen, SF Georgian, DejaVu Sans; on the web the first served font for `Geor`). Turkish `tr`
-(3,731 rows) also covers every measured key. Serbian `sr` (4,022 rows, Latin script, Ekavian, added 2026-10-12) covers every
+(3,731 rows) also covers every measured key. Serbian `sr` (4,741 rows, Cyrillic script, Ekavian; written in Latin script on 2026-10-12 and converted on 2026-12-09) covers every
 measured key and the union of the other catalogs' dynamic labels; its one/few/many plurals reuse
 the Russian rule. Swedish `sv` (4,552 rows, added 2026-10-28) covers every measured key and the
 other catalogs' dynamic labels; combined from the community catalogs in #5985 and #9536 with one
@@ -67,6 +67,11 @@ concept; none has had a native-speaker review yet. Bosnian `bs` (4,552 rows, Lat
 Ijekavian, added 2026-10-30) covers the same keys; its one/few/other plurals reuse the Russian
 rule, and Cyrillic `bs` locales read it too. It is AI-assisted, shares its wording with
 getnodalia/foundation (nodalia/i18n) `locales/bs/`, and has not had a native-speaker review yet.
+
+Bulgarian `bg` (4,644 rows, added 2026-12-09) and the strings missing from the other catalogs
+complete the 29 languages every Nodalia app offers (see
+[`localization.md`](localization.md#the-29-common-languages)). Hebrew now has CLDR's one / two /
+other plural forms. These additions are AI-written and wait for native-speaker review.
 
 Azerbaijani `az` (Latin script) brings the runtime registry to 29 languages including
 English. Its catalog has 4,606 entries, including the initial dynamic-label key union, current OpenType menus and five frame labels
@@ -99,6 +104,7 @@ engine localization or native review is complete.
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-09 | minor | The 29 common languages: Bulgarian (`bg`) catalog, Serbian converted to Cyrillic, Hebrew one/two/other plurals, legacy `iw`/`in`/`mo` locale codes, the rows the older catalogs still showed in English translated; tests pin the set |
 | 2026-11-06 | minor | Azerbaijani/Turkish UI search, dropdown prefixes and access keys use locale-aware I casing; 4,606 Azerbaijani entries and current menu coverage; native review requested and pending |
 | 2026-11-05 | minor | Preserved Bosnian while merging current main; 29 registered languages, 17 outside the table; Azerbaijani has 4,606 entries, including 29 current OpenType menu keys and checks for all eight command-ID overrides; native review pending |
 | 2026-11-01 | minor | Azerbaijani UI catalog, 4,566 entries; regional tags and one/other plurals; PR narrowed to Azerbaijani, 28 registered languages and 16 outside the table; native review pending; validation limits in the language notes; readiness estimates unchanged |

@@ -173,6 +173,15 @@ mod tests {
             (vec!["nn_NO.UTF-8", "en-US"], "nb"),
             (vec!["is-IS", "no-NO"], "nb"),
             (vec!["ka-GE", "ru-RU"], "ka"),
+            (vec!["bg-BG", "en-US"], "bg"),
+            (vec!["sw-KE", "bg_BG.UTF-8", "ru-RU"], "bg"),
+            (vec!["iw-IL", "en-US"], "he"),
+            (vec!["in_ID.UTF-8", "en-US"], "id"),
+            (vec!["sr-Cyrl-RS", "en-US"], "sr"),
+            (vec!["zh-TW", "zh-CN"], "zh-hant"),
+            (vec!["zh-MO"], "zh-hant"),
+            (vec!["ko-KR", "en-US"], "ko"),
+            (vec!["he-IL", "en-US"], "he"),
             (vec![], "en"),
         ] {
             with_system_tags(&tags, || assert_eq!(system_lang().code(), expected));
