@@ -206,7 +206,7 @@ egui_system_font_provider = { git = "https://github.com/getnodalia/foundation", 
 eframe = { git = "https://github.com/getnodalia/foundation", rev = "64cb31c03120d9f6fcabd7415b039995e0607713" }
 egui_demo_lib = { git = "https://github.com/getnodalia/foundation", rev = "64cb31c03120d9f6fcabd7415b039995e0607713" }
 egui_inspection = { git = "https://github.com/getnodalia/foundation", rev = "64cb31c03120d9f6fcabd7415b039995e0607713" }
-winit = { git = "https://github.com/getnodalia/foundation", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
+winit = { git = "https://github.com/getnodalia/foundation", rev = "d5728d48461bccf671b78aea35bdfeaef6c7ed87" }
 # nodalia-pdf's vendored Hayro trees: consumers patch the same nodalia-libs revision (crates/pdf README).
 hayro = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }
 hayro-syntax = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }
