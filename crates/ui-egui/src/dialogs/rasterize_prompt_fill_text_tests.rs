@@ -66,7 +66,7 @@ fn catalogs_that_had_a_translation_keep_one() {
     let fr = Lang::from_code("fr").expect("French");
     assert_ne!(tr(fr, FILL), FILL, "French still translates the prompt");
     let de = Lang::from_code("de").expect("German");
-    assert_eq!(tr(de, FILL), FILL, "a language without an entry falls back to English");
+    assert_ne!(tr(de, FILL), FILL, "German translates the prompt too");
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/i18n");
     for entry in std::fs::read_dir(&dir).unwrap() {
         let path = entry.unwrap().path();
