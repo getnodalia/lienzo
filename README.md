@@ -95,6 +95,8 @@ Lienzo's is Diego Velázquez, the painter. Provenance and licence are in [`asset
 Lienzo is one of the applications of [Nodalia](https://getnodalia.com), an independent software
 project developed in public by [Daniel Miguel Tejedor](https://danielmigueltejedor.com).
 
+The [Nodalia Development Fund](https://getnodalia.com/sponsor/) supports maintenance, testing and distribution across the suite. Sponsorship is voluntary.
+
 ## License
 
 `MIT OR Apache-2.0`. See [`LICENSE-MIT`](LICENSE-MIT), [`LICENSE-APACHE`](LICENSE-APACHE) and
