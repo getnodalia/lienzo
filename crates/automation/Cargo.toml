@@ -29,7 +29,7 @@ lienzo-engine = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
-rmcp = { version = "3.5", default-features = false, features = ["server", "macros", "transport-io"] }
+rmcp = { version = "3.6", default-features = false, features = ["server", "macros", "transport-io"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "sync", "net", "io-util", "time"] }
 base64 = "0.23"
 schemars = "1"
@@ -51,7 +51,7 @@ lienzo-raw = { workspace = true, features = ["testgen"] }
 # (no multi-gigabyte fixture or global override).
 lienzo-io = { workspace = true, features = ["testgen"] }
 lienzo-psd = { workspace = true, features = ["testgen"] }
-rmcp = { version = "3.5", default-features = false, features = ["client", "server", "macros", "transport-io"] }
+rmcp = { version = "3.6", default-features = false, features = ["client", "server", "macros", "transport-io"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "sync", "net", "io-util", "time"] }
 
 # Reading back an extended attribute the write path should have preserved (#7095).
