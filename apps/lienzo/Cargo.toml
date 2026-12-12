@@ -67,7 +67,7 @@ objc2-foundation = { version = "=0.3.2", default-features = false, features = ["
 objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSApplication", "NSApplicationScripting", "NSEvent", "NSGraphics", "NSResponder", "NSView", "NSWindow"] }
 # The macOS menu bar (mac_menu.rs): a standalone native menu crate (from the tauri-apps org, but
 # not Tauri: no webview, no JS), AppKit menus behind a safe API (no GTK with default features off). Pinned exactly: review the diff before bumping.
-muda = { version = "=0.22.0", default-features = false }
+muda = { version = "=0.22.2", default-features = false }
 # Quit with `terminate:` from the main queue, outside winit's event handler (mac_window.rs).
 # Already in Cargo.lock (winit, objc2-app-kit); pinned exactly to the same version.
 dispatch2 = { version = "=0.3.1", default-features = false, features = ["std"] }
@@ -91,14 +91,14 @@ x11rb = { version = "=0.14.0", default-features = false, features = ["image", "r
 # image/png only. Already in Cargo.lock (arboard's wayland-data-control); pinned exactly.
 wl-clipboard-rs = { version = "=0.9.5", default-features = false }
 # The desktop's global menu (top bar), shared by the Nodalia apps.
-nodalia-global-menu = { git = "https://github.com/getnodalia/nodalia-design", rev = "a1b8db9bbabdfea3767387c6e4f9fe5b8b1d16c9" }
+nodalia-global-menu = { git = "https://github.com/getnodalia/nodalia-design", rev = "83123547f7c1e4709a9dea1fc1d65da97b3ebef3" }
 # Wayland desktop color selection through the existing XDG portal transport.
 zbus = "=6.6.0"
 # Caption button glyphs from the desktop's icon theme (`caption_style.rs`): SVG paths only, no
 # text or images. Already in Cargo.lock (lienzo-io); pinned exactly.
-resvg = { version = "=0.50.0", default-features = false }
+resvg = { version = "=0.51.0", default-features = false }
 # Already used by the portal stack; bounded waits let cancelling close the OS request.
-futures-lite = "=2.6.1"
+futures-lite = "=2.7.0"
 async-io = "=2.6.0"
 # Open the window through Xwayland for a pen on Wayland (`tablet.rs`, #639): eframe doesn't
 # re-export winit's `EventLoopBuilderExtX11`. Already in Cargo.lock (eframe); pinned exactly.
@@ -109,7 +109,7 @@ winit = { version = "=0.30.13", default-features = false, features = ["wayland-c
 # no dependencies of its own. Pinned exactly: review the diff before bumping.
 [target.'cfg(target_os = "windows")'.dependencies]
 # Safe Windows screen-capture bindings; Linux uses the pure-Rust X11 client/portal.
-xcap = "=0.9.10"
+xcap = "=0.10.1"
 winsafe = { version = "=0.0.29", default-features = false, features = ["user"] }
 
 # tests/mac_menu_appkit.rs: reads AppKit's menu bar back and sends it real key events.
