@@ -1,6 +1,7 @@
 use super::options_bar::reveal_focused_control;
 use super::{Align2, Color32, LienzoApp, Pos2, Rect, Sense, Stroke, StrokeKind, Tokens, Tool, c32, icons, json, pos2, vec2};
 use crate::state::ToolbarSide;
+use nodalia_theme::creator::color_pair as pair;
 
 // ----------------------------------------------------------------------------- toolbar
 
@@ -556,22 +557,25 @@ fn chip_metrics(pro: bool) -> (f32, f32) {
 /// Height of the default-colours and swap icons over the chips.
 const CHIP_ICON: f32 = 13.0;
 
-/// Studio themes: round chip diameter and the background chip's vertical offset (points).
-pub(super) const STUDIO_CHIP: (f32, f32) = (30.0, 19.0);
+/// Studio themes: round chip diameter and the background chip's offset (points). The round chips
+/// are the creator suite's (`nodalia_theme::creator::color_pair`), the ones Pluma draws its fill
+/// and stroke with.
+pub(super) const STUDIO_CHIP: (f32, f32) = (pair::CHIP, pair::STEP);
 
-/// Room under the round chips for the Default Colors and Switch Colors buttons.
-const STUDIO_ROW: f32 = 15.0;
+/// How the round chips lie: side by side in two tool columns, stacked in one.
+fn pair_arrangement(wide: bool) -> pair::Arrangement {
+    if wide { pair::Arrangement::Side } else { pair::Arrangement::Stacked }
+}
 
-/// Room above the stacked round chips so Default Colors, at their top-right, clears them.
-const STUDIO_TOP: f32 = 6.0;
+/// The inks the suite's round chips are drawn with, on the toolbar.
+pub(crate) fn pair_inks(t: &Tokens) -> pair::Inks {
+    pair::Inks { ground: t.chrome, rim_light: t.text.gamma_multiply(0.9), rim_dark: t.field_border, ink: t.icon, ink_hot: t.text, hover: t.hover }
+}
 
 /// Height of the colour chips block.
 pub(super) fn chips_height(pro: bool, studio: bool, wide: bool) -> f32 {
-    if studio && wide {
-        return STUDIO_CHIP.0 + STUDIO_ROW;
-    }
     if studio {
-        return STUDIO_TOP + STUDIO_CHIP.0 + STUDIO_CHIP.1 + STUDIO_ROW;
+        return pair::size(pair_arrangement(wide)).y;
     }
     let (chip, step) = chip_metrics(pro);
     CHIP_ICON + 3.0 + chip + step
@@ -591,12 +595,10 @@ pub(super) fn color_chips(app: &mut LienzoApp, ui: &mut egui::Ui, two_columns: b
     let w = column.max(group);
     let (rect, _) = ui.allocate_exact_size(vec2(w, chips_height(t.pro, studio, wide)), Sense::hover());
     let left = (rect.left() + (w - group) / 2.0).round();
-    let (fg, bg) = if wide {
-        let fg = Rect::from_min_size(pos2(left, rect.top()), vec2(chip, chip));
-        (fg, fg.translate(vec2(step, 0.0)))
-    } else if studio {
-        let fg = Rect::from_min_size(pos2(left, rect.top() + STUDIO_TOP), vec2(chip, chip));
-        (fg, fg.translate(vec2(0.0, step)))
+    let round = studio.then(|| pair::layout(rect, pair_arrangement(wide)));
+    let inks = pair_inks(&t);
+    let (fg, bg) = if let Some(l) = round {
+        (l.front, l.back)
     } else {
         let fg = Rect::from_min_size(pos2(left, rect.top() + CHIP_ICON + 3.0), vec2(chip, chip));
         (fg, fg.translate(vec2(step, step)))
@@ -604,16 +606,10 @@ pub(super) fn color_chips(app: &mut LienzoApp, ui: &mut egui::Ui, two_columns: b
     let radius = t.radius_sm.min(3.0);
     let p = ui.painter();
     if studio {
-        let dot = |r: Rect, color: Color32| {
-            p.circle_filled(r.center(), r.width() / 2.0, color);
-            // A light line inside a dark one, so any colour reads against the toolbar.
-            p.circle_stroke(r.center(), r.width() / 2.0 - 0.5, Stroke::new(1.0, t.text.gamma_multiply(0.9)));
-            p.circle_stroke(r.center(), r.width() / 2.0 + 0.5, Stroke::new(1.0, t.field_border));
-        };
-        dot(bg, c32(app.session.tools.background));
+        pair::solid(p, &inks, bg, 0.0, c32(app.session.tools.background));
         // The foreground chip sits on the background one, a toolbar-coloured gap between them.
-        p.circle_filled(fg.center(), fg.width() / 2.0 + 2.0, t.chrome);
-        dot(fg, c32(app.session.tools.foreground));
+        pair::lift(p, &inks, fg);
+        pair::solid(p, &inks, fg, 0.0, c32(app.session.tools.foreground));
     } else {
         let frame = |r: Rect| {
             // A light line inside a dark one, so any colour reads against the toolbar.
@@ -635,21 +631,10 @@ pub(super) fn color_chips(app: &mut LienzoApp, ui: &mut egui::Ui, two_columns: b
         crate::color_picker_ui::open(app, "background");
     }
     // Default Colors at the left, Switch Colors at the right, over the chips.
-    let (dr, sr) = if studio {
-        // Switch Colors is a curve right under the chips, centred on them so its heads touch
-        // them. Default Colors never moves it: at the left edge beside it when the chips lie side
-        // by side, at the block's top-right corner when they are stacked.
-        let (cx, row) = ((fg.center().x + bg.center().x) / 2.0, fg.bottom().max(bg.bottom()) + 3.5);
-        let default = if wide {
-            Rect::from_center_size(pos2(rect.left() + CHIP_ICON / 2.0, row), vec2(CHIP_ICON, CHIP_ICON))
-        } else {
-            // Just high enough that its bottom-left corner clears the foreground chip's outline.
-            let x = rect.right() - CHIP_ICON;
-            let (dx, r) = ((x - fg.center().x).max(0.0), fg.width() / 2.0 + 1.0);
-            let clear = if dx < r { (r * r - dx * dx).sqrt() } else { 0.0 };
-            Rect::from_min_size(pos2(x, fg.center().y - clear - CHIP_ICON), vec2(CHIP_ICON, CHIP_ICON))
-        };
-        (Some(default), Rect::from_center_size(pos2(cx, row), vec2(20.0, 14.0)))
+    let (dr, sr) = if let Some(l) = round {
+        // Switch Colors is a curve right under the chips; Default Colors sits at the left edge
+        // beside it when the chips lie side by side, at the block's top-right corner when stacked.
+        (Some(l.default), l.swap)
     } else {
         let icon = |x: f32| Rect::from_min_size(pos2(x, rect.top()), vec2(CHIP_ICON, CHIP_ICON));
         (Some(icon(left)), icon(left + group - CHIP_ICON))
@@ -664,31 +649,9 @@ pub(super) fn color_chips(app: &mut LienzoApp, ui: &mut egui::Ui, two_columns: b
     }
     let ink = |resp: &egui::Response| if resp.hovered() { t.text } else { t.icon };
     if studio {
-        // Switch Colors: a shallow curve hugging the bottom chip, with a filled head at each end.
-        // It glows on hover instead of getting a button box.
-        let hot = s.hovered();
-        let stroke = Stroke::new(1.5, ink(&s));
-        let (c, rad) = (pos2(sr.center().x, sr.center().y - 5.0), 9.0);
-        let (from, to) = (0.45, std::f32::consts::PI - 0.45);
-        let arc: Vec<_> = (0..=12)
-            .map(|i| {
-                let a = from + (to - from) * i as f32 / 12.0;
-                c + vec2(rad * a.cos(), rad * a.sin())
-            })
-            .collect();
-        if hot {
-            p.add(egui::Shape::line(arc.clone(), Stroke::new(5.0, t.text.gamma_multiply(0.18))));
-        }
-        let ends = [(arc[0], from, -1.0_f32), (arc[arc.len() - 1], to, 1.0)];
-        p.add(egui::Shape::line(arc, stroke));
-        // Each head points along the curve, away from its middle.
-        for (end, a, sign) in ends {
-            let dir = vec2(-a.sin(), a.cos()) * sign;
-            let side = vec2(-dir.y, dir.x);
-            let tip = end + dir * 2.5;
-            let base = tip - dir * 5.0;
-            p.add(egui::Shape::convex_polygon(vec![tip, base + side * 3.0, base - side * 3.0], ink(&s), Stroke::NONE));
-        }
+        // Switch Colors: the suite's shallow curve hugging the bottom chip. It glows on hover
+        // instead of getting a button box.
+        pair::swap_curve(p, &inks, sr, s.hovered());
     } else {
         // Switch Colors: the compact clockwise bend has left- and down-pointing heads.
         // swap_arrow.rs owns its geometry and the pixel-level render regression test.
@@ -699,14 +662,7 @@ pub(super) fn color_chips(app: &mut LienzoApp, ui: &mut egui::Ui, two_columns: b
         let small = 7.0;
         let (b, w) = (Rect::from_min_size(dr.min + vec2(1.0, 1.0), vec2(small, small)), Rect::from_min_size(dr.min + vec2(5.0, 5.0), vec2(small, small)));
         if studio {
-            if d.hovered() {
-                p.circle_filled(dr.center(), CHIP_ICON / 2.0 + 3.0, t.hover);
-            }
-            p.circle_filled(w.center(), small / 2.0, Color32::WHITE);
-            p.circle_stroke(w.center(), small / 2.0 - 0.5, Stroke::new(1.0, ink(d)));
-            p.circle_filled(b.center(), small / 2.0 + 1.0, t.chrome);
-            p.circle_filled(b.center(), small / 2.0, Color32::BLACK);
-            p.circle_stroke(b.center(), small / 2.0 - 0.5, Stroke::new(1.0, ink(d)));
+            pair::default_dots(p, &inks, dr, d.hovered(), Color32::BLACK, Color32::WHITE);
         } else {
             p.rect_filled(w, 1.0, Color32::WHITE);
             p.rect_stroke(w, 1.0, Stroke::new(1.0, ink(d)), StrokeKind::Inside);
@@ -732,5 +688,26 @@ pub(super) fn color_chips(app: &mut LienzoApp, ui: &mut egui::Ui, two_columns: b
 fn chip_command(app: &mut LienzoApp, id: &str) {
     if app.run(id, json!({})).is_ok() {
         crate::type_tool::foreground_changed(app);
+    }
+}
+
+#[cfg(test)]
+mod round_chip_tests {
+    use super::*;
+
+    /// The round chips are the creator suite's: their block is as high as the shared pair, in one
+    /// tool column and in two, and their rims and gap take the toolbar's own colours.
+    #[test]
+    fn round_chips_take_the_suites_measures_and_the_toolbars_colours() {
+        assert_eq!(STUDIO_CHIP, (pair::CHIP, pair::STEP));
+        assert_eq!(chips_height(false, true, false), pair::size(pair::Arrangement::Stacked).y);
+        assert_eq!(chips_height(false, true, true), pair::size(pair::Arrangement::Side).y);
+        for kind in [crate::theme::ThemeKind::StudioLight, crate::theme::ThemeKind::Pro] {
+            let t = Tokens::for_kind(kind);
+            let inks = pair_inks(&t);
+            assert_eq!(inks.ground, t.chrome);
+            assert_eq!(inks.rim_dark, t.field_border);
+            assert_ne!(inks.rim_light, inks.rim_dark);
+        }
     }
 }

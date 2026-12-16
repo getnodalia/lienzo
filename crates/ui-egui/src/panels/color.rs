@@ -1,3 +1,5 @@
+use nodalia_theme::creator::color_pair as pair;
+
 use super::{Color32, LienzoApp, Rect, RichText, Sense, Stroke, StrokeKind, Tokens, c32, pos2, theme, vec2, widgets};
 
 /// The Color panel's foreground and background chips. A click picks the colour the field edits,
@@ -9,15 +11,24 @@ pub(crate) fn field_chips(app: &mut LienzoApp, ui: &mut egui::Ui, chips: Rect) {
     let frame = Stroke::new(1.0, t.text_dim);
     let bg_active = app.ui.color_panel.background;
     let p = ui.painter();
-    p.rect_filled(bgr, 2.0, c32(app.session.tools.background));
-    p.rect_stroke(bgr, 2.0, Stroke::new(1.0, t.field_border), StrokeKind::Outside);
-    if bg_active {
-        p.rect_stroke(bgr.expand(2.0), 2.0, frame, StrokeKind::Outside);
-    }
-    p.rect_filled(fgr, 2.0, c32(app.session.tools.foreground));
-    p.rect_stroke(fgr, 2.0, Stroke::new(1.0, Color32::from_gray(210)), StrokeKind::Outside);
-    if !bg_active {
-        p.rect_stroke(fgr.expand(2.0), 2.0, frame, StrokeKind::Outside);
+    if t.round_chips {
+        // The suite's round chips, as at the foot of the toolbar; a line rounds the one edited.
+        let inks = pair::Inks { ground: t.card, ..super::toolbar::pair_inks(&t) };
+        let l = pair::diagonal(Rect::from_min_size(chips.min + vec2(3.0, 3.0), vec2(32.0, 32.0)), 22.0);
+        let (fg, bg) = (c32(app.session.tools.foreground), c32(app.session.tools.background));
+        if bg_active {
+            pair::solid(p, &inks, l.front, 0.0, fg);
+            pair::lift(p, &inks, l.back);
+            pair::solid(p, &inks, l.back, 0.0, bg);
+            pair::focus(p, &inks, l.back);
+        } else {
+            pair::solid(p, &inks, l.back, 0.0, bg);
+            pair::lift(p, &inks, l.front);
+            pair::solid(p, &inks, l.front, 0.0, fg);
+            pair::focus(p, &inks, l.front);
+        }
+    } else {
+        square_field_chips(p, &t, bgr, fgr, frame, bg_active, c32(app.session.tools.foreground), c32(app.session.tools.background));
     }
     // The foreground is on top, so it takes the clicks where the two overlap.
     let bg_resp = ui.interact(bgr, ui.scope_id().with("field-bg"), Sense::click());
@@ -26,6 +37,21 @@ pub(crate) fn field_chips(app: &mut LienzoApp, ui: &mut egui::Ui, chips: Rect) {
     app.ui.color_panel.background = picked;
     if fg_resp.double_clicked() || bg_resp.double_clicked() {
         crate::color_picker_ui::open(app, if picked { "background" } else { "foreground" });
+    }
+}
+
+/// The Color panel's chips in the themes that keep square ones.
+#[allow(clippy::too_many_arguments)]
+fn square_field_chips(p: &egui::Painter, t: &Tokens, bgr: Rect, fgr: Rect, frame: Stroke, bg_active: bool, fg: Color32, bg: Color32) {
+    p.rect_filled(bgr, 2.0, bg);
+    p.rect_stroke(bgr, 2.0, Stroke::new(1.0, t.field_border), StrokeKind::Outside);
+    if bg_active {
+        p.rect_stroke(bgr.expand(2.0), 2.0, frame, StrokeKind::Outside);
+    }
+    p.rect_filled(fgr, 2.0, fg);
+    p.rect_stroke(fgr, 2.0, Stroke::new(1.0, Color32::from_gray(210)), StrokeKind::Outside);
+    if !bg_active {
+        p.rect_stroke(fgr.expand(2.0), 2.0, frame, StrokeKind::Outside);
     }
 }
 
