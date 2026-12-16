@@ -189,7 +189,7 @@ fn button_impl_h(ui: &mut Ui, label: &str, min_width: f32, height: Option<f32>, 
         ui.painter().rect_stroke(rect.expand(2.0), r, Stroke::new(2.0, t.accent), StrokeKind::Outside);
     }
     if t.pro {
-        // Spectrum buttons: fully rounded; primary = filled accent, secondary = outline.
+        // Fully rounded buttons: primary = filled accent, secondary = a fill a shade off the panel.
         let down = resp.is_pointer_button_down_on();
         let r = h / 2.0;
         if primary {
@@ -202,10 +202,17 @@ fn button_impl_h(ui: &mut Ui, label: &str, min_width: f32, height: Option<f32>, 
             };
             ui.painter().rect_filled(rect, r, fill);
         } else {
-            if resp.hovered() || down {
-                ui.painter().rect_filled(rect, r, t.hover);
-            }
-            ui.painter().rect_stroke(rect, r, Stroke::new(1.5, if resp.hovered() { t.text } else { t.text_dim }), StrokeKind::Inside);
+            ui.painter().rect_filled(
+                rect,
+                r,
+                if down {
+                    t.pressed
+                } else if resp.hovered() {
+                    t.hover
+                } else {
+                    t.field
+                },
+            );
         }
         ui.painter().galley(rect.center() - galley.size() / 2.0, galley, fg);
         return resp;
@@ -217,10 +224,8 @@ fn button_impl_h(ui: &mut Ui, label: &str, min_width: f32, height: Option<f32>, 
     } else {
         bg
     };
+    // No outline (Classic's bevel is drawn by `surface`): the fill shows the button.
     surface(ui, rect, fill, !resp.is_pointer_button_down_on());
-    if !t.bevel && !primary {
-        ui.painter().rect_stroke(rect, t.radius_sm, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
-    }
     ui.painter().galley(rect.center() - galley.size() / 2.0, galley, fg);
     resp
 }

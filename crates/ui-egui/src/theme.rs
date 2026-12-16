@@ -1022,7 +1022,9 @@ fn nodalia_tokens(kind: ThemeKind, mode: nodalia_theme::Mode) -> Tokens {
         dock: ndl(p.surface_window),
         card: ndl(p.surface_panel),
         card_border: ndl(p.surface_panel),
-        field: ndl(p.control_field_bg),
+        // Controls have no outline, so their fill must differ from the island they sit on: where
+        // the palette's field colour is the island's, they take the control fill.
+        field: if p.control_field_bg == p.surface_panel { ndl(p.control_bg) } else { ndl(p.control_field_bg) },
         field_border: ndl(p.border_subtle),
         hover: ndl(p.control_bg_hover),
         pressed: ndl(p.control_bg_pressed),
@@ -1274,15 +1276,12 @@ pub fn apply(ctx: &egui::Context, kind: ThemeKind) {
     w.noninteractive.bg_stroke = Stroke::new(1.0, t.separator);
     w.noninteractive.fg_stroke = Stroke::new(1.0, t.text_dim);
     w.noninteractive.corner_radius = r;
-    for (wv, bg, stroke) in [
-        (&mut w.inactive, t.field, t.field_border),
-        (&mut w.hovered, t.hover, t.field_border),
-        (&mut w.active, t.pressed, t.accent_border),
-        (&mut w.open, t.hover, t.field_border),
-    ] {
+    for (wv, bg) in [(&mut w.inactive, t.field), (&mut w.hovered, t.hover), (&mut w.active, t.pressed), (&mut w.open, t.hover)] {
         wv.bg_fill = bg;
         wv.weak_bg_fill = bg;
-        wv.bg_stroke = if t.bevel { Stroke::new(1.0, Color32::from_gray(64)) } else { Stroke::new(1.0, stroke) };
+        // Only Classic outlines its controls (its bevels); elsewhere the fill alone, a shade off
+        // the panel, shows a control.
+        wv.bg_stroke = if t.bevel { Stroke::new(1.0, Color32::from_gray(64)) } else { Stroke::NONE };
         wv.fg_stroke = Stroke::new(1.0, t.text);
         wv.corner_radius = r;
         wv.expansion = 0.0;
