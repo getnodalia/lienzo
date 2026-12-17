@@ -30,7 +30,7 @@ The toolbar's foreground and background colour chips follow the `Tokens::round_c
 - **Colours and radii come from tokens.** Read them with `Tokens::get(ctx)`; never hard-code a colour in a widget.
 - **Shared widgets live in `widgets.rs`:** `card` (panel group; Pro renders a Photoshop tab strip), `value_field`, `slider`/`slider_row`, `toggle`/`checkbox`, `primary_button`/`secondary_button`, `dropdown` (with a chevron icon), `hairline`/`vline`, `elided_label`.
 - **A label never overflows its row.** Wrap by default. Beside a fixed-width control, or anywhere the row cannot reflow, use `widgets::elided_label(ui, text, max_w)`: a longer translation shrinks with `…` and shows the full string on hover instead of running over its neighbours (#3580). A *redundant* caption may be dropped on a narrow dock where its control already carries the meaning (e.g. the Layers lock icons); an *essential* one elides. This mirrors Photoshop: a fixed layout with elision and tooltips, not per-locale reflow.
-- **Icons:** Lucide SVGs in `assets/icons` (ISC licence), embedded via `icon_data.rs`. Regenerate that file when you add icons.
+- **Icons:** Nodalia Design's shared icons (`nodalia_theme::icons`), named in the `NDL` table in `crates/ui-egui/src/icons.rs`, so every Creator app draws the same shapes. The icons NDL does not have yet are SVGs in `assets/icons`, embedded via `icon_data.rs`.
 - **Fonts:** Inter (UI) and JetBrains Mono (numbers), both OFL. Named families `medium` and `semibold` are available via `theme::medium()` and `theme::semibold()`.
 - **Photoshop layout grammar (Pro):**
   - Essentials dock order: Color | Swatches, then Properties | Adjustments, then Layers | Channels | Paths (Layers fills the remaining height).
@@ -41,13 +41,7 @@ The toolbar's foreground and background colour chips follow the `Tokens::round_c
 
 ## Adding icons
 
-```sh
-curl -sfL -o assets/icons/<name>.svg https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/<name>.svg
-# regenerate the embedded table
-{ printf '%s\n' '//! Lucide icons (ISC licence), embedded and tinted at runtime.' '' 'pub static ICONS: &[(&str, &[u8])] = &['; \
-  for f in assets/icons/*.svg; do n=$(basename $f .svg); echo "    (\"$n\", include_bytes!(\"../../../assets/icons/$n.svg\")),"; done; echo '];'; } \
-  > crates/ui-egui/src/icon_data.rs
-```
+Use an icon from Nodalia Design first: add a row to the `NDL` table (kept sorted) with the name Lienzo's code uses and NDL's name. If NDL has no such icon, propose it in getnodalia/nodalia-design. Until it exists there, add the SVG to `assets/icons` with a row in `ATTRIBUTION.md` and an entry in `crates/ui-egui/src/icon_data.rs`.
 
 ## Interaction models (match Photoshop CC)
 

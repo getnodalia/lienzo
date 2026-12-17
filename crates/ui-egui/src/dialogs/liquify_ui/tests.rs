@@ -208,7 +208,7 @@ fn the_tool_strip_has_no_twirl_counterclockwise() {
     assert!(LiquifyTool::ALL.contains(&LiquifyTool::TwirlCw));
     for t in LiquifyTool::ALL {
         assert_ne!(tl!(t.label()), tl!("Twirl Counterclockwise"), "{t:?}");
-        let svg = crate::icon_data::ICONS.iter().any(|(n, _)| *n == tool_icon(t));
+        let svg = crate::icons::exists(tool_icon(t));
         assert!(svg, "{t:?}: {}", tool_icon(t));
     }
     assert_eq!(shortcut(LiquifyTool::TwirlCw), "C");

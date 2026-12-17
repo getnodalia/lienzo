@@ -1,4 +1,5 @@
-//! Icon rendering. SVGs are embedded (see `icon_data.rs`), recoloured to white, rasterized by the
+//! Icon rendering. Most icons are Nodalia Design's (see [`NDL`]); the rest are embedded SVGs (see
+//! `icon_data.rs`). All are recoloured to white, rasterized by the
 //! egui_extras SVG loader at the exact on-screen pixel size (crisp at any DPI), and tinted per use.
 //!
 //! (History: the first shell used Unicode glyphs; half of them rendered as tofu boxes because the
@@ -7,6 +8,7 @@
 use std::sync::OnceLock;
 
 use egui::{Color32, Rect, Response, Sense, Vec2};
+use nodalia_theme::icons as ndl;
 use nodalia_ui::buttons::{ButtonVisuals, IconButton, IconButtonStyle};
 use nodalia_ui::icons::{SvgIconSet, SvgStyle};
 
@@ -14,9 +16,156 @@ use crate::icon_data::ICONS;
 use crate::state::Tool;
 use crate::theme::Tokens;
 
+/// The icons Nodalia Design draws, sorted by the name Lienzo's code uses, with NDL's name for
+/// each. The Creator suite shares these shapes; the icons left in `icon_data.rs` are the ones
+/// NDL does not have yet.
+pub(crate) static NDL: &[(&str, &str)] = &[
+    ("adjustment-layer", "contrast"),
+    ("align-center", "align-center"),
+    ("align-edge-bottom", "align-objects-bottom"),
+    ("align-edge-hcenter", "align-objects-center"),
+    ("align-edge-left", "align-objects-left"),
+    ("align-edge-right", "align-objects-right"),
+    ("align-edge-top", "align-objects-top"),
+    ("align-edge-vcenter", "align-objects-middle"),
+    ("align-justify", "align-justify"),
+    ("align-left", "align-left"),
+    ("align-right", "align-right"),
+    ("app-window", "window"),
+    ("arrow-left-right", "arrows-horizontal"),
+    ("artboard", "artboard"),
+    ("ban", "none"),
+    ("blend", "blend"),
+    ("brush", "brush"),
+    ("check", "check"),
+    ("chevron-down", "chevron-down"),
+    ("chevron-left", "chevron-left"),
+    ("chevron-right", "chevron-right"),
+    ("chevron-up", "chevron-up"),
+    ("chevrons-left", "chevrons-left"),
+    ("chevrons-right", "chevrons-right"),
+    ("circle", "shape-ellipse"),
+    ("circle-dot", "radio"),
+    ("clock", "clock"),
+    ("cloud", "cloud"),
+    ("compass", "rotate-view"),
+    ("contrast", "contrast"),
+    ("copy", "copy"),
+    ("crop", "crop"),
+    ("diamond", "diamond"),
+    ("distribute-bottom", "distribute-bottom"),
+    ("distribute-hcenter", "distribute-hcenter"),
+    ("distribute-horizontal", "distribute"),
+    ("distribute-left", "distribute-left"),
+    ("distribute-right", "distribute-right"),
+    ("distribute-top", "distribute-top"),
+    ("distribute-vcenter", "distribute-vcenter"),
+    ("distribute-vertical", "distribute-vertical"),
+    ("droplet", "droplet"),
+    ("ellipsis", "more-horizontal"),
+    ("eraser", "eraser"),
+    ("eye", "view"),
+    ("eye-off", "eye-off"),
+    ("file", "file"),
+    ("file-plus", "new"),
+    ("folder", "folder"),
+    ("folder-open", "open"),
+    ("folder-plus", "folder-plus"),
+    ("gauge", "speed"),
+    ("grid-2x2", "grid-view"),
+    ("grid-3x3", "grid"),
+    ("house", "home"),
+    ("image", "image"),
+    ("info", "info"),
+    ("lasso", "lasso"),
+    ("layers", "layers"),
+    ("link", "link"),
+    ("link-2", "link"),
+    ("lock", "lock"),
+    ("lock-open", "unlock"),
+    ("maximize-2", "fullscreen"),
+    ("message-square", "comment"),
+    ("minus", "minus"),
+    ("monitor", "monitor"),
+    ("moon", "moon"),
+    ("move", "move"),
+    ("ndl-info", "info"),
+    ("ndl-keyboard", "keyboard"),
+    ("ndl-log-out", "log-out"),
+    ("ndl-menu", "menu"),
+    ("palette", "palette"),
+    ("panel-left", "sidebar"),
+    ("panel-right", "panel-right"),
+    ("panels-top-left", "layout"),
+    ("path-op-combine", "pathfinder-unite"),
+    ("path-op-exclude", "pathfinder-exclude"),
+    ("path-op-intersect", "pathfinder-intersect"),
+    ("path-op-merge", "pathfinder-merge"),
+    ("path-op-subtract", "pathfinder-minus-front"),
+    ("pause", "pause"),
+    ("pencil", "pencil"),
+    ("pentagon", "polygon"),
+    ("pin", "pin"),
+    ("play", "play"),
+    ("plus", "plus"),
+    ("rectangle-horizontal", "shape-rectangle"),
+    ("redo-2", "redo"),
+    ("rotate-ccw", "rotate-ccw"),
+    ("rotate-cw", "rotate"),
+    ("ruler", "ruler"),
+    ("scaling", "scale"),
+    ("scissors", "cut"),
+    ("search", "search"),
+    ("settings", "settings"),
+    ("sparkles", "sparkle"),
+    ("spline", "spline"),
+    ("square", "square"),
+    ("square-dashed", "marquee"),
+    ("square-dashed-mouse-pointer", "select-objects"),
+    ("square-plus", "new-item"),
+    ("squares-subtract", "pathfinder-minus-front"),
+    ("stamp", "stamp"),
+    ("star", "star"),
+    ("star-filled", "star"),
+    ("sun", "sun"),
+    ("swatch-book", "swatches"),
+    ("trash", "delete"),
+    ("triangle", "triangle"),
+    ("triangle-alert", "warning"),
+    ("type", "text"),
+    ("undo-2", "undo"),
+    ("unlink", "unlink"),
+    ("wand-sparkles", "magic-wand"),
+    ("x", "close"),
+    ("zoom-in", "zoom"),
+];
+
+/// Icons that stay outlines in NDL's bold style, because a filled twin tells them apart
+/// (`star` beside `star-filled`).
+const OUTLINED: &[&str] = &["star"];
+
+/// A standalone SVG of an NDL icon at the bold stroke. `outlined` keeps the regular body.
+fn ndl_svg(icon: &ndl::Icon, outlined: bool) -> String {
+    let body = if outlined { icon.body } else { icon.bold_body() };
+    format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"{}\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{}</svg>",
+        ndl::BOLD_STROKE,
+        body.concat()
+    )
+}
+
 fn white_icons() -> &'static SvgIconSet {
     static MAP: OnceLock<SvgIconSet> = OnceLock::new();
-    MAP.get_or_init(|| SvgIconSet::new(ICONS, SvgStyle { current_color: "#ffffff", stroke_width: Some("2.25") }, "bytes://icons/", "square"))
+    MAP.get_or_init(|| {
+        // Built once for the life of the app; the set keeps borrowed bytes, so they are leaked.
+        let mut icons: Vec<(&'static str, &'static [u8])> = ICONS.to_vec();
+        icons.extend(NDL.iter().filter_map(|(name, ndl_name)| {
+            let icon = ndl::get(ndl_name)?;
+            let bytes: &'static [u8] = Box::leak(ndl_svg(icon, OUTLINED.contains(name)).into_bytes().into_boxed_slice());
+            Some((*name, bytes))
+        }));
+        SvgIconSet::new(Box::leak(icons.into_boxed_slice()), SvgStyle { current_color: "#ffffff", stroke_width: Some("2.25") }, "bytes://icons/", "square")
+    })
 }
 
 pub fn exists(name: &str) -> bool {
@@ -367,7 +516,7 @@ mod tests {
     fn shared_catalog_preserves_existing_icons() {
         // Characterize the pre-extraction loader across every real asset. The UI's tint,
         // stroke weight and cache keys must survive shared-crate upgrades unchanged.
-        assert!(ICONS.len() >= 60);
+        assert!(ICONS.len() >= 40);
         for (name, original) in ICONS {
             let expected = String::from_utf8_lossy(original).replace("currentColor", "#ffffff").replace("stroke-width=\"2\"", "stroke-width=\"2.25\"");
             let egui::ImageSource::Bytes { uri, bytes } = white_icons().source(name) else { panic!("expected SVG bytes") };
@@ -375,6 +524,27 @@ mod tests {
             assert_eq!(bytes.as_ref(), expected.as_bytes(), "{name}");
             assert!(!std::str::from_utf8(&bytes).unwrap().contains("currentColor"), "{name}");
         }
+    }
+
+    #[test]
+    fn nodalia_design_draws_every_icon_it_is_asked_for() {
+        assert!(NDL.windows(2).all(|w| w[0].0 < w[1].0), "NDL is sorted and unique");
+        for (name, ndl_name) in NDL {
+            let icon = ndl::get(ndl_name).unwrap_or_else(|| panic!("{name}: NDL has no {ndl_name}"));
+            assert!(!ICONS.iter().any(|(own, _)| own == name), "{name} is drawn twice");
+            let egui::ImageSource::Bytes { bytes, .. } = white_icons().source(name) else { panic!("expected SVG bytes") };
+            let svg = std::str::from_utf8(&bytes).unwrap();
+            let body = if OUTLINED.contains(name) { icon.body } else { icon.bold_body() };
+            assert!(body.iter().all(|part| svg.contains(part.replace("currentColor", "#ffffff").as_str())), "{name}");
+            assert!(svg.contains("stroke-width=\"2.25\"") && !svg.contains("currentColor"), "{name}");
+            assert!(ink(name, 24).iter().filter(|on| **on).count() > 12, "{name} draws nothing");
+        }
+    }
+
+    #[test]
+    fn a_favourite_star_differs_from_an_empty_one() {
+        let count = |name| ink(name, 48).iter().filter(|on| **on).count();
+        assert!(count("star-filled") > count("star") + 100, "the filled star covers more than the outline: {} against {}", count("star-filled"), count("star"));
     }
 
     /// #10656: a misspelt footer glyph would silently draw the fallback square.
