@@ -15,14 +15,6 @@ on:
   # Also on every change to the app, like the other Nodalia apps' macOS builds: artifacts only.
   push:
     branches: [nodalia]
-  pull_request:
-    paths:
-      - "apps/**"
-      - "crates/**"
-      - "assets/**"
-      - "packaging/macos/**"
-      - "Cargo.lock"
-      - ".github/workflows/release-macos.yml"
   workflow_dispatch:
     inputs:
       tag:
