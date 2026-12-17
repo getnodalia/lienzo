@@ -1,7 +1,6 @@
 //! Icons embedded and tinted at runtime; sources and licences are listed in `ATTRIBUTION.md`.
 
 pub static ICONS: &[(&str, &[u8])] = &[
-    ("bandage", include_bytes!("../../../assets/icons/bandage.svg")),
     ("bandage-sparkle", include_bytes!("../../../assets/icons/bandage-sparkle.svg")),
     ("brush-replace", include_bytes!("../../../assets/icons/brush-replace.svg")),
     ("brush-cleaning", include_bytes!("../../../assets/icons/brush-cleaning.svg")),
@@ -17,33 +16,17 @@ pub static ICONS: &[(&str, &[u8])] = &[
     ("crop-overlay-thirds", include_bytes!("../../../assets/icons/crop-overlay-thirds.svg")),
     ("crop-overlay-triangle", include_bytes!("../../../assets/icons/crop-overlay-triangle.svg")),
     ("direct-select", include_bytes!("../../../assets/icons/direct-select.svg")),
-    // Original: a dashed horizontal ellipse (Elliptical Marquee), on Lucide's grid and stroke.
-    ("ellipse-dashed", include_bytes!("../../../assets/icons/ellipse-dashed.svg")),
-    // Derived from Lucide's eraser (ISC): with a sparkle (Magic Eraser) / a transparency grid (Background Eraser).
-    ("eraser-background", include_bytes!("../../../assets/icons/eraser-background.svg")),
-    ("eraser-magic", include_bytes!("../../../assets/icons/eraser-magic.svg")),
-    ("flame", include_bytes!("../../../assets/icons/flame.svg")),
-    ("frame-placeholder", include_bytes!("../../../assets/icons/frame-placeholder.svg")),
     // Lienzo original: the Gradient tool glyph (a rectangle filled with a linear ramp).
     ("gradient", include_bytes!("../../../assets/icons/gradient.svg")),
-    ("hand", include_bytes!("../../../assets/icons/hand.svg")),
-    ("history-brush", include_bytes!("../../../assets/icons/history-brush.svg")),
     ("lasso-magnetic", include_bytes!("../../../assets/icons/lasso-magnetic.svg")),
     ("lasso-select", include_bytes!("../../../assets/icons/lasso-select.svg")),
     ("layer-mask", include_bytes!("../../../assets/icons/layer-mask.svg")),
     ("lollipop", include_bytes!("../../../assets/icons/lollipop.svg")),
-    // Lienzo originals: the Single Row / Single Column Marquee glyphs.
-    ("marquee-column", include_bytes!("../../../assets/icons/marquee-column.svg")),
-    ("marquee-row", include_bytes!("../../../assets/icons/marquee-row.svg")),
     ("navigation", include_bytes!("../../../assets/icons/navigation.svg")),
     ("painting-symmetry", include_bytes!("../../../assets/icons/painting-symmetry.svg")),
     ("path-op-new-layer", include_bytes!("../../../assets/icons/path-op-new-layer.svg")),
     ("pen-freeform", include_bytes!("../../../assets/icons/pen-freeform.svg")),
-    ("perspective-crop", include_bytes!("../../../assets/icons/perspective-crop.svg")),
-    ("pointer", include_bytes!("../../../assets/icons/pointer.svg")),
-    ("quick-selection", include_bytes!("../../../assets/icons/quick-selection.svg")),
     ("rectangle-vertical", include_bytes!("../../../assets/icons/rectangle-vertical.svg")),
-    ("sampler", include_bytes!("../../../assets/icons/sampler.svg")),
     ("scan", include_bytes!("../../../assets/icons/scan.svg")),
     ("scan-line", include_bytes!("../../../assets/icons/scan-line.svg")),
     ("slash", include_bytes!("../../../assets/icons/slash.svg")),
@@ -63,7 +46,6 @@ pub static ICONS: &[(&str, &[u8])] = &[
     ("toggle-left", include_bytes!("../../../assets/icons/toggle-left.svg")),
     ("toggle-right", include_bytes!("../../../assets/icons/toggle-right.svg")),
     ("triangle-right", include_bytes!("../../../assets/icons/triangle-right.svg")),
-    ("type-mask", include_bytes!("../../../assets/icons/type-mask.svg")),
     ("type-mask-vertical", include_bytes!("../../../assets/icons/type-mask-vertical.svg")),
     ("vertical-align-bottom", include_bytes!("../../../assets/icons/vertical-align-bottom.svg")),
     ("vertical-align-middle", include_bytes!("../../../assets/icons/vertical-align-middle.svg")),
