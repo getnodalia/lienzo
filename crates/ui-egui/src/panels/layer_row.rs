@@ -396,10 +396,11 @@ fn eye_column(app: &mut LienzoApp, ui: &mut egui::Ui, l: &Layer, row: RowSel, re
     // The whole eye column takes drags too (so a drag starting on it never reorders the row): dragging down
     // the eyes gives every row swept over the visibility the first eye toggled to (#8467).
     let eye_resp = ui.interact(eye_cell, ui.scope_id().with(("eye", l.id.0)), Sense::click_and_drag());
-    // A hidden layer's eye box is left empty (still clickable; the whole column takes the click, #8467).
-    if l.visible {
+    // In the Nodalia themes a hidden layer shows a crossed eye in the faint ink, so the box never
+    // reads as broken; the Pro themes leave it empty (#1662). The whole column takes the click (#8467).
+    if let Some((eye_icon, eye_tint)) = eye_glyph(l.visible, t.pro, t.layer_label_icon(l.label), t.text_faint) {
         // Centre the drawing in the column while preserving the visibility hit area.
-        icons::paint(ui, eye_cell, "eye", 15.0, t.layer_label_icon(l.label));
+        icons::paint(ui, eye_cell, eye_icon, 15.0, eye_tint);
     }
     eye_sweep(ctx, l, rect, &eye_resp, actions);
     if eye_resp.clicked() {
@@ -676,4 +677,14 @@ fn draw_layer_thumb(app: &mut LienzoApp, ctx: &egui::Context, ui: &egui::Ui, doc
     };
     p.rect_stroke(rect, CornerRadius::same(if t.pro { 0 } else { 5 }), stroke, StrokeKind::Outside);
     crate::smart_ui::thumb_badge(ui, l, rect);
+}
+
+/// The glyph and ink of a visibility box: the eye in `ink` when the item shows; when it is
+/// hidden, a crossed eye in the faint ink, or nothing in the Pro themes (`pro`).
+pub(crate) fn eye_glyph(visible: bool, pro: bool, ink: Color32, faint: Color32) -> Option<(&'static str, Color32)> {
+    match (visible, pro) {
+        (true, _) => Some(("eye", ink)),
+        (false, false) => Some(("eye-off", faint)),
+        (false, true) => None,
+    }
 }
