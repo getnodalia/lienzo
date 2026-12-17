@@ -4982,7 +4982,7 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=a5c1157516103ab3a58f38e70cfa5da1b8b03a8e#a5c1157516103ab3a58f38e70cfa5da1b8b03a8e"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=8a5e24abbf8342c33834726829392159fb416ac1#8a5e24abbf8342c33834726829392159fb416ac1"
 dependencies = [
  "egui",
 ]
@@ -7894,7 +7894,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.59.0",
