@@ -166,3 +166,7 @@ Lienzo owns its CI. The gate, FreeBSD, Nix, packaging-lint and AGENTS.md checks 
 getnodalia/foundation's reusable workflows pinned by commit; the release and test jobs run here.
 Keep CI changes in their own PR unless a change cannot work without them, and pin every action to
 a commit SHA.
+
+## Parity and superiority directive
+
+This repository follows Foundation's [parity and superiority directive](https://github.com/getnodalia/foundation/blob/main/standards/parity-directive.md): a pull request that implements, fixes or validates a feature updates the matching rows of this repository's parity matrix in the same PR ([schema](https://github.com/getnodalia/foundation/blob/main/standards/parity-matrix-schema.md)). The matrix in this repository is the source of truth.
