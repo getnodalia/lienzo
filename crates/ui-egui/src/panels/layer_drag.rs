@@ -360,9 +360,9 @@ pub(super) fn effect_rows(app: &mut LienzoApp, ui: &mut egui::Ui, l: &Layer, dep
         }
         // Nested under the layer's eye column so an effect does not read as its own layer (#4572).
         let eye = Rect::from_min_size(pos2(rect.left() + 36.0, rect.center().y - 9.0), vec2(18.0, 18.0));
-        // A hidden effect's eye box is left empty (still clickable), like a hidden layer's.
-        if on {
-            icons::paint(ui, eye, "eye", 12.0, t.icon);
+        // A hidden effect's eye box is drawn like a hidden layer's (still clickable).
+        if let Some((icon, tint)) = super::layer_row::eye_glyph(on, t.pro, t.icon, t.text_faint) {
+            icons::paint(ui, eye, icon, 12.0, tint);
         }
         // The whole eye column of the row takes the click, so it never opens the Layer Style dialog.
         let eye_cell = Rect::from_min_max(pos2(rect.left() + 30.0, rect.top()), pos2((rect.left() + 58.0).min(rect.right()), rect.bottom()));

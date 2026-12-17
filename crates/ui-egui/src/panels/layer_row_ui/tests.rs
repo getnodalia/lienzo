@@ -711,10 +711,11 @@ fn eye_column_edges_toggle_visibility_without_selecting_layer() {
     assert_eq!(selected(&h), l0, "click on eye column must not select the layer");
 }
 
-/// #1662: a hidden layer's eye box stays empty, as in Photoshop (only a visible layer paints its
-/// eye), in every theme; the widened hit area (#8467) changes nothing that is drawn.
+/// A hidden layer's eye box shows a crossed eye in the Nodalia themes, so it never reads as a
+/// missing icon; the Pro themes leave it empty, as in Photoshop (#1662). The widened hit area
+/// (#8467) changes nothing that is drawn.
 #[test]
-fn a_hidden_layers_eye_box_paints_nothing() {
+fn a_hidden_layers_eye_box_is_a_crossed_eye_or_empty_in_pro() {
     fn bounds(shape: &egui::Shape, out: &mut Vec<Rect>) {
         match shape {
             egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| bounds(s, out)),
@@ -739,8 +740,18 @@ fn a_hidden_layers_eye_box_paints_nothing() {
             drawn.iter().filter(|b| b.is_positive() && cell.contains_rect(**b)).count()
         };
         assert!(in_eye_box(shown) > 0, "{theme}: a visible layer paints its eye");
-        assert_eq!(in_eye_box(hidden), 0, "{theme}: a hidden layer's eye box is left empty");
+        if crate::theme::Tokens::get(&h.ctx).pro {
+            assert_eq!(in_eye_box(hidden), 0, "{theme}: a hidden layer's eye box is left empty");
+        } else {
+            assert!(in_eye_box(hidden) > 0, "{theme}: a hidden layer paints its crossed eye");
+        }
     }
+    use super::super::layer_row::eye_glyph;
+    let (ink, faint) = (egui::Color32::WHITE, egui::Color32::GRAY);
+    assert_eq!(eye_glyph(true, false, ink, faint), Some(("eye", ink)));
+    assert_eq!(eye_glyph(true, true, ink, faint), Some(("eye", ink)));
+    assert_eq!(eye_glyph(false, false, ink, faint), Some(("eye-off", faint)));
+    assert_eq!(eye_glyph(false, true, ink, faint), None);
 }
 
 /// #10218: an artboard's row is set apart from layers and groups, as in Photoshop: shorter, with no
