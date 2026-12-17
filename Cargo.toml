@@ -13,7 +13,7 @@ rust-version = "1.95"
 [workspace.dependencies]
 nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1", features = ["serde"] }
 # Nodalia Design Language tokens (no features: no egui of its own, so the patched egui stays the only one).
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "44bfd0a37e6bd2837c473b4e5607b70e8d169e61" }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "f9cc5977d4a0d20ca64372af9742ca0ee99af358" }
 # internal
 lienzo-geom = { path = "crates/geom" }
 lienzo-color = { path = "crates/color" }
