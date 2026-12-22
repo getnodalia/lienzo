@@ -3971,6 +3971,14 @@ curves	Smooth	Wygładź
 	Check for Updates…	Sprawdź aktualizacje…
 	Open the release page to choose an installer for your system.	Otwórz stronę wydania, aby wybrać instalator dla swojego systemu.
 	Automatically Check for Updates	Automatycznie sprawdzaj aktualizacje
+	Show the Loading Banner	Pokazuj ekran ładowania
+	Keep the banner on screen	Pozostaw baner na ekranie
+	Until the app is ready	Dopóki aplikacja nie będzie gotowa
+	At least 1 s	Co najmniej 1 s
+	At least 2 s	Co najmniej 2 s
+	At least 3 s	Co najmniej 3 s
+	At least 5 s	Co najmniej 5 s
+	Starting…	Uruchamianie…
 	Paints from the History panel's source state	Maluje ze stanu źródłowego panelu Historia
 	Sets the source for the history brush	Ustawia źródło dla pędzla historii
 	The History Brush source was deleted: set a new source in the History panel	Źródło pędzla historii zostało usunięte: ustaw nowe źródło w panelu Historia

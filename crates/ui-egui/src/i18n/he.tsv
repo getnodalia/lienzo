@@ -4178,6 +4178,14 @@ navigator	Zoom	תקריב
 	Updates have not been checked yet.	העדכונים לא נבדקו עדיין.
 	Check Again	בדוק שוב
 	Automatically Check for Updates	בדוק עדכונים אוטומטית
+	Show the Loading Banner	הצג את באנר הטעינה
+	Keep the banner on screen	השארת הכרזה על המסך
+	Until the app is ready	עד שהיישום מוכן
+	At least 1 s	לפחות 1 שנ׳
+	At least 2 s	לפחות 2 שנ׳
+	At least 3 s	לפחות 3 שנ׳
+	At least 5 s	לפחות 5 שנ׳
+	Starting…	מתחיל…
 	Installed version: {version}	גרסה מותקנת: {version}
 	Lienzo {version} is available.	Lienzo {version} זמין.
 	Paints from the History panel's source state	צובע מהמצב המקור של פאנל ההיסטוריה

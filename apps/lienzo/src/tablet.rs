@@ -45,22 +45,28 @@ pub fn install_windows() -> Option<lienzo_tablet::windows::Monitor> {
     Some(monitor)
 }
 
+/// The window's Win32 handle, for [`install_wintab`].
+#[cfg(target_os = "windows")]
+pub fn hwnd(cc: &eframe::CreationContext<'_>) -> Option<isize> {
+    use eframe::wgpu::rwh::{HasWindowHandle, RawWindowHandle};
+    match cc.window_handle().ok()?.as_raw() {
+        RawWindowHandle::Win32(handle) => Some(handle.hwnd.get()),
+        _ => None,
+    }
+}
+
 /// Installs the WinTab backend on the real Lienzo window and returns its per-frame poll.
 ///
 /// `enabled` is Preferences > Tools > Pen Tablet > Tablet input set to WinTab. With Windows Ink disabled there, the vendor
 /// driver still moves the cursor; this backend only supplies pressure/tilt/rotation/eraser
 /// through the normal stylus feed. On failure it logs why and leaves Windows Ink untouched.
 #[cfg(target_os = "windows")]
-pub fn install_wintab(cc: &eframe::CreationContext<'_>, feed: &StylusFeed, enabled: bool) -> Option<lienzo_ui_egui::TabletPollFn> {
+pub fn install_wintab(ctx: &egui::Context, hwnd: Option<isize>, feed: &StylusFeed, enabled: bool) -> Option<lienzo_ui_egui::TabletPollFn> {
     if !enabled {
         return None;
     }
-    use eframe::wgpu::rwh::{HasWindowHandle, RawWindowHandle};
-    let hwnd = match cc.window_handle().ok()?.as_raw() {
-        RawWindowHandle::Win32(handle) => handle.hwnd.get(),
-        _ => return None,
-    };
-    let ctx = cc.egui_ctx.clone();
+    let hwnd = hwnd?;
+    let ctx = ctx.clone();
     if let Err(error) = lienzo_tablet::wintab::install(hwnd, Box::new(move || ctx.request_repaint())) {
         log::warn!("WinTab backend: {error}");
         return None;

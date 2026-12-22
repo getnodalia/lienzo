@@ -3829,6 +3829,14 @@ curves	Smooth	Làm mượt
 	Check for Updates…	Kiểm tra bản cập nhật…
 	Open the release page to choose an installer for your system.	Mở trang phát hành để chọn bộ cài đặt cho hệ thống của bạn.
 	Automatically Check for Updates	Tự động kiểm tra bản cập nhật
+	Show the Loading Banner	Hiển thị biểu ngữ tải
+	Keep the banner on screen	Giữ biểu ngữ trên màn hình
+	Until the app is ready	Cho đến khi ứng dụng sẵn sàng
+	At least 1 s	Ít nhất 1 giây
+	At least 2 s	Ít nhất 2 giây
+	At least 3 s	Ít nhất 3 giây
+	At least 5 s	Ít nhất 5 giây
+	Starting…	Đang khởi động…
 	Paints from the History panel's source state	Vẽ từ trạng thái nguồn của bảng Lịch sử
 	Sets the source for the history brush	Đặt nguồn cho cọ lịch sử
 	The History Brush source was deleted: set a new source in the History panel	Nguồn của cọ lịch sử đã bị xóa: đặt nguồn mới trong bảng Lịch sử

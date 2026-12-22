@@ -4427,6 +4427,14 @@ shape	Appearance	Izgled
 	Updates have not been checked yet.	Ažuriranja još nisu provjerena.
 	Check Again	Provjeri ponovo
 	Automatically Check for Updates	Automatski provjeravaj ažuriranja
+	Show the Loading Banner	Prikaži ekran učitavanja
+	Keep the banner on screen	Zadrži baner na ekranu
+	Until the app is ready	Dok aplikacija ne bude spremna
+	At least 1 s	Najmanje 1 s
+	At least 2 s	Najmanje 2 s
+	At least 3 s	Najmanje 3 s
+	At least 5 s	Najmanje 5 s
+	Starting…	Pokretanje…
 	Installed version: {version}	Instalirana verzija: {version}
 	Lienzo {version} is available.	Dostupan je Lienzo {version}.
 	Hue Cube	Kocka nijanse

@@ -72,10 +72,11 @@ mod save;
 mod shortcuts;
 mod startup;
 
+#[cfg(test)]
+use appearance::display_scale;
+pub(crate) use appearance::selected_theme;
 pub use appearance::{canvas_style, pasteboard_color};
 pub(crate) use appearance::{cycle_appearance, step_brightness, sync_appearance};
-#[cfg(test)]
-use appearance::{display_scale, selected_theme};
 pub use dialogs::{
     PREFERENCES_SIZE, apply, confirm, invoke, is_preferences, open_mismatch, open_preferences, open_shortcuts, owns, preferences_changed, width,
 };

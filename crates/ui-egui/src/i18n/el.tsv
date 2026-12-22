@@ -4056,6 +4056,14 @@ curves	Smooth	Εξομάλυνση
 	Check for Updates…	Έλεγχος ενημερώσεων…
 	Open the release page to choose an installer for your system.	Ανοίξτε τη σελίδα της έκδοσης για να επιλέξετε πρόγραμμα εγκατάστασης για το σύστημά σας.
 	Automatically Check for Updates	Αυτόματος έλεγχος ενημερώσεων
+	Show the Loading Banner	Εμφάνιση οθόνης φόρτωσης
+	Keep the banner on screen	Διατήρηση του banner στην οθόνη
+	Until the app is ready	Μέχρι να είναι έτοιμη η εφαρμογή
+	At least 1 s	Τουλάχιστον 1 δ
+	At least 2 s	Τουλάχιστον 2 δ
+	At least 3 s	Τουλάχιστον 3 δ
+	At least 5 s	Τουλάχιστον 5 δ
+	Starting…	Εκκίνηση…
 	Paints from the History panel's source state	Βάφει από την κατάσταση πηγής του πίνακα Ιστορικό
 	Sets the source for the history brush	Ορίζει την πηγή για το πινέλο ιστορικού
 	The History Brush source was deleted: set a new source in the History panel	Η πηγή για το πινέλο ιστορικού διαγράφηκε: ορίστε νέα πηγή στον πίνακα Ιστορικό

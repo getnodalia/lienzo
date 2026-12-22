@@ -4057,6 +4057,14 @@ curves	Smooth	Згладити
 	Check for Updates…	Перевірити оновлення…
 	Open the release page to choose an installer for your system.	Відкрийте сторінку випуску й виберіть інсталятор для своєї системи.
 	Automatically Check for Updates	Автоматично перевіряти оновлення
+	Show the Loading Banner	Показувати банер завантаження
+	Keep the banner on screen	Тримати банер на екрані
+	Until the app is ready	Доки програма не буде готова
+	At least 1 s	Щонайменше 1 с
+	At least 2 s	Щонайменше 2 с
+	At least 3 s	Щонайменше 3 с
+	At least 5 s	Щонайменше 5 с
+	Starting…	Запуск…
 	Paints from the History panel's source state	Малює з вихідного стану панелі «Історія»
 	Sets the source for the history brush	Задає джерело для пензля історії
 	The History Brush source was deleted: set a new source in the History panel	Джерело для пензля історії було видалено: задайте нове джерело на панелі «Історія»

@@ -3299,6 +3299,14 @@ curves	Smooth	Jämna ut
 	Check for Updates…	Sök efter uppdateringar…
 	Open the release page to choose an installer for your system.	Öppna versionssidan för att välja ett installationsprogram för ditt system.
 	Automatically Check for Updates	Sök efter uppdateringar automatiskt
+	Show the Loading Banner	Visa laddningsbannern
+	Keep the banner on screen	Behåll bannern på skärmen
+	Until the app is ready	Tills appen är klar
+	At least 1 s	Minst 1 s
+	At least 2 s	Minst 2 s
+	At least 3 s	Minst 3 s
+	At least 5 s	Minst 5 s
+	Starting…	Startar…
 # Embedded Profile Mismatch: profile names beside the choices, Remember this choice
 	Use the embedded profile ({profile})	Använd den inbäddade profilen ({profile})
 	Convert to the working space ({profile})	Konvertera till arbetsfärgrymden ({profile})

@@ -4179,6 +4179,14 @@ navigator	Zoom	زوم
 	Updates have not been checked yet.	اپ ڈیٹس ابھی تک چیک نہیں کی گئیں۔
 	Check Again	دوبارہ چیک کریں
 	Automatically Check for Updates	خودکار طور پر اپ ڈیٹس چیک کریں
+	Show the Loading Banner	لوڈنگ بینر دکھائیں
+	Keep the banner on screen	بینر کو اسکرین پر رکھیں
+	Until the app is ready	ایپ تیار ہونے تک
+	At least 1 s	کم از کم 1 سیکنڈ
+	At least 2 s	کم از کم 2 سیکنڈ
+	At least 3 s	کم از کم 3 سیکنڈ
+	At least 5 s	کم از کم 5 سیکنڈ
+	Starting…	شروع ہو رہا ہے…
 	Installed version: {version}	انسٹال شدہ ورژن: {version}
 	Lienzo {version} is available.	Lienzo {version} دستیاب ہے۔
 	Paints from the History panel's source state	ہسٹری پینل کی ماخذ حالت سے پینٹ کرتا ہے

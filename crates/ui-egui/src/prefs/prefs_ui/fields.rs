@@ -32,6 +32,8 @@ pub(super) fn humanize(key: &str) -> String {
         "exrAcesCg" => return "Open color-less EXR as ACEScg".into(),
         "darkTheme" => return "Dark Theme".into(),
         "lightTheme" => return "Light Theme".into(),
+        "showLoadingBanner" => return "Show the Loading Banner".into(),
+        "loadingBannerStay" => return "Keep the banner on screen".into(),
         "automaticallyCheckUpdates" => return "Automatically Check for Updates".into(),
         _ => {}
     }
@@ -103,6 +105,11 @@ pub(super) fn humanize(key: &str) -> String {
 /// The visible label of a stored choice value (`windowsInk` -> "Windows Ink (default)").
 pub(super) fn choice_label(v: &str) -> String {
     match v {
+        "stay0" => "Until the app is ready".into(),
+        "stay1" => "At least 1 s".into(),
+        "stay2" => "At least 2 s".into(),
+        "stay3" => "At least 3 s".into(),
+        "stay5" => "At least 5 s".into(),
         "windowsInk" => "Windows Ink (default)".into(),
         "winTab" => "WinTab".into(),
         "exr" => "EXR".into(),

@@ -239,6 +239,15 @@ impl Tokens {
         [Color32::from_black_alpha(160), Color32::from_white_alpha(235)]
     }
 
+    /// What the desktop app's loading banner is drawn with, before there is an app: the tokens the
+    /// settings ask for (with the system's appearance, when known), and its status in their
+    /// language.
+    pub fn for_loading(interface: &lienzo_engine::prefs::Interface, system: Option<egui::Theme>) -> (Self, String) {
+        let tokens = Self::for_kind(crate::prefs::prefs_ui::selected_theme(interface, system));
+        let lang = crate::i18n::Lang::from_pref(&interface.language);
+        (tokens, crate::i18n::tr(lang, "Starting…").to_owned())
+    }
+
     pub fn for_kind(kind: ThemeKind) -> Self {
         match kind {
             ThemeKind::Nodalia => nodalia_tokens(kind, nodalia_theme::Mode::Dark),

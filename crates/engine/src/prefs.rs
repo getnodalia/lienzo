@@ -314,6 +314,11 @@ pub struct General {
     pub zoom_resizes_windows: bool,
     pub use_legacy_free_transform: bool,
     pub auto_show_home_screen: bool,
+    /// The desktop app shows its loading banner while it gets ready.
+    pub show_loading_banner: bool,
+    /// How long the loading banner stays at least: `stay0`, `stay1`, `stay2`, `stay3` or `stay5`
+    /// (seconds).
+    pub loading_banner_stay: String,
     /// Desktop: check published stable releases once in the background at launch.
     pub automatically_check_updates: bool,
 }
@@ -333,6 +338,8 @@ impl Default for General {
             zoom_resizes_windows: false,
             use_legacy_free_transform: false,
             auto_show_home_screen: true,
+            show_loading_banner: true,
+            loading_banner_stay: "stay0".into(),
             automatically_check_updates: true,
         }
     }
