@@ -83,19 +83,18 @@ use lienzo_ui_egui::LienzoApp;
 
 use lienzo_ui_egui::os_window::APP_ID;
 
-/// Only Linux can use the app's title bar, with its own caption buttons and edge resizing
-/// (`lienzo_ui_egui::titlebar`); the preference below selects the mode. macOS keeps its system
-/// traffic lights over the integrated title strip and Windows its own title bar: Nodalia's round
-/// buttons are for Linux alone.
-const CUSTOM_TITLEBAR: bool = !cfg!(any(target_os = "macos", target_os = "windows"));
+/// Windows and Linux use the app's title bar, with its own caption buttons and edge resizing
+/// (`lienzo_ui_egui::titlebar`): Windows-style ones on Windows, Nodalia's round ones on Linux.
+/// macOS keeps its system traffic lights over the integrated title strip.
+const CUSTOM_TITLEBAR: bool = !cfg!(target_os = "macos");
 
-/// Whether this start draws its own title bar: Linux does, unless Preferences ›
+/// Whether this start draws its own title bar: Windows always does, and Linux unless Preferences ›
 /// Interface › System Title Bar asks for the system's (#1271, #1316). Read from the saved
 /// preferences before the window opens; a missing or unreadable file keeps the default.
 fn custom_titlebar(prefs_file: Option<&std::path::Path>) -> bool {
     let prefs: lienzo_engine::prefs::Preferences =
         prefs_file.and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
-    CUSTOM_TITLEBAR && !prefs.interface.system_title_bar
+    CUSTOM_TITLEBAR && (nodalia_caption::WANTED || !prefs.interface.system_title_bar)
 }
 
 /// Preferences › Integrations, read before the window opens the way [`custom_titlebar`] is:
@@ -975,7 +974,7 @@ mod tests {
     #[test]
     fn the_system_title_bar_preference_keeps_the_window_decorations() {
         // #1271, #1316: Preferences › Interface › System Title Bar gives the window back its
-        // system decorations on Windows and Linux; macOS always has them.
+        // system decorations on Linux; macOS always has them and Windows never.
         let dir = std::env::temp_dir().join(format!("pc-titlebar-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("prefs.json");
@@ -986,7 +985,7 @@ mod tests {
         std::fs::write(&file, r#"{"interface":{}}"#).unwrap();
         assert_eq!(super::custom_titlebar(Some(&file)), default_custom, "an older preference file: the platform default");
         std::fs::write(&file, r#"{"interface":{"systemTitleBar":true}}"#).unwrap();
-        assert!(!super::custom_titlebar(Some(&file)));
+        assert_eq!(super::custom_titlebar(Some(&file)), cfg!(target_os = "windows"));
         assert_eq!(super::native_options(false).viewport.decorations, Some(true));
         std::fs::write(&file, r#"{"interface":{"systemTitleBar":false}}"#).unwrap();
         assert_eq!(super::custom_titlebar(Some(&file)), super::CUSTOM_TITLEBAR);
