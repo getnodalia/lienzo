@@ -46,7 +46,7 @@ fn sliders_are_a_borderless_capsule_filled_in_the_accent() {
         assert!(thumb.stroke.is_empty(), "{kind:?}: the thumb has no outline");
         let filled = shapes
             .iter()
-            .any(|s| matches!(s, egui::Shape::Rect(r) if r.fill == t.accent && r.rect.left() < thumb.center.x && r.rect.right() >= thumb.center.x));
+            .any(|s| matches!(s, egui::Shape::Rect(r) if r.fill == t.slider_accent() && r.rect.left() < thumb.center.x && r.rect.right() >= thumb.center.x));
         assert!(filled, "{kind:?}: the accent bar reaches the thumb");
     }
 }

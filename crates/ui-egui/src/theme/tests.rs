@@ -209,17 +209,6 @@ fn studio_text_contrast_is_high() {
     assert!(lum(t.text_dim) - lum(t.card) > 90.0);
 }
 
-/// WCAG 2 contrast ratio, the measure libadwaita's own palette is held to.
-fn contrast(a: Color32, b: Color32) -> f32 {
-    let lin = |v: u8| {
-        let c = f32::from(v) / 255.0;
-        if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
-    };
-    let lum = |c: Color32| 0.2126 * lin(c.r()) + 0.7152 * lin(c.g()) + 0.0722 * lin(c.b());
-    let (hi, lo) = if lum(a) > lum(b) { (lum(a), lum(b)) } else { (lum(b), lum(a)) };
-    (hi + 0.05) / (lo + 0.05)
-}
-
 /// The slider's accent bar is what shows its value on a pale panel, so in the light themes it holds
 /// WCAG's 3:1 non-text contrast against the panels sliders sit on (#7927).
 #[test]
@@ -230,7 +219,7 @@ fn light_themes_show_the_slider_bar_on_their_panels() {
             continue;
         }
         for panel in [t.dock, t.card, t.chrome] {
-            assert!(contrast(t.accent, panel) >= 3.0, "{kind:?}: slider bar {:?} on {panel:?}", t.accent);
+            assert!(contrast(t.slider_accent(), panel) >= 3.0, "{kind:?}: slider bar {:?} on {panel:?}", t.slider_accent());
         }
     }
 }
