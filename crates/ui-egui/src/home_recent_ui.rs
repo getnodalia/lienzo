@@ -47,6 +47,16 @@ pub(crate) struct ThumbnailCache {
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_CONCURRENT_THUMBNAIL_LOADS: usize = 1;
 
+/// The longest side and the most pixels of a flat picture decoded to make its preview.
+#[cfg(not(target_arch = "wasm32"))]
+const MAX_THUMBNAIL_SIDE: u32 = 16_384;
+#[cfg(not(target_arch = "wasm32"))]
+const MAX_THUMBNAIL_PIXELS: u64 = 50_000_000;
+
+/// Importing deeply nested documents needs more stack than a new thread has.
+#[cfg(not(target_arch = "wasm32"))]
+const THUMBNAIL_STACK: usize = 16 << 20;
+
 /// Minimum time between two live-document thumbnail compositions for the same path.
 #[cfg(all(not(target_arch = "wasm32"), not(test)))]
 const OPEN_DOC_REGEN_INTERVAL: std::time::Duration = std::time::Duration::from_millis(500);
@@ -259,9 +269,15 @@ fn load_thumbnail_image_bounded(path: &str, file_len: u64) -> Option<ColorImage>
         return None;
     }
 
-    // Guard against decompression bombs: bound decoder allocation and dimensions up front
+    // Guard against decompression bombs: bound decoder allocation and dimensions up front.
+    // Camera photos (24 to 50 MP) must fit; one picture is decoded at a time.
     let decode_opts = lienzo_codecs::DecodeOptions {
-        limits: lienzo_codecs::Limits { max_width: 4096, max_height: 4096, max_pixels: 4096 * 4096, max_alloc: 4096 * 4096 * 4 },
+        limits: lienzo_codecs::Limits {
+            max_width: MAX_THUMBNAIL_SIDE,
+            max_height: MAX_THUMBNAIL_SIDE,
+            max_pixels: MAX_THUMBNAIL_PIXELS,
+            max_alloc: MAX_THUMBNAIL_PIXELS * 8,
+        },
         ..Default::default()
     };
 
@@ -291,19 +307,36 @@ fn load_thumbnail_image_bounded(path: &str, file_len: u64) -> Option<ColorImage>
         return None;
     }
 
-    // 3. Flat raster formats (PNG, JPG, WebP, TIFF, GIF, BMP, etc.)
+    // 3. Formats only the document importer reads (vector, layered and camera raw files).
+    if is_imported_format(ext) {
+        let bytes = std::fs::read(std_path).ok()?;
+        let name = std_path.file_name().and_then(|n| n.to_str())?;
+        let document = lienzo_io::import(name, &bytes).ok()?.document;
+        let picture = lienzo_compose::thumbnail(&document, 256);
+        return downsample_rgba(picture.width, picture.height, &picture.pixels, 256);
+    }
+
+    // 4. Flat raster formats (PNG, JPG, WebP, TIFF, GIF, BMP, etc.)
     if let Ok(bytes) = std::fs::read(std_path)
         && let Ok(img) = lienzo_codecs::decode_with(&bytes, &decode_opts)
     {
         let (w, h) = img.dimensions();
-        // Guard against decompression bombs: don't expand > 4096 images to gigabytes of RGBA
-        if w > 0 && h > 0 && w <= 4096 && h <= 4096 {
+        // Guard against decompression bombs: don't expand huge images to gigabytes of RGBA
+        if w > 0 && h > 0 && w <= MAX_THUMBNAIL_SIDE && h <= MAX_THUMBNAIL_SIDE && u64::from(w) * u64::from(h) <= MAX_THUMBNAIL_PIXELS {
             let rgba = img.convert(lienzo_codecs::ChannelLayout::Rgba, lienzo_codecs::SampleType::U8);
             return downsample_rgba(w, h, rgba.data(), 256);
         }
     }
 
     None
+}
+
+/// Whether a file of this extension is drawn by importing it as a document.
+#[cfg(not(target_arch = "wasm32"))]
+fn is_imported_format(ext: &str) -> bool {
+    const DOCUMENTS: &[&str] = &["svg", "svgz", "xcf", "xcfgz", "kra", "krz", "ora", "pdn", "af", "afdesign", "afphoto", "afpub", "pdf", "ai"];
+    let ext = ext.to_ascii_lowercase();
+    DOCUMENTS.contains(&ext.as_str()) || lienzo_io::raw::EXTENSIONS.contains(&ext.as_str())
 }
 
 /// Drain completed asynchronous thumbnail results and update the texture cache on the UI thread.
@@ -476,7 +509,8 @@ pub(crate) fn get_or_load_thumbnail(app: &LienzoApp, ctx: &egui::Context, path: 
             let path_str = path.to_string();
             let key_clone = current_key;
             let file_len = meta.len();
-            std::thread::spawn(move || {
+            // If no thread can be started the card keeps its icon.
+            let _ = std::thread::Builder::new().name("recent-thumbnail".into()).stack_size(THUMBNAIL_STACK).spawn(move || {
                 let opt_img = load_thumbnail_catching_panic(|| load_thumbnail_image_bounded(&path_str, file_len));
                 let mut cache = cache_arc.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
                 // Only enqueue if this request generation is still the active one
@@ -1290,6 +1324,32 @@ mod tests {
 
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
+    fn recent_thumbnail_draws_camera_photos_and_imported_formats() {
+        let temp_dir = std::env::temp_dir().join(format!("lienzo_recent_formats_test_{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&temp_dir);
+        let thumb_of = |name: &str, bytes: &[u8]| {
+            let path = temp_dir.join(name);
+            std::fs::write(&path, bytes).unwrap();
+            load_thumbnail_image_bounded(&path.to_string_lossy(), bytes.len() as u64)
+        };
+
+        // A 24 MP photo.
+        let img =
+            lienzo_codecs::Image::from_raw(6000, 4000, lienzo_codecs::ChannelLayout::Rgb, lienzo_codecs::SampleType::U8, [90, 140, 200].repeat(6000 * 4000))
+                .unwrap();
+        let jpeg = lienzo_codecs::encode(&img, lienzo_codecs::Format::Jpeg, &lienzo_codecs::EncodeOptions::default()).unwrap();
+        assert_eq!(thumb_of("photo.jpg", &jpeg).expect("a photo").size, [256, 171]);
+
+        let svg = br##"<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="80" height="40" fill="#2a6"/></svg>"##;
+        assert!(thumb_of("drawing.svg", svg).is_some(), "SVG is drawn");
+        assert!(thumb_of("broken.svg", b"<svg").is_none());
+        assert!(thumb_of("broken.xcf", b"gimp xcf ").is_none());
+
+        let _ = std::fs::remove_dir_all(&temp_dir);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
     fn recent_thumbnail_extracts_embedded_preview_from_large_psd_without_reading_payload() {
         let temp_dir = std::env::temp_dir().join(format!("lienzo_psd_large_preview_test_{}", std::process::id()));
         let _ = std::fs::create_dir_all(&temp_dir);
@@ -1473,19 +1533,21 @@ mod tests {
 
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
-    fn recent_thumbnail_skips_flat_image_larger_than_4k_dimensions() {
+    fn recent_thumbnail_skips_flat_image_past_the_longest_side() {
         let temp_dir = std::env::temp_dir().join(format!("lienzo_huge_img_test_{}", std::process::id()));
         let _ = std::fs::create_dir_all(&temp_dir);
         let file_path = temp_dir.join("huge_img.png");
         let path_str = file_path.to_string_lossy().into_owned();
 
-        // Write a PNG with 4097x1 dimensions (exceeds 4096 cap on longest side)
-        let img = lienzo_codecs::Image::from_raw(4097, 1, lienzo_codecs::ChannelLayout::Rgba, lienzo_codecs::SampleType::U8, vec![0u8; 4097 * 4]).unwrap();
+        // A PNG one pixel wider than the longest side a preview decodes.
+        let side = MAX_THUMBNAIL_SIDE + 1;
+        let img =
+            lienzo_codecs::Image::from_raw(side, 1, lienzo_codecs::ChannelLayout::Rgba, lienzo_codecs::SampleType::U8, vec![0u8; side as usize * 4]).unwrap();
         let png = lienzo_codecs::encode(&img, lienzo_codecs::Format::Png, &lienzo_codecs::EncodeOptions::default()).unwrap();
         std::fs::write(&file_path, &png).unwrap();
 
         let thumb = load_thumbnail_image_bounded(&path_str, png.len() as u64);
-        assert!(thumb.is_none(), "flat images exceeding 4096 on longest side must be skipped");
+        assert!(thumb.is_none(), "pictures past the longest side must be skipped");
 
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
