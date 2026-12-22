@@ -222,15 +222,12 @@ fn main_menu(app: &mut LienzoApp, ui: &mut egui::Ui) {
     }
 }
 
-/// Whether the window shows the system's title bar instead of the app drawing its own: Windows
-/// always, Linux with Preferences › Interface › System Title Bar. macOS always has system decorations,
+/// Whether the window shows the system's title bar instead of the app drawing its own: Linux with Preferences › Interface › System Title Bar. macOS always has system decorations,
 /// but keeps the in-app brand mark and centred title, so it never counts as system mode here; nor
 /// does the web build (the browser tab has no document title), nor an embedder or the snapshot
 /// example that never turned the preference on.
 pub fn system_title_bar(app: &LienzoApp) -> bool {
-    !app.custom_titlebar
-        && (cfg!(target_os = "windows") || app.session.prefs().interface.system_title_bar)
-        && !cfg!(any(target_os = "macos", target_arch = "wasm32"))
+    !app.custom_titlebar && app.session.prefs().interface.system_title_bar && !cfg!(any(target_os = "macos", target_arch = "wasm32"))
 }
 
 /// The OS window title: the active document's name suffixed with the app name (a `*` prefix
