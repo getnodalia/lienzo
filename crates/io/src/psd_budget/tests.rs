@@ -601,3 +601,36 @@ fn real_import_admits_tile_pixels_against_scratch_room_only_while_spilling() {
         });
     });
 }
+
+/// A flat 8-bit image is held about three times (decoded, interleaved, tiles) and not as floats: a
+/// real 20000x14400 poster opens on a machine with 8 GB instead of asking for 24 GB.
+#[test]
+fn a_huge_flat_rgb_image_needs_a_few_copies_of_itself() {
+    let mut file = testgen::merged_only(Version::Psd, ColorMode::Rgb, 8, Compression::Rle, 2, 2);
+    file.header.width = 14_400;
+    file.header.height = 20_000;
+    let est = super::estimate(&file).unwrap();
+    let pixels = 14_400 * 20_000;
+    let in_memory = est.total_bytes - est.tile_bytes;
+    assert!(in_memory >= pixels * 7, "the decoded planes and their interleaved copy: {in_memory}");
+    assert!(in_memory < pixels * 8, "{in_memory}");
+}
+
+/// A run-length coded layer is decoded a band of rows at a time, so only its tiles grow with it;
+/// a ZIP one is inflated whole.
+#[test]
+fn a_huge_layer_needs_working_memory_for_a_band() {
+    let workspace = |compression| {
+        let mut file = testgen::small(Version::Psb, compression);
+        file.header.channels = 3;
+        let layer = &mut file.layers_mut()[0];
+        layer.rect = Rect::from_xywh(0, 0, 15_000, 20_000);
+        for channel in &mut layer.channels {
+            channel.compression = Some(compression);
+        }
+        super::estimate(&file).unwrap().workspace_bytes
+    };
+    let pixels = 15_000 * 20_000;
+    assert!(workspace(Compression::Rle) < pixels, "{}", workspace(Compression::Rle));
+    assert!(workspace(Compression::Zip) >= pixels * 4);
+}

@@ -30,6 +30,15 @@ pub fn command() -> clap::Command {
     args::Cli::command()
 }
 
+/// Lets the process keep pixels that don't fit in memory on the scratch disk while what it returns
+/// lives, as the app does: a document larger than free memory is then opened, slower, instead of
+/// refused. It uses the default preferences (the system's temporary folder).
+pub fn use_scratch_disk() -> impl Sized {
+    let mut session = lienzo_engine::Session::new();
+    session.apply_prefs();
+    session
+}
+
 /// Run the CLI on its arguments (without the program name). Returns the process exit code (0 ok,
 /// 1 failure, 2 usage). clap reads the arguments as they are: a path that is not valid Unicode (a
 /// Latin-1 file name on Linux) is taken, and one where text is expected is a usage error (exit 2).
