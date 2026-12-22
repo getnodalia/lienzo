@@ -658,10 +658,11 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Renderer<'_, P> {
                     }
                     let (_, body, heights) = self.column_layout(column, rect);
                     // The column keeps the scroll state of its first panel, as drawn.
-                    let overflow = (heights.iter().sum::<f32>() - body.height()).max(0.0);
+                    let gap = self.style.stack_gap;
+                    let overflow = (super::dock::stacked_height(&heights, gap) - body.height()).max(0.0);
                     let scroll = column.groups.first().and_then(|g| g.panels.first()).and_then(|p| self.column_scroll.get(p));
                     let area = body.translate(vec2(0.0, -scroll.copied().unwrap_or(0.0).min(overflow)));
-                    let groups = column.groups.iter().zip(super::dock::stacked(area, &heights));
+                    let groups = column.groups.iter().zip(super::dock::stacked(area, &heights, gap));
                     rects.extend(groups.filter(|(g, _)| moved(&g.panels)).map(|(_, rect)| rect.intersect(body)));
                 }
             }

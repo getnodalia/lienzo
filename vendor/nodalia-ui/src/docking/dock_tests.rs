@@ -74,6 +74,7 @@ struct Driver {
     content: TestContent,
     focused: bool,
     right_to_left: bool,
+    stack_gap: f32,
     shapes: Vec<egui::epaint::ClippedShape>,
     time: f64,
 }
@@ -84,7 +85,7 @@ impl Driver {
     }
 
     fn with(layout: Layout<u32>, content: TestContent, right_to_left: bool) -> Self {
-        Self::start(Self { ctx: Context::default(), layout, content, focused: true, right_to_left, shapes: Vec::new(), time: 0.0 })
+        Self::start(Self { ctx: Context::default(), layout, content, focused: true, right_to_left, stack_gap: 0.0, shapes: Vec::new(), time: 0.0 })
     }
 
     /// A window egui never heard has focus (macOS can make it key without a `Focused` event).
@@ -95,6 +96,7 @@ impl Driver {
             content: TestContent::default(),
             focused: false,
             right_to_left: false,
+            stack_gap: 0.0,
             shapes: Vec::new(),
             time: 0.0,
         })
@@ -123,10 +125,11 @@ impl Driver {
             time: Some(self.time),
             ..Default::default()
         };
-        let (layout, content, rtl) = (&self.layout, &mut self.content, self.right_to_left);
+        let (layout, content, rtl, stack_gap) = (&self.layout, &mut self.content, self.right_to_left, self.stack_gap);
         let mut full = self.ctx.run_ui(input, |ui| {
             let mut style = DockStyle::from_ui(ui);
             style.right_to_left = rtl;
+            style.stack_gap = stack_gap;
             ui.scope_builder(UiBuilder::new().max_rect(Rect::from_min_size(Pos2::ZERO, vec2(600.0, 600.0))), |ui| {
                 output = DockArea::new(Id::unique(AREA)).show_content(ui, layout, &style, content);
             });
@@ -631,6 +634,49 @@ fn column_and_group_dividers_resize_and_minimized_groups_keep_their_height() {
     d.settle();
     assert_eq!(column(&d.layout, 0).groups[1].height, Some(243.0));
     assert_eq!(d.tab(4).top(), 600.0 - 26.0);
+}
+
+#[test]
+fn stacked_groups_stand_apart_by_the_stack_gap() {
+    let mut d = Driver::new(docked(Side::Start, &[&[&[2], &[3], &[4]]]));
+    d.stack_gap = 8.0;
+    d.settle();
+    let fill = egui::Visuals::dark().panel_fill;
+    let mut cards: Vec<Rect> = d
+        .shapes
+        .iter()
+        .filter_map(|clipped| match &clipped.shape {
+            egui::Shape::Rect(r) if r.fill == fill && r.rect.width() == 240.0 && r.rect.height() > 60.0 => Some(r.rect),
+            _ => None,
+        })
+        .collect();
+    // The groups' own fills come first, before what each one draws.
+    cards.truncate(3);
+    assert_eq!(cards.len(), 3, "{cards:?}");
+    for pair in cards.windows(2) {
+        assert!((pair[1].top() - pair[0].bottom() - 8.0).abs() < 0.01, "{cards:?}");
+    }
+    // The last one still ends at the dock's floor, and the divider sits in the gap.
+    assert!((cards[2].bottom() - 600.0).abs() < 0.01, "{cards:?}");
+    let divider = d.rect("group-resize", 2).center();
+    assert!((divider.y - cards[0].bottom() - 4.0).abs() < 1.0, "{divider:?}");
+    // A minimized group is its strip, and keeps its distance too.
+    d.layout.apply(Action::SetMinimized { panel: 2, minimized: true }).unwrap();
+    d.settle();
+    assert!((d.tab(3).top() - d.tab(2).top() - 26.0 - 8.0).abs() < 0.01);
+}
+
+#[test]
+fn columns_stand_apart_by_the_stack_gap() {
+    let mut d = Driver::new(docked(Side::Start, &[&[&[2]], &[&[3]]]));
+    d.stack_gap = 8.0;
+    d.settle();
+    assert!((d.tab(3).left() - d.tab(2).left() - 240.0 - 8.0).abs() < 0.01);
+    // The divider is in the gap and still resizes the first column point for point.
+    let divider = d.rect("column-resize", 2).center();
+    assert!((divider.x - 244.0).abs() < 1.0, "{divider:?}");
+    d.drag(divider, divider + vec2(30.0, 0.0));
+    assert!((column(&d.layout, 0).width - 270.0).abs() < 1.0, "{}", column(&d.layout, 0).width);
 }
 
 #[test]
