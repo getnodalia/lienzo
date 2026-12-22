@@ -3,6 +3,8 @@
 use super::{Align2, Color32, Rect, Response, Sense, Stroke, StrokeKind, Tokens, Ui, pos2, surface, theme, vec2};
 
 const STOPS: [u32; 6] = [8, 16, 32, 64, 128, 256];
+/// The height of the capsule the stops hang from.
+const CAPSULE: f32 = 16.0;
 
 fn parse_count(text: &str) -> Option<f64> {
     super::parse_num(text).filter(|v| *v >= 0.0 && *v <= f64::from(u32::MAX) && v.fract() == 0.0)
@@ -45,8 +47,9 @@ pub fn color_count_row(ui: &mut Ui, label: &str, count: &mut u32) -> Response {
             child.add(egui::DragValue::new(count).range(2..=256).speed(1.0).max_decimals(0).custom_parser(parse_count)).accessible_name(tl!(label));
         });
     });
-    let (rect, mut response) = ui.allocate_exact_size(vec2(ui.available_width().max(60.0), 36.0), Sense::click_and_drag());
-    let track = Rect::from_min_max(pos2(rect.left() + 7.0, rect.top() + 7.5), pos2(rect.right() - 7.0, rect.top() + 10.5));
+    let (rect, mut response) = ui.allocate_exact_size(vec2(ui.available_width().max(60.0), 40.0), Sense::click_and_drag());
+    let overhang = nodalia_theme::slider::Capsule::overhang(CAPSULE);
+    let track = Rect::from_min_max(pos2(rect.left() + overhang, rect.top() + 7.5), pos2(rect.right() - overhang, rect.top() + 10.5));
     if (response.clicked() || response.dragged())
         && let Some(pointer) = response.interact_pointer_pos()
     {
@@ -70,27 +73,24 @@ pub fn color_count_row(ui: &mut Ui, label: &str, count: &mut u32) -> Response {
     response.widget_info(|| egui::WidgetInfo::slider(ui.is_enabled(), f64::from(*count), label));
     let x = position(track, *count);
     let painter = ui.painter();
-    painter.rect_filled(track, t.radius_sm, t.field_border);
-    painter.rect_filled(Rect::from_min_max(track.min, pos2(x, track.bottom())), t.radius_sm, t.accent);
+    if t.bevel {
+        painter.rect_filled(track, t.radius_sm, t.field_border);
+        painter.rect_filled(Rect::from_min_max(track.min, pos2(x, track.bottom())), t.radius_sm, t.accent);
+        surface(ui, Rect::from_center_size(pos2(x, track.center().y), vec2(10.0, 16.0)), t.card, true);
+    } else {
+        let fraction = (x - track.left()) / track.width().max(1.0);
+        nodalia_theme::slider::Capsule::new(track, fraction).height(CAPSULE).paint(ui, &response);
+    }
     for stop in STOPS {
         let sx = position(track, stop);
-        painter.line_segment([pos2(sx, track.bottom() + 3.0), pos2(sx, track.bottom() + 6.0)], Stroke::new(1.0, t.text_faint));
+        painter.line_segment([pos2(sx, track.bottom() + 8.0), pos2(sx, track.bottom() + 11.0)], Stroke::new(1.0, t.text_faint));
         painter.text(
-            pos2(sx, track.bottom() + 9.0),
+            pos2(sx, track.bottom() + 13.0),
             if stop == 256 { Align2::RIGHT_TOP } else { Align2::CENTER_TOP },
             stop.to_string(),
             theme::mono(10.0),
             t.text_faint,
         );
-    }
-    let knob = pos2(x, track.center().y);
-    if t.bevel {
-        surface(ui, Rect::from_center_size(knob, vec2(10.0, 16.0)), t.card, true);
-    } else {
-        painter.circle_filled(knob, 6.0, t.text);
-        if response.hovered() || response.dragged() {
-            painter.circle_stroke(knob, 8.0, Stroke::new(2.0, t.accent_soft));
-        }
     }
     if *count != before {
         response.mark_changed();
@@ -133,7 +133,7 @@ mod tests {
                 2,
             );
             let rect = harness.get_by_role(egui::accesskit::Role::Slider).rect();
-            let track = rect.shrink2(vec2(7.0, 0.0));
+            let track = rect.shrink2(vec2(nodalia_theme::slider::Capsule::overhang(CAPSULE), 0.0));
             let point = pos2(position(track, count) - 4.0, rect.top() + 9.0);
             harness.event(egui::Event::PointerMoved(point));
             for pressed in [true, false] {

@@ -10,6 +10,7 @@ use std::f32::consts::TAU;
 use std::sync::Arc;
 
 use egui::{Color32, Mesh, Pos2, Rect, Sense, Stroke, StrokeKind, pos2, vec2};
+use nodalia_theme::slider::Capsule;
 use serde_json::json;
 
 use crate::LienzoApp;
@@ -25,6 +26,8 @@ use lienzo_color::convert::{hsb_to_rgb, rgb_to_hsb};
 const CHIPS_W: f32 = 38.0;
 /// Height of one slider row.
 const ROW_H: f32 = 22.0;
+/// The height of a channel's slider.
+const CAPSULE: f32 = 16.0;
 /// Width of a slider row's value field.
 const FIELD_W: f32 = 44.0;
 /// Width of the unit after a field ("°", "%").
@@ -230,12 +233,47 @@ fn slider_rows(ui: &mut egui::Ui, model: Model, v: [f32; 4], background: bool, d
     out
 }
 
-/// A slider track with Photoshop's triangle thumb under it. Returns true when dragged or clicked
+/// A colour slider: the capsule with the channel's ramp as its bar (Classic keeps the raised track
+/// with a triangle under it). Returns true when dragged or clicked
 /// to a new value; Web Color tracks snap to the web steps (00, 33, 66, 99, CC, FF).
 #[allow(clippy::too_many_arguments)]
 fn track(ui: &egui::Ui, r: Rect, resp: &egui::Response, value: &mut f32, lo: f32, hi: f32, stops: &[Color32], web: bool) -> bool {
     let t = Tokens::get(ui.ctx());
-    let bar = Rect::from_min_max(pos2(r.left() + 4.0, r.center().y - 6.0), pos2(r.right() - 4.0, r.center().y + 1.0));
+    let bar = if t.bevel {
+        Rect::from_min_max(pos2(r.left() + 4.0, r.center().y - 6.0), pos2(r.right() - 4.0, r.center().y + 1.0))
+    } else {
+        Rect::from_center_size(r.center(), vec2(r.width() - 2.0 * Capsule::overhang(CAPSULE), 4.0))
+    };
+    let mut changed = false;
+    if (resp.dragged() || resp.clicked())
+        && let Some(p) = resp.interact_pointer_pos()
+        && bar.width() > 0.0
+        && hi > lo
+    {
+        let f = ((p.x - bar.left()) / bar.width()).clamp(0.0, 1.0);
+        let mut v = lo + (hi - lo) * f;
+        if web {
+            v = (v / 51.0).round() * 51.0;
+        }
+        let v = v.round().clamp(lo, hi);
+        if v != *value {
+            *value = v;
+            changed = true;
+        }
+    }
+    let f = if hi > lo { ((*value - lo) / (hi - lo)).clamp(0.0, 1.0) } else { 0.0 };
+    let x = bar.left() + bar.width() * f;
+    if !t.bevel {
+        Capsule::new(bar, f).height(CAPSULE).gradient(stops).paint(ui, resp);
+        if web {
+            // Ticks at the web steps.
+            for k in 0..=5 {
+                let x = bar.left() + bar.width() * k as f32 / 5.0;
+                ui.painter().line_segment([pos2(x, r.bottom() - 2.5), pos2(x, r.bottom())], Stroke::new(1.0, t.text_faint));
+            }
+        }
+        return changed;
+    }
     let mut mesh = Mesh::default();
     let n = stops.len().saturating_sub(1).max(1);
     for (k, c) in stops.iter().enumerate() {
@@ -258,25 +296,6 @@ fn track(ui: &egui::Ui, r: Rect, resp: &egui::Response, value: &mut f32, lo: f32
             ui.painter().line_segment([pos2(x, bar.bottom() + 1.0), pos2(x, bar.bottom() + 3.0)], Stroke::new(1.0, t.text_faint));
         }
     }
-    let mut changed = false;
-    if (resp.dragged() || resp.clicked())
-        && let Some(p) = resp.interact_pointer_pos()
-        && bar.width() > 0.0
-        && hi > lo
-    {
-        let f = ((p.x - bar.left()) / bar.width()).clamp(0.0, 1.0);
-        let mut v = lo + (hi - lo) * f;
-        if web {
-            v = (v / 51.0).round() * 51.0;
-        }
-        let v = v.round().clamp(lo, hi);
-        if v != *value {
-            *value = v;
-            changed = true;
-        }
-    }
-    let f = if hi > lo { ((*value - lo) / (hi - lo)).clamp(0.0, 1.0) } else { 0.0 };
-    let x = bar.left() + bar.width() * f;
     let y = bar.bottom() + 1.0;
     let thumb = vec![pos2(x, y), pos2(x + 5.0, y + 7.0), pos2(x - 5.0, y + 7.0)];
     ui.painter().add(egui::Shape::convex_polygon(thumb, t.text, Stroke::new(1.0, t.field_border)));

@@ -1,9 +1,10 @@
 use super::fields::{FieldOpts, VALUE_FIELD_H, value_field_in};
 use super::panel::surface;
 use super::scrub::scrub_label_within;
-use super::{Color32, Pos2, Rect, Response, Sense, Stroke, Tokens, Ui, Vec2, pos2, vec2};
+use super::{Color32, Pos2, Rect, Response, Sense, Tokens, Ui, Vec2, pos2, vec2};
+use nodalia_theme::slider::Capsule;
 
-/// Thin-track slider with a round knob. `gradient` paints the track (e.g. hue spectrum).
+/// The NDL capsule slider. `gradient` fills it with colours (e.g. hue spectrum).
 pub fn slider(ui: &mut Ui, value: &mut f32, range: std::ops::RangeInclusive<f32>, gradient: Option<&[Color32]>) -> Response {
     slider_with(ui, value, range, gradient, RowGestures::default())
 }
@@ -139,12 +140,44 @@ pub fn second_click(ui: &Ui, resp: &Response) -> bool {
     double
 }
 
+/// Height of the capsule in an 18-point slider row.
+const CAPSULE_H: f32 = 16.0;
+
+/// The Classic theme's slider: a thin rail and a raised knob, as its buttons are.
+fn paint_bevelled(ui: &mut Ui, t: &Tokens, track: Rect, f: f32, gradient: Option<&[Color32]>) {
+    let knob_x = track.left() + f * track.width();
+    let painter = ui.painter();
+    match gradient {
+        Some(colors) if colors.len() >= 2 => {
+            let n = colors.len() - 1;
+            for (i, w) in colors.windows(2).enumerate() {
+                let x0 = track.left() + track.width() * i as f32 / n as f32;
+                let x1 = track.left() + track.width() * (i + 1) as f32 / n as f32;
+                let mut mesh = egui::Mesh::default();
+                let r = Rect::from_min_max(pos2(x0, track.top()), pos2(x1, track.bottom()));
+                mesh.colored_vertex(r.left_top(), w[0]);
+                mesh.colored_vertex(r.right_top(), w[1]);
+                mesh.colored_vertex(r.right_bottom(), w[1]);
+                mesh.colored_vertex(r.left_bottom(), w[0]);
+                mesh.add_triangle(0, 1, 2);
+                mesh.add_triangle(0, 2, 3);
+                painter.add(mesh);
+            }
+        }
+        _ => {
+            painter.rect_filled(track, 2.0, t.field_border);
+            painter.rect_filled(Rect::from_min_max(track.min, pos2(knob_x, track.max.y)), 2.0, t.accent);
+        }
+    }
+    surface(ui, Rect::from_center_size(pos2(knob_x, track.center().y), vec2(10.0, 16.0)), t.card, true);
+}
+
 fn slider_with(ui: &mut Ui, value: &mut f32, range: std::ops::RangeInclusive<f32>, gradient: Option<&[Color32]>, g: RowGestures) -> Response {
     let t = Tokens::get(ui.ctx());
     let width = ui.available_width().max(60.0);
     let (rect, mut resp) = ui.allocate_exact_size(vec2(width, 18.0), Sense::click_and_drag());
     let (lo, hi) = (*range.start(), *range.end());
-    let track = Rect::from_center_size(rect.center(), vec2(rect.width() - 14.0, if gradient.is_some() { 5.0 } else { 3.0 }));
+    let track = Rect::from_center_size(rect.center(), vec2(rect.width() - 2.0 * Capsule::overhang(CAPSULE_H), if gradient.is_some() { 5.0 } else { 3.0 }));
     if let Some(p) = resp.interact_pointer_pos()
         && (resp.dragged() || resp.clicked())
     {
@@ -173,46 +206,16 @@ fn slider_with(ui: &mut Ui, value: &mut f32, range: std::ops::RangeInclusive<f32
         }
     }
     let f = curve_fraction(*value, lo, hi, g.curve);
-    let knob_x = track.left() + f * track.width();
-    let painter = ui.painter();
-    match gradient {
-        Some(colors) if colors.len() >= 2 => {
-            let n = colors.len() - 1;
-            for (i, w) in colors.windows(2).enumerate() {
-                let x0 = track.left() + track.width() * i as f32 / n as f32;
-                let x1 = track.left() + track.width() * (i + 1) as f32 / n as f32;
-                let mut mesh = egui::Mesh::default();
-                let r = Rect::from_min_max(pos2(x0, track.top()), pos2(x1, track.bottom()));
-                mesh.colored_vertex(r.left_top(), w[0]);
-                mesh.colored_vertex(r.right_top(), w[1]);
-                mesh.colored_vertex(r.right_bottom(), w[1]);
-                mesh.colored_vertex(r.left_bottom(), w[0]);
-                mesh.add_triangle(0, 1, 2);
-                mesh.add_triangle(0, 2, 3);
-                painter.add(mesh);
-            }
-        }
-        _ => {
-            painter.rect_filled(track, 2.0, t.field_border);
-            let filled = Rect::from_min_max(track.min, pos2(knob_x, track.max.y));
-            painter.rect_filled(filled, 2.0, if t.bevel { t.accent } else { t.text_dim });
-        }
-    }
-    let knob = pos2(knob_x, rect.center().y);
     if t.bevel {
-        let kr = Rect::from_center_size(knob, vec2(10.0, 16.0));
-        surface(ui, kr, t.card, true);
-    } else {
-        let kr = if t.pro { 6.0 } else { 7.0 };
-        painter.circle_filled(knob + vec2(0.0, 1.0), kr + 0.5, Color32::from_black_alpha(90));
-        painter.circle_filled(knob, kr, if t.pro { Color32::from_gray(236) } else { Color32::WHITE });
-        if let Some(outline) = t.knob_outline() {
-            painter.circle_stroke(knob, kr, Stroke::new(1.0, outline));
-        }
-        if resp.hovered() || resp.dragged() {
-            painter.circle_stroke(knob, 9.5, Stroke::new(2.0, t.accent_soft));
-        }
+        paint_bevelled(ui, &t, track, f, gradient);
+        return resp;
     }
+    let mut capsule = Capsule::new(track, f).height(CAPSULE_H).gradient(gradient.unwrap_or_default());
+    // A value that goes both ways fills from its zero.
+    if lo < 0.0 && hi > 0.0 {
+        capsule = capsule.from(curve_fraction(0.0, lo, hi, g.curve));
+    }
+    capsule.paint(ui, &resp);
     resp
 }
 

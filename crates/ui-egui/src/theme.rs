@@ -849,19 +849,6 @@ impl Tokens {
         if self.pro { Color32::from_gray(if self.dark() { 96 } else { 201 }) } else { self.accent_soft }
     }
 
-    /// The 1 px ring round a slider knob, if the theme draws one: the Pro layouts' dark ring, and
-    /// in the light themes the dim text colour, so their white knob stands out from a pale panel
-    /// (#7927). The dark Studio-layout themes need none; Classic draws a bevelled knob instead.
-    pub fn knob_outline(&self) -> Option<Color32> {
-        if self.pro {
-            Some(Color32::from_gray(40))
-        } else if self.dark() {
-            None
-        } else {
-            Some(self.text_dim)
-        }
-    }
-
     pub fn dark(&self) -> bool {
         self.kind.is_dark()
     }
@@ -1266,6 +1253,7 @@ pub fn apply(ctx: &egui::Context, kind: ThemeKind) {
     v.popup_shadow = egui::Shadow { offset: [0, 6], blur: 20, spread: 0, color: t.shadow };
     v.selection.bg_fill = if t.bevel || t.pro { t.accent } else { t.accent_soft };
     v.selection.stroke = Stroke::new(1.0, t.accent_text);
+    nodalia_theme::slider::set_accent(ctx, t.accent);
     v.slider_trailing_fill = true;
     v.handle_shape = egui::style::HandleShape::Circle;
     v.striped = false;
