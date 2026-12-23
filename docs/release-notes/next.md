@@ -4,6 +4,7 @@
 
 ### Novedades
 
+- **Asistente de IA.** Un panel de chat, con el proveedor, el modelo y la clave que elijas, puede crear y retocar documentos: capas, texto, formas, ajustes y filtros, mirando el resultado mientras trabaja. Cada orden se deshace de una vez. Tus propios agentes también pueden usar la ventana abierta con `lienzo --mcp`, si lo activas en Preferencias. No abre, guarda ni exporta archivos.
 - **Iconos propios.** La barra de herramientas y los paneles usan dibujos hechos por Nodalia: piezas sólidas y redondeadas, siempre con la misma separación entre ellas, y una de sus piezas lleva el color de la app.
 - **Un mismo lenguaje.** Todas las apps de Creator dibujan sus iconos con el mismo juego, así que una misma orden se ve igual en todas.
 - **Nítidos en claro y en oscuro.** Los bordes se ajustan a los píxeles de la pantalla, y una orden desactivada se ve en un solo tono.
@@ -19,6 +20,7 @@
 
 ### What's new
 
+- **AI assistant.** A chat panel, with the provider, model and key you choose, can build and retouch documents: layers, text, shapes, adjustments and filters, looking at the result as it works. Each command is undone in one step. Your own agents can also use the open window with `lienzo --mcp`, if you turn it on in Preferences. It does not open, save or export files.
 - **Our own icons.** The toolbar and the panels use drawings made by Nodalia: solid, rounded pieces with the same gap between them, and one of its pieces carries the colour of the app.
 - **One language.** All the Creator apps draw their icons from the same set, so the same command looks the same in every one.
 - **Sharp in light and dark.** Edges are fitted to the pixels of the screen, and a disabled command is drawn in a single tone.

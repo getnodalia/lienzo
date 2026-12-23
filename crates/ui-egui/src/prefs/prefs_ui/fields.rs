@@ -14,7 +14,7 @@ pub fn body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<String, Value>) 
             info.extend(gpu_memory_lines(app));
             f.insert("__gpuInfo".into(), json!(info));
             f.insert("__gpuAdapters".into(), json!(app.perf.gpu_info.adapters));
-            prefs_body(ui, f);
+            prefs_body(app, ui, f);
         }
         "shortcuts" => shortcuts_body(app, ui, f),
         "presets" => presets_body(app, ui, f),
@@ -183,7 +183,7 @@ pub(super) fn preference_sections(values: &Value, search: &str) -> Vec<(&'static
 }
 
 /// Preferences: section list on the left, the section's settings on the right.
-fn prefs_body(ui: &mut egui::Ui, f: &mut Map<String, Value>) {
+fn prefs_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<String, Value>) {
     let t = Tokens::get(ui.ctx());
     let mut section = f.get("section").and_then(Value::as_str).unwrap_or("general").to_string();
     let mut values = f.get("values").cloned().unwrap_or(Value::Null);
@@ -191,7 +191,11 @@ fn prefs_body(ui: &mut egui::Ui, f: &mut Map<String, Value>) {
     let lang = crate::i18n::Lang::from_pref(values.pointer("/interface/language").and_then(Value::as_str).unwrap_or("auto"));
     let mut search = f.get("__search").and_then(Value::as_str).unwrap_or("").to_string();
     crate::widgets::text_field(ui, ui.scope_id().with("prefs-search"), &mut search, tl!("Search settings…"), ui.available_width(), false);
-    let found = preference_sections(&values, &search);
+    let mut found = preference_sections(&values, &search);
+    // The assistant's choices are the suite's, not Lienzo's preferences: a section of its own.
+    if assistant_listed(app, search.trim(), lang) {
+        found.push((ASSISTANT, "Assistant"));
+    }
     if !found.iter().any(|(id, _)| *id == section)
         && let Some((first, _)) = found.first()
     {
@@ -207,7 +211,7 @@ fn prefs_body(ui: &mut egui::Ui, f: &mut Map<String, Value>) {
             }
             for &(id, title) in &found {
                 let sel = section == id;
-                let empty = !has_visible_fields(&values, id);
+                let empty = id != ASSISTANT && !has_visible_fields(&values, id);
                 if let Some(look) = t.creator() {
                     // Nodalia: the creator suite's Preferences navigation, as Pluma's.
                     if nodalia_theme::creator::nav_row(ui, &look, tl!(title), sel, empty).clicked() {
@@ -248,7 +252,7 @@ fn prefs_body(ui: &mut egui::Ui, f: &mut Map<String, Value>) {
         crate::widgets::vline(ui, content_height);
         ui.vertical(|ui| {
             ui.set_width((ui.available_width() - 12.0).max(340.0));
-            let title = SECTIONS.iter().find(|(id, _)| *id == section).map_or("General", |(_, t)| *t);
+            let title = if section == ASSISTANT { "Assistant" } else { SECTIONS.iter().find(|(id, _)| *id == section).map_or("General", |(_, t)| *t) };
             ui.label(RichText::new(tl!(&title)).font(crate::theme::semibold(14.0)).color(t.text));
             let show_all = search.trim().is_empty()
                 || crate::i18n::Lang::EN.contains_ignore_case(title, search.trim())
@@ -258,7 +262,9 @@ fn prefs_body(ui: &mut egui::Ui, f: &mut Map<String, Value>) {
             egui::ScrollArea::vertical().max_height(content_height - 30.0).id_salt("prefs-scroll").show(ui, |ui| {
                 let order: Vec<String> =
                     f.get("__order").and_then(|o| o.get(&section)).and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default();
-                if !has_visible_fields(&values, &section) {
+                if section == ASSISTANT {
+                    assistant_page(app, ui);
+                } else if !has_visible_fields(&values, &section) {
                     ui.add_space(4.0);
                     ui.label(RichText::new(tl!("These settings aren't available in Lienzo yet.")).color(t.text_faint));
                 } else if let Some(obj) = values.get_mut(&section).and_then(Value::as_object_mut) {
@@ -299,6 +305,29 @@ fn prefs_body(ui: &mut egui::Ui, f: &mut Map<String, Value>) {
     if let Some((path, name)) = ctx_take_pick(ui) {
         crate::color_picker_ui::request_field(f, &format!("/values/{}", path.replace('.', "/")), &crate::color_picker_ui::title_for(&name));
     }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) const ASSISTANT: &str = crate::assistant::SECTION;
+#[cfg(target_arch = "wasm32")]
+pub(super) const ASSISTANT: &str = "assistant";
+
+fn assistant_listed(app: &LienzoApp, query: &str, lang: crate::i18n::Lang) -> bool {
+    #[cfg(not(target_arch = "wasm32"))]
+    let present = app.assistant_present();
+    #[cfg(target_arch = "wasm32")]
+    let present = {
+        let _ = app;
+        false
+    };
+    present && (query.is_empty() || crate::i18n::Lang::EN.contains_ignore_case("Assistant", query) || lang.contains_ignore_case(tl!("Assistant"), query))
+}
+
+fn assistant_page(app: &mut LienzoApp, ui: &mut egui::Ui) {
+    #[cfg(not(target_arch = "wasm32"))]
+    app.assistant_preferences(ui);
+    #[cfg(target_arch = "wasm32")]
+    let _ = (app, ui);
 }
 
 /// Does `section` have any setting the dialog shows (see [`prefs::HIDDEN_UNTIL_IMPLEMENTED`])?

@@ -110,7 +110,11 @@ pub fn title_bar(app: &mut LienzoApp, ui: &mut egui::Ui) {
                     // A narrow bar drops search (Edit › Search), which is also in a menu, and narrows
                     // the switcher (Window › Workspace) before anything runs over. The light and
                     // dark choice lives in Preferences only, as in every Nodalia app.
-                    let room = ui.available_width();
+                    #[cfg(not(target_arch = "wasm32"))]
+                    let assistant_slot = if app.assistant_offered() { ICON_SLOT } else { 0.0 };
+                    #[cfg(target_arch = "wasm32")]
+                    let assistant_slot = 0.0;
+                    let room = ui.available_width() - assistant_slot;
                     let icons_shown: u8 = u8::from(room >= WORKSPACE_MIN + ICON_SLOT);
                     let ws_width = (room - f32::from(icons_shown) * ICON_SLOT - 6.0).clamp(WORKSPACE_MIN, 130.0);
                     if let (Some(look), true) = (t.creator(), room >= WORKSPACE_MIN) {
@@ -120,6 +124,8 @@ pub fn title_bar(app: &mut LienzoApp, ui: &mut egui::Ui) {
                         app.ui.workspace = ws;
                         crate::menus::apply_workspace(app);
                     }
+                    #[cfg(not(target_arch = "wasm32"))]
+                    app.assistant_button(ui, 28.0);
                     if icons_shown >= 1
                         && icons::button(ui, "search", 28.0, app.ui.palette_open, &crate::shortcuts::tip_label(app, "Search commands", "edit.search")).clicked()
                     {

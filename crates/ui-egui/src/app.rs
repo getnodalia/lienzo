@@ -89,6 +89,8 @@ impl LienzoApp {
             opacity_keys: None,
             control_rx: None,
             captures: crate::screenshot::Captures::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            assistant_rt: Default::default(),
             type_ime: type_tool::ImeState::default(),
             input_waiters: Vec::new(),
             live_adjust: None,

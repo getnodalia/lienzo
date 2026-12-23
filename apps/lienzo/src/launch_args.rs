@@ -65,6 +65,8 @@ pub(crate) struct LaunchArgs {
 
 /// The variables that aren't a flag's fallback, for the end of `--help`.
 const ENVIRONMENT: &str = "\
+--mcp: connect an AI agent to the open window (MCP over standard input and output); it is off
+until turned on in Preferences.
 Environment: LIENZO_NEW_INSTANCE (anything but 0 or empty: as --new-instance), LIENZO_CONFIG_DIR (the settings folder)";
 
 /// An option that applies only to the process it's given to: a launch with any of them keeps its

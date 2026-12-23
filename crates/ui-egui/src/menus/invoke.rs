@@ -397,6 +397,8 @@ pub(crate) fn invoke_unguarded(app: &mut LienzoApp, ctx: &egui::Context, id: &st
             app.ui.palette_open = !app.ui.palette_open;
             Ok(Value::Null)
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        "window.assistant" => app.toggle_assistant().map(|open| json!({"open": open})),
         "help.about" => Ok(json!({"dialog": app.ui.open_dialog(DialogKind::About, Default::default())})),
         "help.systemInfo" => {
             let mut fields = serde_json::Map::new();

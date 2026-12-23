@@ -53,6 +53,9 @@ web-time = { workspace = true }
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # Floating panels open in their own OS windows on the desktop; the web keeps them in the page.
 nodalia-ui = { workspace = true, features = ["native-windows"] }
+# The AI assistant (chat, providers, MCP door) and Lienzo's tools for it.
+nodalia-assistant = { workspace = true, features = ["egui"] }
+lienzo-agent = { workspace = true }
 nodalia-update = { workspace = true }
 rayon = { workspace = true }
 # Safe native UI-language APIs (Windows/macOS); no subprocess or web dependency.
