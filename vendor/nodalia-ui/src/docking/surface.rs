@@ -15,6 +15,9 @@ pub struct DockStyle {
     pub gap: f32,
     /// Optional gap beside attached side docks. Other split/row dividers retain `gap`.
     pub dock_gap: Option<f32>,
+    /// Room between a dock's columns and between the groups stacked in one, showing what is
+    /// behind the dock. 0 by default: they touch and the dock is one surface.
+    pub stack_gap: f32,
     pub min_pane: f32,
     pub background: Color32,
     pub tab_background: Color32,
@@ -185,6 +188,7 @@ impl DockStyle {
             tab_height: 26.0,
             gap: 4.0,
             dock_gap: None,
+            stack_gap: 0.0,
             min_pane: 40.0,
             background: visuals.panel_fill,
             tab_background: visuals.extreme_bg_color,
@@ -290,6 +294,7 @@ impl DockStyle {
         [
             self.tab_height,
             self.gap,
+            self.stack_gap,
             self.min_pane,
             self.border.width,
             self.font.size,
