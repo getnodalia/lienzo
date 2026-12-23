@@ -1,8 +1,7 @@
 Lienzo app icon (lienzo.svg, lienzo-small.svg and every file derived from them in this
 directory, and the web favicon where the project has one).
 
-The icon is a portrait of Diego Velázquez cut out, converted to black and white and placed over the
-app colour. It belongs to the Nodalia icon family: one historical figure per app.
+The icon is a drawing of Diego Velázquez in flat tones, after the portrait below. It belongs to the Nodalia icon family: one historical figure per app.
 
 Source portrait: "Velázquez Self-portrait.jpg", from Wikimedia Commons
 (https://commons.wikimedia.org/wiki/File:Velázquez_Self-portrait.jpg).

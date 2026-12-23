@@ -16,7 +16,7 @@ nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e1
 nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "b015b4a21a26275705ae4d8d24bdbe20ecb3936d" }
 nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011" }
 # Nodalia Design Language tokens (no features: no egui of its own, so the patched egui stays the only one).
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "45c9df5de2edf7a03a1d29723589c0b3a5e12562" }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "c5d6fa758d99dd209a10d31271021f1053bb43d5" }
 # internal
 lienzo-geom = { path = "crates/geom" }
 lienzo-color = { path = "crates/color" }

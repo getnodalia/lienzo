@@ -82,6 +82,11 @@ fn layer_color_background_is_confined_to_the_eye_column_in_every_theme() {
     }
     fn has_icon(shape: &egui::Shape, rect: egui::Rect) -> bool {
         match shape {
+            // A suite drawing is a mesh inside its square, a glyph a picture that fills it.
+            egui::Shape::Mesh(m) => {
+                let drawn = m.calc_bounds();
+                rect.expand(1.0).contains_rect(drawn) && (drawn.center() - rect.center()).length() < 1.0
+            }
             egui::Shape::Rect(r) => r.brush.is_some() && r.rect == rect,
             egui::Shape::Vec(shapes) => shapes.iter().any(|s| has_icon(s, rect)),
             _ => false,
