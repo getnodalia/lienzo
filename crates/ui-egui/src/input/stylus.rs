@@ -1,15 +1,12 @@
 //! Stylus input: real pen pressure (and tilt / barrel rotation where the platform reports them)
 //! for the painting tools. A mouse always paints at pressure 1 with no tilt.
 //!
-//! Sources, by platform (eframe 0.36.2, egui-winit 0.36.2, winit 0.30.13):
+//! Sources, by platform:
 //!
-//! - **Windows**: winit turns `WM_POINTER` pen and touch input into `WindowEvent::Touch` with a
-//!   normalised force (`POINTER_PEN_INFO::pressure / 1024`); egui-winit forwards it as
-//!   `egui::Event::Touch { force }` alongside the emulated pointer. [`Stylus::update`] reads it.
-//!   winit drops the pen's tilt and rotation, so those stay 0, and reports pressure 0 (a tap
-//!   lighter than the pen's first pressure level) as no force, which [`Stylus::update`] reads as
-//!   pressure 0 once it knows a pen is in use. The desktop app's pointer message hook
-//!   (`lienzo-tablet`) reports which end of the pen is in use through `Services::pen_end`.
+//! - **Windows**: the engine (Nodalia UI) reports a pen as `egui::Event::Pen`, with pressure, tilt,
+//!   rotation and the end in use, alongside the emulated pointer. [`Stylus::update`] reads it. A
+//!   finger still arrives as `egui::Event::Touch { force }`. The desktop app's pointer message hook
+//!   (`lienzo-tablet`) also reports which end of the pen is in use through `Services::pen_end`.
 //! - **Web**: eframe forwards touch force but not pen pointer events, so the web runner listens
 //!   to `pointerdown`/`pointermove` itself and writes `pressure`, `tiltX`, `tiltY`, `twist` and
 //!   the eraser button of `pointerType == "pen"` events into the [`StylusFeed`].
@@ -123,6 +120,8 @@ pub struct Stylus {
     pub(crate) tool_before_eraser: Option<crate::state::Tool>,
     /// Force of the touch/pen contact currently down (egui `Event::Touch`).
     touch: Option<f32>,
+    /// The pen as the engine last reported it (egui `Event::Pen`), `None` for a mouse.
+    pen: Option<PenSample>,
     /// The touch contacts currently down, so a touch move outside them is a hovering pen.
     contacts: Vec<egui::TouchId>,
     /// A pen reported through touch events (it hovered, or a contact carried a force): its
@@ -162,6 +161,7 @@ impl Default for Stylus {
             end: None,
             tool_before_eraser: None,
             touch: None,
+            pen: None,
             contacts: Vec::new(),
             touch_pen: false,
             lifted: false,
@@ -200,7 +200,19 @@ impl Stylus {
         // Which samples of the frame are a touch contact's own zero (see the retain below).
         let mut contact_zero = vec![false; self.frame.len()];
         self.current = None;
+        // A platform monitor that feeds this frame reports the same pen as the engine does: take
+        // one of the two, or each sample would count twice.
+        let fed = !self.frame.is_empty();
         for e in events {
+            if let egui::Event::Pen(pen) = e {
+                self.pen = pen.as_ref().map(pen_event_sample);
+                if let (false, Some(sample), Some(pen)) = (fed, self.pen, pen) {
+                    self.frame.push(sample);
+                    // A contact at pressure 0 is a pen easing off, not a hover: keep it.
+                    contact_zero.push(pen.in_contact);
+                }
+                continue;
+            }
             if let egui::Event::Touch { id, phase, force, .. } = e {
                 // A force that is not a number is a malformed event, not a pen pressing nothing.
                 let malformed = force.is_some_and(|f| !f.is_finite());
@@ -267,7 +279,7 @@ impl Stylus {
     /// than a frame), the frame's last contact sample: never full pressure as for a mouse, and
     /// never the lift's 0.
     fn latest(&self) -> Option<PenSample> {
-        let feed = self.feed.get();
+        let feed = self.feed.get().or(self.pen);
         match self.frame.last() {
             Some(s) if s.pressure > 0.0 && feed.is_none_or(|f| f.pressure <= 0.0) => Some(*s),
             _ => feed,
@@ -336,7 +348,7 @@ impl Stylus {
     /// Each flip is reported once; a mouse in between changes nothing. `platform_end` is the end
     /// a platform reports outside the feed (Windows), read when the feed has no pen.
     pub(crate) fn take_end_flip(&mut self, platform_end: Option<bool>) -> Option<bool> {
-        let eraser = self.feed.get().map(|s| s.eraser).or(platform_end)?;
+        let eraser = self.feed.get().or(self.pen).map(|s| s.eraser).or(platform_end)?;
         let flipped = self.end.map_or(eraser, |e| e != eraser);
         self.end = Some(eraser);
         flipped.then_some(eraser)
@@ -437,6 +449,20 @@ impl Stylus {
             })
             .collect()
     }
+}
+
+/// The engine's pen as a stylus sample. A hovering pen presses nothing; a pen that reports no
+/// pressure paints like a mouse while it touches.
+fn pen_event_sample(pen: &egui::Pen) -> PenSample {
+    let tilt = pen.tilt.unwrap_or_default();
+    PenSample {
+        pressure: if pen.in_contact { pen.pressure.unwrap_or(1.0) } else { 0.0 },
+        tilt_x: tilt.x,
+        tilt_y: tilt.y,
+        rotation: pen.rotation.unwrap_or(0.0),
+        eraser: pen.tool == egui::PenTool::Eraser,
+    }
+    .sanitized()
 }
 
 /// The touch contacts a pen makes, read from the raw input. egui takes every touch contact held

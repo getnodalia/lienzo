@@ -16,6 +16,10 @@
 - **Inicio.** La barra de desplazamiento va junto a la página, con la misma forma de cápsula, sin cortar la interfaz.
 - **Paneles laterales.** Los paneles apilados dejan un hueco entre ellos en vez de tocarse.
 
+### Correcciones
+
+- **Presión del lápiz en Windows.** Con Windows Ink, el lápiz vuelve a marcar según cuánto aprietas: el motor nuevo lo enviaba de otra forma y Lienzo pintaba siempre a presión completa.
+
 ## English
 
 ### What's new
@@ -31,3 +35,7 @@
 - **New sliders.** The panels, adjustments and dialogs now use a softly filled capsule. Colour controls keep their gradient, controls that go both ways fill from zero, and the Classic theme keeps its raised knob. The value fills with the app's colour up to a round white thumb, which grows a little under the pointer, while dragging and with the keyboard. They work as before.
 - **Home.** The scroll bar runs beside the page, with the same capsule shape, without cutting across the interface.
 - **Side panels.** Stacked panels keep a gap between them instead of touching.
+
+### Fixes
+
+- **Pen pressure on Windows.** With Windows Ink, a stroke follows how hard you press again: the new engine sends the pen another way, and Lienzo painted at full pressure.

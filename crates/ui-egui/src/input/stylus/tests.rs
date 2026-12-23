@@ -444,3 +444,44 @@ fn the_eraser_end_ends_the_artboard_placing_mode() {
     assert_eq!(app.ui.tool, Tool::Artboard);
     assert!(!app.ui.artboard_tool.adding);
 }
+
+fn engine_pen(pressure: f32, in_contact: bool, tool: egui::PenTool) -> egui::Event {
+    egui::Event::Pen(Some(egui::Pen { tool, in_contact, pressure: Some(pressure), tilt: Some(egui::vec2(10.0, -20.0)), rotation: Some(90.0), barrel: false }))
+}
+
+/// The engine reports a pen as `Event::Pen`, on Windows without any touch event.
+#[test]
+fn the_engines_pen_events_drive_pressure_tilt_and_the_eraser_end() {
+    let mut s = Stylus::default();
+    s.update(&[engine_pen(0.25, true, egui::PenTool::Tip)]);
+    let sample = s.sample().unwrap();
+    assert_eq!((sample.pressure, sample.tilt_x, sample.tilt_y, sample.rotation), (0.25, 10.0, -20.0, 90.0));
+    s.update(&[]);
+    assert_eq!(s.pressure(), 0.25, "a pen held still keeps its pressure");
+    s.update(&[engine_pen(0.0, false, egui::PenTool::Eraser)]);
+    assert_eq!(s.take_end_flip(None), Some(true));
+    s.update(&[egui::Event::Pen(None)]);
+    assert_eq!((s.sample(), s.pressure()), (None, 1.0), "a mouse again");
+}
+
+/// Every report of a fast stroke counts, each move taking its own share.
+#[test]
+fn the_engines_pen_events_of_one_frame_are_all_kept() {
+    let mut s = Stylus::default();
+    s.update(&[engine_pen(0.2, true, egui::PenTool::Tip)]);
+    s.update(&[engine_pen(0.4, true, egui::PenTool::Tip), engine_pen(0.8, true, egui::PenTool::Tip)]);
+    s.select(0, 2);
+    assert!((s.pressure() - 0.4).abs() < 1e-6, "{}", s.pressure());
+    s.select(1, 2);
+    assert!((s.pressure() - 0.8).abs() < 1e-6, "{}", s.pressure());
+}
+
+/// macOS and X11 monitors feed the same pen the engine reports: it counts once.
+#[test]
+fn a_fed_frame_does_not_count_the_engines_copy_of_the_pen() {
+    let mut s = Stylus::default();
+    s.feed.set(Some(pen(0.6)));
+    s.update(&[engine_pen(0.3, true, egui::PenTool::Tip)]);
+    assert_eq!(s.pressure(), 0.6);
+    assert_eq!(s.frame.len(), 1);
+}
