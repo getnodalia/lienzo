@@ -15,5 +15,8 @@ corner's radius, so the active tab no longer squares the card's top corner
 or beside the canvas) is a card too, except a lone protected panel such as the canvas
 (`group`, `GroupKind::Frame`).
 
+`DockStyle::stack_gap` is the room between a dock's columns and between the groups stacked in one (`dock.rs`,
+`mod.rs`, `preview.rs`, `surface.rs`, tested in `dock_tests.rs`), so docked cards don't touch.
+
 To update: copy the new `crates/ui/src` over this one, re-apply the change above, and move the
 revision in the workspace `Cargo.toml`, in this file and in the header of `Cargo.toml`.
