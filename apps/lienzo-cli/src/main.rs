@@ -3,6 +3,7 @@
 fn main() {
     // May re-execute this process with glibc tuned to return freed document memory (#8743).
     lienzo_engine::malloc_tuning::apply();
+    let _scratch = lienzo_cli::use_scratch_disk();
     // `args_os`, not `args`: a non-Unicode argument (a Latin-1 file name on Linux) must reach clap,
     // not panic before anything is printed (issue #1108).
     let code = lienzo_cli::run(std::env::args_os().skip(1), &mut std::io::stdout(), &mut std::io::stderr());
