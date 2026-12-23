@@ -2,13 +2,14 @@
 
 **Figure:** Diego Velázquez. The painter, for an image editor.
 
-**Style:** the figure drawn in four flat tones, head and shoulders, full colour, over one big shape in a second colour taken from a brush stroke. Pure vector:
+**Style:** the figure in flat colours, head and shoulders, with skin, hair and clothes each in
+their own tones and the features in a layer of ink, full colour, over one big drawing of its trade: loaded brush strokes. Pure vector:
 no raster, no gradients. Nodalia icon family: one historical figure per app, one treatment per suite.
 
 **Tile:** 512 × 512 viewBox, rounded square `rx=112`, clipped; no border or roundel.
 
 **Provenance:** the portrait is "Velázquez Self-portrait.jpg" from
-[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Velázquez_Self-portrait.jpg) (public domain). It was redrawn as flat tone planes.
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Velázquez_Self-portrait.jpg) (public domain). It was redrawn in flat pieces.
 Licence: see [LICENSE.txt](LICENSE.txt).
 
 **Linux:** the hicolor icons (`hicolor/scalable` and every PNG size) put the tile on the Nodalix
