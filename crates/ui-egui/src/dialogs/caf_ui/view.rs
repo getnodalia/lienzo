@@ -256,7 +256,7 @@ fn caf_preview_panel(ui: &mut egui::Ui, painter: &egui::Painter, t: &Tokens, w: 
         w.preview.zoom = pct / 100.0;
     }
     let mut lz = pct.max(1.0).ln();
-    if zr.add(egui::Slider::new(&mut lz, 0.0..=3200f32.ln()).show_value(false)).accessible_name(tl!("Zoom")).changed() {
+    if zr.add(nodalia_theme::slider::Slider::new(&mut lz, 0.0..=3200f32.ln()).show_value(false)).accessible_name(tl!("Zoom")).changed() {
         w.preview.zoom = lz.exp() / 100.0;
     }
 }

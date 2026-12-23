@@ -89,13 +89,15 @@ fn hue_jitter_paints_an_amount_track_in_every_theme() {
         crate::LienzoApp::setup_context(&h.ctx, kind);
         h.run_steps(3);
         let label = caption_rect(&h, "Hue Jitter");
-        let t = Tokens::get(&h.ctx);
+        // Classic keeps its thin bevelled rail; every other theme paints the NDL capsule.
+        let tokens = Tokens::get(&h.ctx);
+        let (height, well) = if tokens.bevel { (3.0, tokens.field_border) } else { (16.0, tokens.text.gamma_multiply(0.13)) };
         assert!(
             h.output().shapes.iter().any(|c| matches!(&c.shape, egui::Shape::Rect(r)
-                if r.rect.width() > 150.0 && (r.rect.height() - 3.0).abs() < 0.1
-                && r.rect.top() > label.bottom() && r.rect.bottom() < label.bottom() + 30.0
-                && r.fill == t.field_border)),
-            "{kind:?}: Hue Jitter paints the same neutral track as other percentage amounts"
+                if r.rect.width() > 150.0 && (r.rect.height() - height).abs() < 0.1
+                && r.rect.top() > label.bottom() - 2.0 && r.rect.bottom() < label.bottom() + 30.0
+                && r.fill == well)),
+            "{kind:?}: Hue Jitter paints the same neutral capsule as other percentage amounts"
         );
         assert!(h.query_all_by_role(Role::SpinButton).any(|n| n.accesskit_node().numeric_value() == Some(37.0)));
         assert_eq!(h.state(), &b, "rendering does not change saved brush settings");

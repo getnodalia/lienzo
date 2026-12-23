@@ -745,7 +745,7 @@ pub fn glyphs_panel(app: &mut LienzoApp, ui: &mut egui::Ui) {
         ui.label(RichText::new(info).color(t.text_faint).size(10.5));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let mut s = size;
-            ui.add_sized([90.0, 16.0], egui::Slider::new(&mut s, 24.0..=64.0).show_value(false)).accessible_name(tl!("Size"));
+            ui.add_sized([90.0, 16.0], nodalia_theme::slider::Slider::new(&mut s, 24.0..=64.0).show_value(false)).accessible_name(tl!("Size"));
             if (s - size).abs() > 0.1 {
                 app.ui.type_panels.glyph_size = s;
             }
