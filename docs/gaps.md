@@ -42,6 +42,10 @@ what an agent can't finish alone.
 ### G1. PSD fidelity and Photoshop acceptance
 - **Done 2026-10-23 (#8940):** Filter Gallery Halftone Pattern preserves size, contrast and dot/circle/line through PSD/PSB import/export, with the reference application's descriptor keys (`HlSz`, `Cntr`, `ScrT`). Malformed descriptors stay verbatim. Other unsupported gallery effects remain opaque on import or produce an export warning.
 - **Average (2026-10-23):** the existing `Avrg` PSD mapping now has an executable smart-filter path. [Focused tests](average-filter.md#smart-filters) cover the command and re-rendering after discarding cached pixels; the local Photoshop RGB8 oracle is opt-in and does not change corpus floors. Broader filter parity remains open.
+- **Large real files (2026-12-22):** the memory a PSD import asks for counts what it holds (tiles,
+  decoded planes, one interleaved copy, one band of rows per layer), not whole float copies. Two
+  openly licensed Zenodo files that were refused now open (4 cores, no GPU): 14,400 × 20,000 with 36
+  layers, 24.4 → 8.6 GB asked, 10 s, 4.3 GB peak; flat 10,405 × 15,000, 11.1 GB asked before, 6 s, 2 GB peak.
 - **Cross-checked with independent readers (2026-12-03):** `scripts/psd-cross-check.py` opens the PSD/PSB files we write
   (RGB, Gray, CMYK and Lab at 8, 16 and 32 bits, with layers, masks, groups, text, adjustments and effects) in
   psd-tools and ImageMagick and compares their merged image with our own rendering, and `scripts/psd-import-check.py`
