@@ -155,6 +155,25 @@ pub(crate) static NDL: &[(&str, &str)] = &[
     ("zoom-in", "zoom"),
 ];
 
+/// Icons still drawn from `icon_data.rs` as glyphs (the cursors' hotspots follow their shape) that
+/// are painted with a Nodalia suite drawing in the interface, sorted, with its name.
+const SUITE: &[(&str, &str)] = &[
+    ("gradient", "gradient"),
+    ("lasso-magnetic", "lasso-magnetic"),
+    ("lollipop", "dodge"),
+    ("mouse-pointer-2", "select"),
+    ("paint-bucket", "fill"),
+    ("pen-add-anchor", "pen-add"),
+    ("pen-curvature", "curvature"),
+    ("pen-delete-anchor", "pen-remove"),
+    ("pen-tool", "pen"),
+    ("pipette", "eyedropper"),
+    ("slice-knife", "slice"),
+    ("sliders-horizontal", "properties"),
+    ("text-warp", "warp"),
+    ("wand", "magic-wand"),
+];
+
 /// Icons that stay outlines in NDL's bold style, because a filled twin tells them apart
 /// (`star` beside `star-filled`).
 const OUTLINED: &[&str] = &["star"];
@@ -223,9 +242,24 @@ pub(crate) fn rasterize(name: &str, side: u32) -> Result<egui::ColorImage, Strin
         .map_err(|error| format!("Could not rasterize cursor icon {name:?}: {error}"))
 }
 
-/// Paint an icon centred in `rect`.
+/// The Nodalia suite drawing `name` is painted with, when it has one.
+fn suite_icon(name: &str) -> Option<&'static ndl::Icon> {
+    let find = |table: &[(&str, &'static str)]| table.binary_search_by(|(n, _)| (*n).cmp(name)).ok().and_then(|i| table.get(i)).map(|(_, ndl)| *ndl);
+    let ndl_name = find(SUITE).or_else(|| find(NDL).filter(|_| !OUTLINED.contains(&name)))?;
+    ndl::suite::get(ndl_name).and_then(|_| ndl::get(ndl_name))
+}
+
+/// Paint an icon centred in `rect`: Nodalia's own suite drawing, with one piece in the accent
+/// colour, or its glyph in `tint` when it has none.
 pub fn paint(ui: &egui::Ui, rect: Rect, name: &str, size: f32, tint: Color32) {
     let r = Rect::from_center_size(rect.center(), Vec2::splat(size));
+    if let Some(icon) = suite_icon(name) {
+        let t = Tokens::get(ui.ctx());
+        let accent = if tint == t.text_faint { tint } else { t.accent };
+        if ndl::suite::paint_tool(ui.painter(), r, icon, tint, accent) {
+            return;
+        }
+    }
     image(name, size, tint).paint_at(ui, r);
 }
 
@@ -423,6 +457,19 @@ mod tests {
         }
         assert_eq!(tool_icon(Tool::Gradient), "gradient");
         assert_ne!(tool_icon(Tool::Gradient), tool_icon(Tool::PaintBucket));
+    }
+
+    /// The interface paints every tool that has one with its suite drawing. The rest keep the glyph
+    /// until Nodalia Design draws them.
+    #[test]
+    fn suite_drawings_exist_and_cover_the_toolbar() {
+        assert!(SUITE.windows(2).all(|w| w[0].0 < w[1].0), "SUITE is sorted and unique");
+        for (name, ndl_name) in SUITE {
+            assert!(suite_icon(name).is_some(), "{name}: no suite drawing {ndl_name}");
+            assert!(exists(name), "{name}");
+        }
+        let glyphs: std::collections::BTreeSet<_> = Tool::ALL.iter().map(|t| tool_icon(*t)).filter(|n| suite_icon(n).is_none()).collect();
+        assert_eq!(glyphs, std::collections::BTreeSet::new(), "tools still drawn as glyphs");
     }
 
     #[test]
