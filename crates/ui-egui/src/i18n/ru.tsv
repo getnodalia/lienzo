@@ -3342,6 +3342,14 @@ curves	Smooth	Сгладить
 	Check for Updates…	Проверить обновления…
 	Open the release page to choose an installer for your system.	Откройте страницу выпуска и выберите установщик для своей системы.
 	Automatically Check for Updates	Автоматически проверять обновления
+	Show the Loading Banner	Показывать заставку загрузки
+	Keep the banner on screen	Держать баннер на экране
+	Until the app is ready	Пока приложение не будет готово
+	At least 1 s	Не менее 1 с
+	At least 2 s	Не менее 2 с
+	At least 3 s	Не менее 3 с
+	At least 5 s	Не менее 5 с
+	Starting…	Запуск…
 	Use the embedded profile ({profile})	Использовать встроенный профиль ({profile})
 	Convert to the working space ({profile})	Преобразовать в рабочее пространство ({profile})
 	Remember this choice for future images	Запомнить этот выбор для следующих изображений

@@ -3367,6 +3367,14 @@ curves	Smooth	Haluskan
 	Check for Updates…	Periksa Pembaruan…
 	Open the release page to choose an installer for your system.	Buka halaman rilis untuk memilih penginstal bagi sistem Anda.
 	Automatically Check for Updates	Periksa Pembaruan Secara Otomatis
+	Show the Loading Banner	Tampilkan spanduk pemuatan
+	Keep the banner on screen	Pertahankan banner di layar
+	Until the app is ready	Sampai aplikasi siap
+	At least 1 s	Minimal 1 dtk
+	At least 2 s	Minimal 2 dtk
+	At least 3 s	Minimal 3 dtk
+	At least 5 s	Minimal 5 dtk
+	Starting…	Memulai…
 	Paints from the History panel's source state	Melukis dari status sumber panel Riwayat
 	Sets the source for the history brush	Menetapkan sumber untuk kuas riwayat
 	The History Brush source was deleted: set a new source in the History panel	Sumber kuas riwayat telah dihapus: atur sumber baru di panel Riwayat

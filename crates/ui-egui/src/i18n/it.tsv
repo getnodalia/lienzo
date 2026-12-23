@@ -4315,6 +4315,14 @@ navigator	Zoom	Zoom
 	Check for Updates…	Cerca aggiornamenti…
 	Open the release page to choose an installer for your system.	Apri la pagina della versione per scegliere un programma di installazione per il tuo sistema.
 	Automatically Check for Updates	Cerca automaticamente aggiornamenti
+	Show the Loading Banner	Mostra il banner di caricamento
+	Keep the banner on screen	Mantieni il banner sullo schermo
+	Until the app is ready	Finché l’app non è pronta
+	At least 1 s	Almeno 1 s
+	At least 2 s	Almeno 2 s
+	At least 3 s	Almeno 3 s
+	At least 5 s	Almeno 5 s
+	Starting…	Avvio in corso…
 	Paints from the History panel's source state	Dipinge dallo stato di origine del pannello Cronologia
 	Sets the source for the history brush	Imposta l'origine del pennello storia
 	The History Brush source was deleted: set a new source in the History panel	L'origine del pennello storia è stata eliminata: imposta una nuova origine nel pannello Cronologia

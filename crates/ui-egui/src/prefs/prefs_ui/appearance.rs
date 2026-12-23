@@ -30,7 +30,7 @@ pub fn pasteboard_color(app: &LienzoApp) -> Option<Color32> {
     })
 }
 
-pub(super) fn selected_theme(interface: &prefs::Interface, system: Option<egui::Theme>) -> ThemeKind {
+pub(crate) fn selected_theme(interface: &prefs::Interface, system: Option<egui::Theme>) -> ThemeKind {
     let light = match interface.appearance_mode {
         AppearanceMode::Light => true,
         AppearanceMode::Dark => false,

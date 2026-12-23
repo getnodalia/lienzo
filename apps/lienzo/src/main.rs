@@ -70,6 +70,7 @@ mod services;
 // macOS gets one instance from LaunchServices (open-documents Apple events).
 #[cfg(any(not(target_os = "macos"), test))]
 mod single_instance;
+mod splash;
 mod startup_report;
 // Tablet support (macOS AppKit monitor, Linux X11/Wayland, Windows barrel button).
 mod tablet;
@@ -387,7 +388,9 @@ fn main() -> eframe::Result {
         std::ops::ControlFlow::Continue(primary) => primary,
     };
     #[cfg(not(target_os = "macos"))]
-    let single_instance = &single_instance;
+    let single_instance = std::rc::Rc::new(single_instance);
+    #[cfg(not(target_os = "macos"))]
+    let connected_instance = single_instance.clone();
     #[cfg(target_os = "macos")]
     let _ = (new_instance, &launch_options);
 
@@ -404,19 +407,25 @@ fn main() -> eframe::Result {
     #[cfg(target_os = "macos")]
     let apple_events = apple_events::AppleEvents::install();
     #[cfg(target_os = "macos")]
-    let apple_events = &apple_events;
+    let apple_events = std::rc::Rc::new(apple_events);
+    #[cfg(target_os = "macos")]
+    let connected_events = apple_events.clone();
 
     // The macOS pen tablet monitor (installed once eframe created the app, see below); it lives
     // until the event loop returns.
     #[cfg(target_os = "macos")]
     let tablet_monitor = std::cell::OnceCell::new();
     #[cfg(target_os = "macos")]
-    let tablet_monitor = &tablet_monitor;
+    let tablet_monitor = std::rc::Rc::new(tablet_monitor);
+    #[cfg(target_os = "macos")]
+    let installed_monitor = tablet_monitor.clone();
     // The Windows pointer message hook; dropping it unhooks when the event loop returns.
     #[cfg(target_os = "windows")]
     let tablet_monitor_win = std::cell::OnceCell::new();
     #[cfg(target_os = "windows")]
-    let tablet_monitor_win = &tablet_monitor_win;
+    let tablet_monitor_win = std::rc::Rc::new(tablet_monitor_win);
+    #[cfg(target_os = "windows")]
+    let installed_monitor_win = tablet_monitor_win.clone();
 
     // Read the displays' ICC profiles while the window opens (colour-managed canvas; `None`
     // where the platform has no reader).
@@ -493,162 +502,12 @@ fn main() -> eframe::Result {
         options,
         Box::new(move |cc| {
             created_in_callback.store(true, std::sync::atomic::Ordering::Relaxed);
-            let automation = control.as_ref().map(|(_, _, workspace)| workspace.clone());
-            let mut services = services::native(automation);
-            services.preset_store = presets;
             #[cfg(target_os = "linux")]
             let display = tablet::DisplayKind::of(cc);
-            #[cfg(target_os = "linux")]
-            {
-                services.is_wayland = display == Some(tablet::DisplayKind::Wayland);
-                file_dialog_probe::start();
-                if services.is_wayland {
-                    let var = |name| std::env::var(name).ok();
-                    services.xwayland_command =
-                        services::xwayland_command(var("FLATPAK_ID").as_deref(), var("APPIMAGE").as_deref(), std::env::var_os("DISPLAY").is_some());
-                }
-            }
-            #[cfg(target_os = "linux")]
-            let session = {
-                let mut session = Session::new();
-                session.print_spooler = print_portal::spooler();
-                session
-            };
-            #[cfg(not(target_os = "linux"))]
-            let session = Session::new();
-            LienzoApp::install_type_reset_hooks(&cc.egui_ctx);
-            let mut app = LienzoApp::new(session, services);
-            app.min_frame_ms = uncapped.then_some(1000.0 / 240.0);
-            app.integrated_titlebar = cfg!(target_os = "macos");
-            app.custom_titlebar = custom_titlebar;
-            // Only the title bar's free gap drags the window, never the menus (mac_window.rs).
-            #[cfg(target_os = "macos")]
-            mac_window::disable_native_title_drag();
-            // Long commands and file opens run as background jobs with progress and Cancel (#210).
-            app.background_jobs = std::env::var_os("LIENZO_INLINE_JOBS").is_none();
-            // Displays and their profiles (#569): wait briefly so the first frames already use
-            // the right profile; a slower reading is applied when it arrives, and the shell reads
-            // again when the displays may have changed.
-            if let Some(rx) = monitor {
-                #[cfg(target_os = "linux")]
-                {
-                    app.services.read_displays = Some(std::sync::Arc::new(move || monitor_profile::detect_async_for_session(native_session)));
-                }
-                #[cfg(not(target_os = "linux"))]
-                {
-                    app.services.read_displays = Some(std::sync::Arc::new(monitor_profile::detect_async));
-                }
-                match rx.recv_timeout(std::time::Duration::from_secs(2)) {
-                    Ok(r) => lienzo_ui_egui::monitor_status::apply(&mut app, r),
-                    Err(std::sync::mpsc::RecvTimeoutError::Timeout) => lienzo_ui_egui::monitor_status::pending(&mut app, rx),
-                    Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
-                        lienzo_ui_egui::monitor_status::apply(&mut app, Err("the display profile reader stopped without an answer".into()));
-                    }
-                }
-            }
-            // Preferences › Performance › Use Graphics Processor (and the GPU backend: `cpu`
-            // composites on the CPU).
-            let info = &mut app.perf.gpu_info;
-            info.preference = pref.name().to_string();
-            info.present = present_desc.clone();
-            if let Some(v) = &stroke_trace {
-                app.stroke_trace.set(v);
-            }
-            info.selected = if plan.env.is_some() { "env".into() } else { plan.backend.name().to_string() };
-            info.fallback = match (plan.reason.clone(), gpu_note.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone()) {
-                (Some(reason), Some(note)) => Some(format!("{reason}. {note}")),
-                (reason, note) => reason.or(note),
-            };
-            info.canvas = "cpu".into();
-            if let Some(rs) = cc.wgpu_render_state.clone() {
-                app.perf.gpu_info.set_adapter(&rs.adapter.get_info());
-                app.perf.gpu_info.set_available(&rs.available_adapters);
-                // Every egui texture uploads through this adapter, whichever canvas draws:
-                // Iris Xe on DX12 shows stale memory in all-zero texels (texel_guard.rs).
-                lienzo_ui_egui::texel_guard::install(&cc.egui_ctx, &rs.adapter.get_info());
-                let software_window = rs.adapter.get_info().device_type == eframe::wgpu::DeviceType::Cpu;
-                if software_window && mode != lienzo_engine::prefs::RenderingMode::Cpu {
-                    // Keep an earlier note, such as a requested adapter that couldn't be used.
-                    let software = "No compatible hardware graphics adapter; using software graphics.";
-                    let fallback = &mut app.perf.gpu_info.fallback;
-                    *fallback = Some(match fallback.take() {
-                        Some(earlier) => format!("{earlier}. {software}"),
-                        None => software.into(),
-                    });
-                }
-                if !software_window
-                    && plan.backend != lienzo_engine::prefs::GpuBackend::Cpu
-                    && std::env::var_os("LIENZO_CPU_CANVAS").is_none()
-                    && app.session.prefs().performance.effective_rendering_mode() != lienzo_engine::prefs::RenderingMode::Cpu
-                {
-                    app.set_wgpu(rs);
-                    app.start_compositor(&cc.egui_ctx);
-                } else {
-                    // The window still draws with wgpu: record its errors instead of panicking,
-                    // and notice when the device is lost (#3438).
-                    app.watch_window_device(&rs.device);
-                }
-            }
-            let fallback_reason = std::env::var("LIENZO_GPU_STARTUP_FAILURE").ok().or_else(|| {
-                (app.perf.gpu_info.canvas == "cpu" && mode != lienzo_engine::prefs::RenderingMode::Cpu).then(|| app.perf.gpu_info.fallback.clone()).flatten()
-            });
-            if let Some(reason) = fallback_reason {
-                lienzo_ui_egui::gpu_status::queue_fallback_notice(&mut app, &reason);
-            }
-            app.perf.span("gpuSentinel", sentinel_ms);
-            // CPU rendering after a failed GPU start is temporary. Only the
-            // recovery-dialog choice may persist it (#3483).
-            let remember = gpu_startup::backend_to_remember(&plan);
-            app.on_started(move |app| {
-                if let Some(s) = started_sentinel.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take() {
-                    s.finish();
-                }
-                if let Some(b) = remember
-                    && app.session.prefs().performance.gpu_backend != b
-                    && let Err(e) = app.run("prefs.set", serde_json::json!({"path": "performance.gpuBackend", "value": b.name()}))
-                {
-                    log::warn!("couldn't remember GPU backend {}: {e}", b.name());
-                }
-            });
-            if let Some((listener, token, _)) = control {
-                let rx = control_server::start(listener, token, cc.egui_ctx.clone());
-                app = app.with_control(rx);
-            }
-            #[cfg(target_os = "macos")]
-            {
-                app.services.os_events = Some(apple_events.connect(&cc.egui_ctx));
-                // Quit through AppKit, not by closing the window (Touch Bar Macs, #1575, #1458).
-                app.services.quit = Some(Box::new(mac_window::terminate_later));
-                // The macOS menu bar, installed now so winit's default menu doesn't stay up.
-                if !in_window_menus {
-                    app.services.native_menu = mac_menu::install(&cc.egui_ctx, &app);
-                }
-            }
-            // Linux: the desktop's global menu, when it has one (the window draws its menus until
-            // the desktop takes them).
-            #[cfg(target_os = "linux")]
-            if !in_window_menus {
-                app.services.native_menu = linux_menu::install(&cc.egui_ctx, &app);
-            }
-            #[cfg(not(any(target_os = "macos", target_os = "linux")))]
-            let _ = in_window_menus;
-            // Files from later launches (Explorer, file managers) open here as new tabs.
-            #[cfg(not(target_os = "macos"))]
-            if let Some(primary) = single_instance {
-                app.services.os_events = Some(primary.connect(&cc.egui_ctx));
-            }
-            // Where file drags and drops are (winit 0.30 doesn't say).
-            app.services.cursor_pos = cursor::service(cc);
-            // The custom title bar's undecorated window must stay borderless, or its caption and
-            // border offset the content and the pointer on some Windows systems (#2246).
-            app.services.window_frame = window_frame::service(cc, custom_titlebar);
-            // Linux: the desktop's caption buttons (GNOME's, KDE's) on the sides its layout puts them.
-            if custom_titlebar {
-                app.services.caption_style = caption_style::service();
-            }
-            // Caps Lock state (X11/Windows/macOS; `None` on native Wayland): the canvas shows the
-            // precise crosshair for painting tools while it is toggled on (#1758).
-            app.services.caps_lock = caps_lock::service(cc);
+            // What reads the real window, before the banner; the app takes them once it is there.
+            let cursor_pos = cursor::service(cc);
+            let window_frame = window_frame::service(cc, custom_titlebar);
+            let caps_lock = caps_lock::service(cc);
             // Pick through the portal on a Wayland desktop even when the window went through
             // Xwayland (a pen, or the X11 display-server preference): Xwayland's root window has
             // no desktop pixels to read (#8977).
@@ -656,50 +515,215 @@ fn main() -> eframe::Result {
             let portal = screen_color::uses_portal(native_session);
             #[cfg(not(target_os = "linux"))]
             let portal = false;
-            app.services.screen_pick = screen_color::service(cc, portal);
-            // Tablet pressure/tilt/eraser (winit drops them): the macOS monitor and the X11 reader
-            // write into the stylus feed. The monitor goes in here, not before the event loop:
-            // AppKit's shared application only exists once winit created it (#759).
-            #[cfg(target_os = "macos")]
-            if let Some(monitor) = tablet::install_macos(&app.stylus.feed) {
-                let _ = tablet_monitor.set(monitor);
-            }
+            let screen_pick = screen_color::service(cc, portal);
             #[cfg(target_os = "windows")]
-            if let Some(monitor) = tablet::install_windows() {
-                let _ = tablet_monitor_win.set(monitor);
-            }
-            // With Windows Ink disabled for the tablet, WinTab supplies the pen pressure, tilt,
-            // rotation and eraser end; the vendor driver still moves the cursor.
-            #[cfg(target_os = "windows")]
-            if let Some(poll) =
-                tablet::install_wintab(cc, &app.stylus.feed, app.session.prefs().tools.tablet_input == lienzo_engine::prefs::TabletInput::WinTab)
-            {
-                app.services.tablet_poll = Some(poll);
-            }
-            #[cfg(target_os = "linux")]
-            tablet::spawn_x11(&app.stylus.feed, display);
-            app.services.right_button_down = tablet::right_button_service();
-            app.services.pen_end = tablet::pen_end_service();
-            // Paths on the command line (Linux/Windows file associations, `lienzo a.psd`).
-            app.open_paths(&files);
-            if !unreadable_paths.is_empty() {
-                use lienzo_ui_egui::i18n;
-                let line = i18n::t("{path}: the path is not valid Unicode; rename the file and open it again.");
-                let lines = unreadable_paths.iter().map(|p| i18n::fmt(line, &[("path", p.as_str())])).collect();
-                lienzo_ui_egui::notices::post(&mut app, i18n::t("Could not open"), lines, true, None);
-            }
-            // Portable marker found but its data folder isn't writable (#228): say where settings went.
-            if let Some(w) = &app_dirs::current().warning {
-                lienzo_ui_egui::notices::post(&mut app, "Portable mode is off", vec![w.clone()], false, None);
-            }
-            Ok(Box::new(app))
+            let hwnd = tablet::hwnd(cc);
+            let render_state = cc.wgpu_render_state.clone();
+            // An agent's run (`--control`) gets the app at once.
+            let banner = if control.is_none() { splash::banner(&cc.egui_ctx, services::prefs_file().as_deref()) } else { None };
+            let load = move |ctx: &egui::Context, ()| {
+                let automation = control.as_ref().map(|(_, _, workspace)| workspace.clone());
+                let mut services = services::native(automation);
+                services.preset_store = presets;
+                #[cfg(target_os = "linux")]
+                {
+                    services.is_wayland = display == Some(tablet::DisplayKind::Wayland);
+                    file_dialog_probe::start();
+                    if services.is_wayland {
+                        let var = |name| std::env::var(name).ok();
+                        services.xwayland_command =
+                            services::xwayland_command(var("FLATPAK_ID").as_deref(), var("APPIMAGE").as_deref(), std::env::var_os("DISPLAY").is_some());
+                    }
+                }
+                #[cfg(target_os = "linux")]
+                let session = {
+                    let mut session = Session::new();
+                    session.print_spooler = print_portal::spooler();
+                    session
+                };
+                #[cfg(not(target_os = "linux"))]
+                let session = Session::new();
+                LienzoApp::install_type_reset_hooks(ctx);
+                let mut app = LienzoApp::new(session, services);
+                app.min_frame_ms = uncapped.then_some(1000.0 / 240.0);
+                app.integrated_titlebar = cfg!(target_os = "macos");
+                app.custom_titlebar = custom_titlebar;
+                // Only the title bar's free gap drags the window, never the menus (mac_window.rs).
+                #[cfg(target_os = "macos")]
+                mac_window::disable_native_title_drag();
+                // Long commands and file opens run as background jobs with progress and Cancel (#210).
+                app.background_jobs = std::env::var_os("LIENZO_INLINE_JOBS").is_none();
+                // Displays and their profiles (#569): wait briefly so the first frames already use
+                // the right profile; a slower reading is applied when it arrives, and the shell reads
+                // again when the displays may have changed.
+                if let Some(rx) = monitor {
+                    #[cfg(target_os = "linux")]
+                    {
+                        app.services.read_displays = Some(std::sync::Arc::new(move || monitor_profile::detect_async_for_session(native_session)));
+                    }
+                    #[cfg(not(target_os = "linux"))]
+                    {
+                        app.services.read_displays = Some(std::sync::Arc::new(monitor_profile::detect_async));
+                    }
+                    match rx.recv_timeout(std::time::Duration::from_secs(2)) {
+                        Ok(r) => lienzo_ui_egui::monitor_status::apply(&mut app, r),
+                        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => lienzo_ui_egui::monitor_status::pending(&mut app, rx),
+                        Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
+                            lienzo_ui_egui::monitor_status::apply(&mut app, Err("the display profile reader stopped without an answer".into()));
+                        }
+                    }
+                }
+                // Preferences › Performance › Use Graphics Processor (and the GPU backend: `cpu`
+                // composites on the CPU).
+                let info = &mut app.perf.gpu_info;
+                info.preference = pref.name().to_string();
+                info.present = present_desc.clone();
+                if let Some(v) = &stroke_trace {
+                    app.stroke_trace.set(v);
+                }
+                info.selected = if plan.env.is_some() { "env".into() } else { plan.backend.name().to_string() };
+                info.fallback = match (plan.reason.clone(), gpu_note.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone()) {
+                    (Some(reason), Some(note)) => Some(format!("{reason}. {note}")),
+                    (reason, note) => reason.or(note),
+                };
+                info.canvas = "cpu".into();
+                if let Some(rs) = render_state {
+                    app.perf.gpu_info.set_adapter(&rs.adapter.get_info());
+                    app.perf.gpu_info.set_available(&rs.available_adapters);
+                    // Every egui texture uploads through this adapter, whichever canvas draws:
+                    // Iris Xe on DX12 shows stale memory in all-zero texels (texel_guard.rs).
+                    lienzo_ui_egui::texel_guard::install(ctx, &rs.adapter.get_info());
+                    let software_window = rs.adapter.get_info().device_type == eframe::wgpu::DeviceType::Cpu;
+                    if software_window && mode != lienzo_engine::prefs::RenderingMode::Cpu {
+                        // Keep an earlier note, such as a requested adapter that couldn't be used.
+                        let software = "No compatible hardware graphics adapter; using software graphics.";
+                        let fallback = &mut app.perf.gpu_info.fallback;
+                        *fallback = Some(match fallback.take() {
+                            Some(earlier) => format!("{earlier}. {software}"),
+                            None => software.into(),
+                        });
+                    }
+                    if !software_window
+                        && plan.backend != lienzo_engine::prefs::GpuBackend::Cpu
+                        && std::env::var_os("LIENZO_CPU_CANVAS").is_none()
+                        && app.session.prefs().performance.effective_rendering_mode() != lienzo_engine::prefs::RenderingMode::Cpu
+                    {
+                        app.set_wgpu(rs);
+                        app.start_compositor(ctx);
+                    } else {
+                        // The window still draws with wgpu: record its errors instead of panicking,
+                        // and notice when the device is lost (#3438).
+                        app.watch_window_device(&rs.device);
+                    }
+                }
+                let fallback_reason = std::env::var("LIENZO_GPU_STARTUP_FAILURE").ok().or_else(|| {
+                    (app.perf.gpu_info.canvas == "cpu" && mode != lienzo_engine::prefs::RenderingMode::Cpu)
+                        .then(|| app.perf.gpu_info.fallback.clone())
+                        .flatten()
+                });
+                if let Some(reason) = fallback_reason {
+                    lienzo_ui_egui::gpu_status::queue_fallback_notice(&mut app, &reason);
+                }
+                app.perf.span("gpuSentinel", sentinel_ms);
+                // CPU rendering after a failed GPU start is temporary. Only the
+                // recovery-dialog choice may persist it (#3483).
+                let remember = gpu_startup::backend_to_remember(&plan);
+                app.on_started(move |app| {
+                    if let Some(s) = started_sentinel.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take() {
+                        s.finish();
+                    }
+                    if let Some(b) = remember
+                        && app.session.prefs().performance.gpu_backend != b
+                        && let Err(e) = app.run("prefs.set", serde_json::json!({"path": "performance.gpuBackend", "value": b.name()}))
+                    {
+                        log::warn!("couldn't remember GPU backend {}: {e}", b.name());
+                    }
+                });
+                if let Some((listener, token, _)) = control {
+                    let rx = control_server::start(listener, token, ctx.clone());
+                    app = app.with_control(rx);
+                }
+                #[cfg(target_os = "macos")]
+                {
+                    app.services.os_events = Some(connected_events.connect(ctx));
+                    // Quit through AppKit, not by closing the window (Touch Bar Macs, #1575, #1458).
+                    app.services.quit = Some(Box::new(mac_window::terminate_later));
+                    // The macOS menu bar, installed now so winit's default menu doesn't stay up.
+                    if !in_window_menus {
+                        app.services.native_menu = mac_menu::install(ctx, &app);
+                    }
+                }
+                // Linux: the desktop's global menu, when it has one (the window draws its menus until
+                // the desktop takes them).
+                #[cfg(target_os = "linux")]
+                if !in_window_menus {
+                    app.services.native_menu = linux_menu::install(ctx, &app);
+                }
+                #[cfg(not(any(target_os = "macos", target_os = "linux")))]
+                let _ = in_window_menus;
+                // Files from later launches (Explorer, file managers) open here as new tabs.
+                #[cfg(not(target_os = "macos"))]
+                if let Some(primary) = connected_instance.as_ref() {
+                    app.services.os_events = Some(primary.connect(ctx));
+                }
+                // Where file drags and drops are (winit 0.30 doesn't say).
+                app.services.cursor_pos = cursor_pos;
+                // The custom title bar's undecorated window must stay borderless, or its caption and
+                // border offset the content and the pointer on some Windows systems (#2246).
+                app.services.window_frame = window_frame;
+                // Linux: the desktop's caption buttons (GNOME's, KDE's) on the sides its layout puts them.
+                if custom_titlebar {
+                    app.services.caption_style = caption_style::service();
+                }
+                // Caps Lock state (X11/Windows/macOS; `None` on native Wayland): the canvas shows the
+                // precise crosshair for painting tools while it is toggled on (#1758).
+                app.services.caps_lock = caps_lock;
+                app.services.screen_pick = screen_pick;
+                // Tablet pressure/tilt/eraser (winit drops them): the macOS monitor and the X11 reader
+                // write into the stylus feed. The monitor goes in here, not before the event loop:
+                // AppKit's shared application only exists once winit created it (#759).
+                #[cfg(target_os = "macos")]
+                if let Some(monitor) = tablet::install_macos(&app.stylus.feed) {
+                    let _ = installed_monitor.set(monitor);
+                }
+                #[cfg(target_os = "windows")]
+                if let Some(monitor) = tablet::install_windows() {
+                    let _ = installed_monitor_win.set(monitor);
+                }
+                // With Windows Ink disabled for the tablet, WinTab supplies the pen pressure, tilt,
+                // rotation and eraser end; the vendor driver still moves the cursor.
+                #[cfg(target_os = "windows")]
+                if let Some(poll) =
+                    tablet::install_wintab(ctx, hwnd, &app.stylus.feed, app.session.prefs().tools.tablet_input == lienzo_engine::prefs::TabletInput::WinTab)
+                {
+                    app.services.tablet_poll = Some(poll);
+                }
+                #[cfg(target_os = "linux")]
+                tablet::spawn_x11(&app.stylus.feed, display);
+                app.services.right_button_down = tablet::right_button_service();
+                app.services.pen_end = tablet::pen_end_service();
+                // Paths on the command line (Linux/Windows file associations, `lienzo a.psd`).
+                app.open_paths(&files);
+                if !unreadable_paths.is_empty() {
+                    use lienzo_ui_egui::i18n;
+                    let line = i18n::t("{path}: the path is not valid Unicode; rename the file and open it again.");
+                    let lines = unreadable_paths.iter().map(|p| i18n::fmt(line, &[("path", p.as_str())])).collect();
+                    lienzo_ui_egui::notices::post(&mut app, i18n::t("Could not open"), lines, true, None);
+                }
+                // Portable marker found but its data folder isn't writable (#228): say where settings went.
+                if let Some(w) = &app_dirs::current().warning {
+                    lienzo_ui_egui::notices::post(&mut app, "Portable mode is off", vec![w.clone()], false, None);
+                }
+                app
+            };
+            Ok(Box::new(nodalia_splash::Boot::start(&cc.egui_ctx, banner, |_| (), load)))
         }),
     );
     // The window is gone: refuse further files and free the lock, so a launch that is waiting (or
     // the CPU-compatibility relaunch below) becomes the primary instead of handing its files to a
     // process that is exiting.
     #[cfg(not(target_os = "macos"))]
-    if let Some(primary) = single_instance {
+    if let Some(primary) = single_instance.as_ref() {
         primary.shutdown();
     }
     // Closed or failed outside graphics initialization: not a driver crash. A renderer error

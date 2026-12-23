@@ -3095,6 +3095,14 @@ curves	Smooth	Hamarlama
 	Check for Updates…	Yeniləmələri yoxlayın…
 	Open the release page to choose an installer for your system.	Sisteminiz üçün quraşdırıcı seçmək üçün buraxılış səhifəsini açın.
 	Automatically Check for Updates	Yeniləmələri avtomatik yoxlayın
+	Show the Loading Banner	Yükləmə bannerini göstər
+	Keep the banner on screen	Banneri ekranda saxla
+	Until the app is ready	Tətbiq hazır olana qədər
+	At least 1 s	Ən azı 1 san
+	At least 2 s	Ən azı 2 san
+	At least 3 s	Ən azı 3 san
+	At least 5 s	Ən azı 5 san
+	Starting…	Başladılır…
 	Use the embedded profile ({profile})	Daxili profildən istifadə edin ( {profile} )
 	Convert to the working space ({profile})	İş sahəsinə çevirin ( {profile} )
 	Remember this choice for future images	Gələcək şəkillər üçün bu seçimi yadda saxlayın
