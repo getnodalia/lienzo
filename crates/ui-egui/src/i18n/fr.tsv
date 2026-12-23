@@ -3359,6 +3359,14 @@ curves	Smooth	Lisser
 	Check for Updates…	Rechercher des mises à jour…
 	Open the release page to choose an installer for your system.	Ouvrez la page de la version pour choisir un programme d’installation pour votre système.
 	Automatically Check for Updates	Rechercher automatiquement des mises à jour
+	Show the Loading Banner	Afficher la bannière de chargement
+	Keep the banner on screen	Garder la bannière à l’écran
+	Until the app is ready	Jusqu’à ce que l’app soit prête
+	At least 1 s	Au moins 1 s
+	At least 2 s	Au moins 2 s
+	At least 3 s	Au moins 3 s
+	At least 5 s	Au moins 5 s
+	Starting…	Démarrage…
 	Paints from the History panel's source state	Peint à partir de l'état source du panneau Historique
 	Sets the source for the history brush	Définit la source du pinceau d'historique
 	The History Brush source was deleted: set a new source in the History panel	La source du pinceau d'historique a été supprimée : définissez une nouvelle source dans le panneau Historique

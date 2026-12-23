@@ -4113,6 +4113,14 @@ curves	Smooth	Vloeiend maken
 	Check for Updates…	Controleren op updates…
 	Open the release page to choose an installer for your system.	Open de releasepagina om een installatieprogramma voor uw systeem te kiezen.
 	Automatically Check for Updates	Automatisch op updates controleren
+	Show the Loading Banner	Laadbanner tonen
+	Keep the banner on screen	Banner op het scherm houden
+	Until the app is ready	Tot de app klaar is
+	At least 1 s	Minstens 1 s
+	At least 2 s	Minstens 2 s
+	At least 3 s	Minstens 3 s
+	At least 5 s	Minstens 5 s
+	Starting…	Starten…
 	Paints from the History panel's source state	Schildert vanuit de bronstatus van het deelvenster Geschiedenis
 	Sets the source for the history brush	Stelt de bron voor het historiepenseel in
 	The History Brush source was deleted: set a new source in the History panel	De bron voor het historiepenseel is verwijderd: stel een nieuwe bron in het deelvenster Geschiedenis in

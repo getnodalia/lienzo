@@ -3977,6 +3977,14 @@ navigator	Zoom	Zvětšení
 	Check for Updates…	Zkontrolovat aktualizace…
 	Open the release page to choose an installer for your system.	Otevřete stránku vydání a vyberte instalační program pro svůj systém.
 	Automatically Check for Updates	Automaticky kontrolovat aktualizace
+	Show the Loading Banner	Zobrazit úvodní banner při načítání
+	Keep the banner on screen	Ponechat banner na obrazovce
+	Until the app is ready	Dokud není aplikace připravena
+	At least 1 s	Alespoň 1 s
+	At least 2 s	Alespoň 2 s
+	At least 3 s	Alespoň 3 s
+	At least 5 s	Alespoň 5 s
+	Starting…	Spouštění…
 	Paints from the History panel's source state	Maluje ze zdrojového stavu panelu Historie
 	Sets the source for the history brush	Nastaví zdroj pro štětec historie
 	The History Brush source was deleted: set a new source in the History panel	Zdroj štětce historie byl smazán: nastavte nový zdroj v panelu Historie

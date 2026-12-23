@@ -4417,6 +4417,14 @@ navigator	Zoom	ज़ूम
 	Check for Updates…	अपडेट जाँचें…
 	Open the release page to choose an installer for your system.	अपने सिस्टम के लिए इंस्टॉलर चुनने हेतु रिलीज़ पेज खोलें।
 	Automatically Check for Updates	अपडेट अपने आप जाँचें
+	Show the Loading Banner	लोडिंग बैनर दिखाएँ
+	Keep the banner on screen	बैनर को स्क्रीन पर रखें
+	Until the app is ready	ऐप तैयार होने तक
+	At least 1 s	कम से कम 1 से.
+	At least 2 s	कम से कम 2 से.
+	At least 3 s	कम से कम 3 से.
+	At least 5 s	कम से कम 5 से.
+	Starting…	शुरू हो रहा है…
 	Paints from the History panel's source state	हिस्ट्री पैनल की स्रोत स्थिति से रंगता है
 	Sets the source for the history brush	हिस्ट्री ब्रश का स्रोत सेट करता है
 	The History Brush source was deleted: set a new source in the History panel	हिस्ट्री ब्रश का स्रोत हटा दिया गया: हिस्ट्री पैनल में नया स्रोत सेट करें

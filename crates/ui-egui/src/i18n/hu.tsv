@@ -4253,6 +4253,14 @@ cameraRaw	Yellow	Sárga
 	Check for Updates…	Frissítések keresése…
 	Open the release page to choose an installer for your system.	Nyissa meg a kiadás oldalát, és válassza ki a rendszerének megfelelő telepítőt.
 	Automatically Check for Updates	Frissítések automatikus keresése
+	Show the Loading Banner	Betöltési képernyő megjelenítése
+	Keep the banner on screen	A nyitókép a képernyőn marad
+	Until the app is ready	Amíg az alkalmazás el nem készül
+	At least 1 s	Legalább 1 mp
+	At least 2 s	Legalább 2 mp
+	At least 3 s	Legalább 3 mp
+	At least 5 s	Legalább 5 mp
+	Starting…	Indítás…
 	Use the embedded profile ({profile})	A beágyazott profil használata ({profile})
 	Convert to the working space ({profile})	Átalakítás a munkaszíntérbe ({profile})
 	Remember this choice for future images	A választás megjegyzése a későbbi képekhez

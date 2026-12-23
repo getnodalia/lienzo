@@ -3302,6 +3302,14 @@ curves	Smooth	Tasoita
 	Check for Updates…	Tarkista päivitykset…
 	Open the release page to choose an installer for your system.	Avaa julkaisusivu ja valitse järjestelmällesi sopiva asennusohjelma.
 	Automatically Check for Updates	Tarkista päivitykset automaattisesti
+	Show the Loading Banner	Näytä latausbanneri
+	Keep the banner on screen	Pidä banneri näytössä
+	Until the app is ready	Kunnes sovellus on valmis
+	At least 1 s	Vähintään 1 s
+	At least 2 s	Vähintään 2 s
+	At least 3 s	Vähintään 3 s
+	At least 5 s	Vähintään 5 s
+	Starting…	Käynnistetään…
 # Embedded Profile Mismatch: profile names beside the choices, Remember this choice
 	Use the embedded profile ({profile})	Käytä upotettua profiilia ({profile})
 	Convert to the working space ({profile})	Muunna työavaruuteen ({profile})
