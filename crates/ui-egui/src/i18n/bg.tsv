@@ -4192,6 +4192,14 @@ navigator	Zoom	Мащаб
 	Check for Updates…	Проверка за актуализации…
 	Open the release page to choose an installer for your system.	Отворете страницата с изданието, за да изберете инсталатор за вашата система.
 	Automatically Check for Updates	Автоматична проверка за актуализации
+	Show the Loading Banner	Показване на екрана за зареждане
+	Keep the banner on screen	Задържане на банера на екрана
+	Until the app is ready	Докато приложението е готово
+	At least 1 s	Поне 1 сек
+	At least 2 s	Поне 2 сек
+	At least 3 s	Поне 3 сек
+	At least 5 s	Поне 5 сек
+	Starting…	Стартиране…
 	Paints from the History panel's source state	Рисува от изходното състояние на панела „История“
 	Sets the source for the history brush	Задава източника за четката за история
 	The History Brush source was deleted: set a new source in the History panel	Източникът на четката за история е изтрит: задайте нов източник в панела „История“

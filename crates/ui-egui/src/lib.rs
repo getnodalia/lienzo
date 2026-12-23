@@ -480,6 +480,9 @@ pub struct LienzoApp {
     /// Windows and Linux: the window has no OS decorations and the app's top bar is the title bar
     /// (caption buttons, window dragging and edge resizing, `titlebar`).
     pub custom_titlebar: bool,
+    /// The caption buttons are the ones every Nodalia app has on Windows (`nodalia-caption`),
+    /// whatever `Services::caption_style` and the preferences say. On by default on Windows only.
+    pub windows_captions: bool,
     /// Last window title sent to the OS (`ViewportCommand::Title`, see `panels::sync_window_title`):
     /// sent again only when it changes, so idle frames don't spam the backend.
     last_window_title: String,

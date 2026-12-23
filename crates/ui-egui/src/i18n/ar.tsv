@@ -3358,6 +3358,14 @@ curves	Smooth	تنعيم
 	Check for Updates…	التحقق من وجود تحديثات…
 	Open the release page to choose an installer for your system.	افتح صفحة الإصدار لاختيار برنامج التثبيت المناسب لنظامك.
 	Automatically Check for Updates	التحقق من وجود تحديثات تلقائيًا
+	Show the Loading Banner	إظهار شاشة التحميل
+	Keep the banner on screen	إبقاء الشعار على الشاشة
+	Until the app is ready	حتى يصبح التطبيق جاهزًا
+	At least 1 s	1 ث على الأقل
+	At least 2 s	2 ث على الأقل
+	At least 3 s	3 ث على الأقل
+	At least 5 s	5 ث على الأقل
+	Starting…	جارٍ البدء…
 # History panel › History Brush source (#2966)
 	Paints from the History panel's source state	يرسم من حالة المصدر في لوحة السجل
 	Sets the source for the history brush	يحدد مصدر فرشاة السجل

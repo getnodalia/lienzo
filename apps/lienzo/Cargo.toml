@@ -29,6 +29,8 @@ lienzo-automation = { workspace = true }
 lienzo-ui-egui = { workspace = true }
 # Pen tablet pressure/tilt on macOS and X11 (the workspace's one isolated unsafe helper crate).
 lienzo-tablet = { workspace = true }
+# The loading banner (NDL), shared by the Engineering and Creator apps.
+nodalia-splash = { workspace = true, features = ["boot", "jpeg"] }
 eframe = { workspace = true, features = ["wgpu", "accesskit", "wayland", "x11", "persistence", "clipboard"] }
 egui = { workspace = true }
 serde = { workspace = true }

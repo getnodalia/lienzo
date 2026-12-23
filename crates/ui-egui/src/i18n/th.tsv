@@ -3279,6 +3279,14 @@ curves	Smooth	เรียบเนียน
 	Updates have not been checked yet.	ยังไม่ได้ตรวจสอบการอัปเดต
 	Check Again	ตรวจสอบอีกครั้ง
 	Automatically Check for Updates	ตรวจสอบการอัปเดตโดยอัตโนมัติ
+	Show the Loading Banner	แสดงแบนเนอร์การโหลด
+	Keep the banner on screen	คงแบนเนอร์ไว้บนหน้าจอ
+	Until the app is ready	จนกว่าแอปจะพร้อม
+	At least 1 s	อย่างน้อย 1 วิ
+	At least 2 s	อย่างน้อย 2 วิ
+	At least 3 s	อย่างน้อย 3 วิ
+	At least 5 s	อย่างน้อย 5 วิ
+	Starting…	กำลังเริ่ม…
 	Installed version: {version}	เวอร์ชันที่ติดตั้ง: {version}
 	Lienzo {version} is available.	Lienzo {version} พร้อมใช้งานแล้ว
 # Embedded Profile Mismatch: profile names beside the choices, Remember this choice

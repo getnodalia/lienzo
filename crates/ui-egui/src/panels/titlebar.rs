@@ -193,9 +193,10 @@ impl CaptionStyle {
 
 /// The caption style the platform reports, or Windows' when it reports none. Preferences ›
 /// Interface › Window Controls › Nodalia (the default) keeps the desktop's placement of the
-/// buttons but draws Nodalia's round ones. On Windows they are always Windows'.
+/// buttons but draws Nodalia's round ones. On Windows they are always Windows'
+/// ([`LienzoApp::windows_captions`]).
 fn style(app: &LienzoApp, ctx: &egui::Context) -> CaptionStyle {
-    if nodalia_caption::WANTED {
+    if app.windows_captions {
         return CaptionStyle::default();
     }
     let mut s: CaptionStyle = app.services.caption_style.as_ref().map(|read| read(ctx)).unwrap_or_default();
@@ -273,7 +274,7 @@ fn toggle_maximize(ctx: &egui::Context) {
 /// hits the outermost one. Close runs File › Exit, which asks about unsaved documents first. On
 /// Linux the buttons drag the window too, as GTK's and KDE's do.
 pub fn caption_buttons(app: &mut LienzoApp, ui: &mut Ui, bar: Rect) {
-    if nodalia_caption::WANTED {
+    if app.windows_captions {
         // Windows: the shared Windows-style buttons, whose Maximize offers the snap layouts.
         let labels = nodalia_caption::Labels { minimize: tl!("Minimize"), maximize: tl!("Maximize"), restore: tl!("Restore"), close: tl!("Close") };
         match nodalia_caption::show(ui, bar, labels) {

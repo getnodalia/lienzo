@@ -4630,3 +4630,11 @@ navigator	Zoom	பெரிதாக்கல்
 	{set} from {file} replaced the one from {earlier}	{file} இலிருந்து {set} ஆனது {earlier} இலிருந்து உள்ளதை மாற்றியது
 @plural	{n} action file loaded|{n} action files loaded	{n} செயல் கோப்பு ஏற்றப்பட்டது|{n} செயல் கோப்புகள் ஏற்றப்பட்டன
 @plural	{n} file could not be loaded: {errors}|{n} files could not be loaded: {errors}	{n} கோப்பை ஏற்ற முடியவில்லை: {errors}|{n} கோப்புகளை ஏற்ற முடியவில்லை: {errors}
+	Show the Loading Banner	ஏற்றும் பதாகையைக் காட்டு
+	Keep the banner on screen	பதாகையைத் திரையில் வைத்திரு
+	Until the app is ready	செயலி தயாராகும் வரை
+	At least 1 s	குறைந்தது 1 வி
+	At least 2 s	குறைந்தது 2 வி
+	At least 3 s	குறைந்தது 3 வி
+	At least 5 s	குறைந்தது 5 வி
+	Starting…	தொடங்குகிறது…
