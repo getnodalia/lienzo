@@ -50,9 +50,12 @@ pub(crate) static NDL: &[(&str, &str)] = &[
     ("clock", "clock"),
     ("cloud", "cloud"),
     ("compass", "rotate-view"),
+    ("content-move", "arrows-horizontal"),
     ("contrast", "contrast"),
     ("copy", "copy"),
+    ("count", "radio"),
     ("crop", "crop"),
+    ("custom-shape", "cloud"),
     ("diamond", "diamond"),
     ("distribute-bottom", "distribute-bottom"),
     ("distribute-hcenter", "distribute-hcenter"),
@@ -81,11 +84,13 @@ pub(crate) static NDL: &[(&str, &str)] = &[
     ("grid-2x2", "grid-view"),
     ("grid-3x3", "grid"),
     ("hand", "hand"),
+    ("heal-spot", "heal"),
     ("history-brush", "history-brush"),
     ("house", "home"),
     ("image", "image"),
     ("info", "info"),
     ("lasso", "lasso"),
+    ("lasso-polygon", "polygon"),
     ("layers", "layers"),
     ("link", "link"),
     ("link-2", "link"),
@@ -131,14 +136,18 @@ pub(crate) static NDL: &[(&str, &str)] = &[
     ("scissors", "cut"),
     ("search", "search"),
     ("settings", "settings"),
+    ("shape-star", "star"),
+    ("sharpen", "triangle"),
     ("sparkles", "sparkle"),
     ("spline", "spline"),
+    ("sponge", "cloud"),
     ("square", "square"),
     ("square-dashed", "marquee"),
     ("square-dashed-mouse-pointer", "select-objects"),
     ("square-plus", "new-item"),
     ("squares-subtract", "pathfinder-minus-front"),
     ("stamp", "stamp"),
+    ("stamp-pattern", "stamp"),
     ("star", "star"),
     ("star-filled", "star"),
     ("sun", "sun"),
@@ -148,6 +157,7 @@ pub(crate) static NDL: &[(&str, &str)] = &[
     ("triangle-alert", "warning"),
     ("type", "text"),
     ("type-mask", "type-mask"),
+    ("type-vertical", "type-vertical"),
     ("undo-2", "undo"),
     ("unlink", "unlink"),
     ("wand-sparkles", "magic-wand"),
@@ -155,22 +165,41 @@ pub(crate) static NDL: &[(&str, &str)] = &[
     ("zoom-in", "zoom"),
 ];
 
-/// Icons still drawn from `icon_data.rs` as glyphs (the cursors' hotspots follow their shape) that
-/// are painted with a Nodalia suite drawing in the interface, sorted, with its name.
+/// Icons painted in the interface with a Nodalia suite drawing of another name, sorted, with that
+/// name: the ones still drawn from `icon_data.rs` as glyphs (the cursors' hotspots follow their
+/// shape) and the tools whose glyph is shared with another tool.
 const SUITE: &[(&str, &str)] = &[
+    ("bandage-sparkle", "heal-magic"),
+    ("brush-replace", "brush-color"),
+    ("content-move", "content-move"),
+    ("convert-point", "convert-point"),
+    ("count", "count"),
+    ("custom-shape", "shape-custom"),
+    ("direct-select", "select-direct"),
     ("gradient", "gradient"),
+    ("heal-spot", "heal-spot"),
     ("lasso-magnetic", "lasso-magnetic"),
+    ("lasso-polygon", "lasso-polygon"),
+    ("lasso-select", "patch"),
     ("lollipop", "dodge"),
     ("mouse-pointer-2", "select"),
     ("paint-bucket", "fill"),
     ("pen-add-anchor", "pen-add"),
     ("pen-curvature", "curvature"),
     ("pen-delete-anchor", "pen-remove"),
+    ("pen-freeform", "pen-freeform"),
     ("pen-tool", "pen"),
     ("pipette", "eyedropper"),
+    ("shape-star", "shape-star"),
+    ("sharpen", "sharpen"),
+    ("slash", "line"),
     ("slice-knife", "slice"),
+    ("slice-select", "slice-select"),
     ("sliders-horizontal", "properties"),
+    ("sponge", "sponge"),
+    ("stamp-pattern", "stamp-pattern"),
     ("text-warp", "warp"),
+    ("type-mask-vertical", "type-mask-vertical"),
     ("wand", "magic-wand"),
 ];
 
@@ -242,22 +271,26 @@ pub(crate) fn rasterize(name: &str, side: u32) -> Result<egui::ColorImage, Strin
         .map_err(|error| format!("Could not rasterize cursor icon {name:?}: {error}"))
 }
 
-/// The Nodalia suite drawing `name` is painted with, when it has one.
-fn suite_icon(name: &str) -> Option<&'static ndl::Icon> {
+/// The Nodalia suite drawing `name` is painted with, when it has one, and NDL's glyph of the same
+/// tool.
+fn suite_icon(name: &str) -> Option<(&'static ndl::suite::SuiteIcon, Option<&'static ndl::Icon>)> {
     let find = |table: &[(&str, &'static str)]| table.binary_search_by(|(n, _)| (*n).cmp(name)).ok().and_then(|i| table.get(i)).map(|(_, ndl)| *ndl);
     let ndl_name = find(SUITE).or_else(|| find(NDL).filter(|_| !OUTLINED.contains(&name)))?;
-    ndl::suite::get(ndl_name).and_then(|_| ndl::get(ndl_name))
+    ndl::suite::get(ndl_name).map(|drawing| (drawing, ndl::get(ndl_name)))
 }
 
 /// Paint an icon centred in `rect`: Nodalia's own suite drawing, with one piece in the accent
 /// colour, or its glyph in `tint` when it has none.
 pub fn paint(ui: &egui::Ui, rect: Rect, name: &str, size: f32, tint: Color32) {
     let r = Rect::from_center_size(rect.center(), Vec2::splat(size));
-    if let Some(icon) = suite_icon(name) {
+    if let Some((drawing, glyph)) = suite_icon(name) {
         let t = Tokens::get(ui.ctx());
         let accent = if tint == t.text_faint { tint } else { t.accent };
-        if ndl::suite::paint_tool(ui.painter(), r, icon, tint, accent) {
-            return;
+        match glyph {
+            // Too small for its pieces, a tool is its glyph.
+            Some(icon) if ndl::suite::paint_tool(ui.painter(), r, icon, tint, accent) => return,
+            Some(_) => {}
+            None => return ndl::suite::paint_drawing(ui.painter(), r, drawing, tint, accent),
         }
     }
     image(name, size, tint).paint_at(ui, r);
@@ -330,9 +363,9 @@ pub fn tool_icon(t: Tool) -> &'static str {
         Tool::ColorSampler => "sampler",
         Tool::Ruler => "ruler",
         Tool::Note => "message-square",
-        Tool::Count => "circle-dot",
+        Tool::Count => "count",
         Tool::Lasso => "lasso",
-        Tool::PolygonLasso => "pentagon",
+        Tool::PolygonLasso => "lasso-polygon",
         Tool::MagneticLasso => "lasso-magnetic",
         Tool::MagicWand => "wand-sparkles",
         Tool::Crop => "crop",
@@ -342,27 +375,29 @@ pub fn tool_icon(t: Tool) -> &'static str {
         Tool::Frame => "frame-placeholder",
         Tool::Gradient => "gradient",
         Tool::PaintBucket => "paint-bucket",
-        Tool::Type | Tool::VerticalType => "type",
+        Tool::Type => "type",
+        Tool::VerticalType => "type-vertical",
         Tool::HorizontalTypeMask => "type-mask",
         Tool::VerticalTypeMask => "type-mask-vertical",
         Tool::Hand => "hand",
         Tool::RotateView => "compass",
         Tool::Zoom => "zoom-in",
-        Tool::SpotHealing | Tool::Healing => "bandage",
+        Tool::SpotHealing => "heal-spot",
+        Tool::Healing => "bandage",
         Tool::Remove => "bandage-sparkle",
         Tool::Patch => "lasso-select",
-        Tool::ContentAwareMove => "arrow-left-right",
+        Tool::ContentAwareMove => "content-move",
         Tool::RedEye => "eye",
         Tool::CloneStamp => "stamp",
-        Tool::PatternStamp => "grid-3x3",
+        Tool::PatternStamp => "stamp-pattern",
         Tool::HistoryBrush => "history-brush",
         Tool::ArtHistoryBrush => "sparkles",
         Tool::Blur => "droplet",
-        Tool::Sharpen => "triangle",
+        Tool::Sharpen => "sharpen",
         Tool::Smudge => "pointer",
         Tool::Dodge => "lollipop",
         Tool::Burn => "flame",
-        Tool::Sponge => "cloud",
+        Tool::Sponge => "sponge",
         Tool::QuickSelection => "quick-selection",
         Tool::ObjectSelection => "square-dashed-mouse-pointer",
         Tool::Pen => "pen-tool",
@@ -377,9 +412,9 @@ pub fn tool_icon(t: Tool) -> &'static str {
         Tool::EllipseShape => "circle",
         Tool::Triangle => "triangle",
         Tool::Polygon => "pentagon",
-        Tool::Star => "star",
+        Tool::Star => "shape-star",
         Tool::Line => "slash",
-        Tool::CustomShape => "cloud",
+        Tool::CustomShape => "custom-shape",
     }
 }
 
@@ -459,8 +494,7 @@ mod tests {
         assert_ne!(tool_icon(Tool::Gradient), tool_icon(Tool::PaintBucket));
     }
 
-    /// The interface paints every tool that has one with its suite drawing. The rest keep the glyph
-    /// until Nodalia Design draws them.
+    /// The interface paints every tool with a suite drawing, and no two tools share one.
     #[test]
     fn suite_drawings_exist_and_cover_the_toolbar() {
         assert!(SUITE.windows(2).all(|w| w[0].0 < w[1].0), "SUITE is sorted and unique");
@@ -468,8 +502,14 @@ mod tests {
             assert!(suite_icon(name).is_some(), "{name}: no suite drawing {ndl_name}");
             assert!(exists(name), "{name}");
         }
-        let glyphs: std::collections::BTreeSet<_> = Tool::ALL.iter().map(|t| tool_icon(*t)).filter(|n| suite_icon(n).is_none()).collect();
-        assert_eq!(glyphs, std::collections::BTreeSet::new(), "tools still drawn as glyphs");
+        let mut tools = std::collections::BTreeMap::new();
+        for t in Tool::ALL {
+            let drawing = suite_icon(tool_icon(t)).map(|(d, _)| d.name);
+            assert!(drawing.is_some(), "{t:?} is still a glyph");
+            if let Some(other) = tools.insert(drawing, t) {
+                panic!("{other:?} and {t:?} share {drawing:?}");
+            }
+        }
     }
 
     #[test]
