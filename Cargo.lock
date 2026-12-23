@@ -4352,19 +4352,11 @@ dependencies = [
 
 [[package]]
 name = "lienzo-ipp"
-<<<<<<< HEAD
 version = "0.8.0"
 
 [[package]]
 name = "lienzo-ops"
 version = "0.8.0"
-=======
-version = "0.7.5"
-
-[[package]]
-name = "lienzo-ops"
-version = "0.7.5"
->>>>>>> origin/nodalia
 dependencies = [
  "lienzo-doc",
 ]
