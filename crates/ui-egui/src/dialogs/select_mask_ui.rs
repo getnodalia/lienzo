@@ -105,7 +105,7 @@ impl SmTool {
             SmTool::Brush => "brush",
             SmTool::Object => "square-dashed-mouse-pointer",
             SmTool::Lasso => "lasso",
-            SmTool::PolygonalLasso => "pentagon",
+            SmTool::PolygonalLasso => "lasso-polygon",
             SmTool::Hand => "hand",
             SmTool::Zoom => "zoom-in",
         }

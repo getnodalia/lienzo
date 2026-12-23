@@ -13,19 +13,22 @@ fn hue_stops_are_pure_and_evenly_spaced() {
     }
 }
 
-/// A light theme rings the slider knob with its outline token; a dark Studio-layout one draws
-/// the plain knob (#7927).
+/// Every theme but Classic draws the capsule: a white thumb with no ring round it, and the accent
+/// bar that reaches it.
 #[test]
-fn light_themes_draw_the_slider_knob_outline() {
+fn sliders_are_a_borderless_capsule_filled_in_the_accent() {
     use crate::theme::{ThemeKind, Tokens};
-    fn rings(shape: &egui::Shape, out: &mut Vec<egui::Color32>) {
+    fn flat<'a>(shape: &'a egui::Shape, out: &mut Vec<&'a egui::Shape>) {
         match shape {
-            egui::Shape::Vec(v) => v.iter().for_each(|s| rings(s, out)),
-            egui::Shape::Circle(c) if c.radius == 7.0 && c.stroke.width == 1.0 => out.push(c.stroke.color),
-            _ => {}
+            egui::Shape::Vec(v) => v.iter().for_each(|s| flat(s, out)),
+            s => out.push(s),
         }
     }
-    for kind in [ThemeKind::StudioLight, ThemeKind::Adwaita, ThemeKind::BreezeLight, ThemeKind::SoftLight, ThemeKind::Studio] {
+    for kind in ThemeKind::ALL {
+        let t = Tokens::for_kind(kind);
+        if t.bevel {
+            continue;
+        }
         let ctx = egui::Context::default();
         crate::theme::apply(&ctx, kind);
         let mut v = 50.0;
@@ -33,10 +36,18 @@ fn light_themes_draw_the_slider_knob_outline() {
             super::slider(ui, &mut v, 0.0..=100.0, None);
         });
         out.textures_delta.clear();
-        let mut found = Vec::new();
-        out.shapes.iter().for_each(|c| rings(&c.shape, &mut found));
-        let want: Vec<_> = Tokens::for_kind(kind).knob_outline().into_iter().collect();
-        assert_eq!(found, want, "{kind:?}");
+        let mut shapes = Vec::new();
+        out.shapes.iter().for_each(|c| flat(&c.shape, &mut shapes));
+        let thumb = shapes.iter().find_map(|s| match s {
+            egui::Shape::Circle(c) if c.fill == egui::Color32::WHITE => Some(c),
+            _ => None,
+        });
+        let Some(thumb) = thumb else { panic!("{kind:?}: no thumb in {shapes:?}") };
+        assert!(thumb.stroke.is_empty(), "{kind:?}: the thumb has no outline");
+        let filled = shapes
+            .iter()
+            .any(|s| matches!(s, egui::Shape::Rect(r) if r.fill == t.slider_accent() && r.rect.left() < thumb.center.x && r.rect.right() >= thumb.center.x));
+        assert!(filled, "{kind:?}: the accent bar reaches the thumb");
     }
 }
 

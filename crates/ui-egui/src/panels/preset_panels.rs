@@ -605,7 +605,7 @@ pub(crate) fn browser(
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
         let mut s = size;
-        ui.add_sized(vec2(90.0, 18.0), egui::Slider::new(&mut s, MIN_THUMB..=96.0).show_value(false))
+        ui.add_sized(vec2(90.0, 18.0), nodalia_theme::slider::Slider::new(&mut s, MIN_THUMB..=96.0).show_value(false))
             .accessible_name(tl!("Thumbnail size (smallest: list)"))
             .on_hover_text(tl!("Thumbnail size (smallest: list)"));
         if (s - size).abs() > 0.01 {

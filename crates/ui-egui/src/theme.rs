@@ -858,21 +858,24 @@ impl Tokens {
         if self.pro { Color32::from_gray(if self.dark() { 96 } else { 201 }) } else { self.accent_soft }
     }
 
-    /// The 1 px ring round a slider knob, if the theme draws one: the Pro layouts' dark ring, and
-    /// in the light themes the dim text colour, so their white knob stands out from a pale panel
-    /// (#7927). The dark Studio-layout themes need none; Classic draws a bevelled knob instead.
-    pub fn knob_outline(&self) -> Option<Color32> {
-        if self.pro {
-            Some(Color32::from_gray(40))
-        } else if self.dark() {
-            None
-        } else {
-            Some(self.text_dim)
-        }
-    }
-
     pub fn dark(&self) -> bool {
         self.kind.is_dark()
+    }
+
+    /// The colour of a slider's bar: the accent, darkened in the light themes until it holds WCAG's
+    /// 3:1 non-text contrast against the panels sliders sit on (#7927).
+    pub fn slider_accent(&self) -> Color32 {
+        let mut color = self.accent;
+        if !self.dark() {
+            let panels = [self.dock, self.card, self.chrome];
+            for _ in 0..20 {
+                if panels.iter().all(|&panel| contrast(color, panel) >= 3.0) {
+                    break;
+                }
+                color = color.lerp_to_gamma(Color32::BLACK, 0.05);
+            }
+        }
+        color
     }
 
     /// Nodalia's islands: the toolbar, options bar, dock, canvas and status bar are rounded
@@ -1252,6 +1255,17 @@ pub fn mono(size: f32) -> FontId {
 }
 
 /// Apply a theme to egui's global style and publish its tokens.
+/// WCAG 2 contrast ratio between two opaque colours.
+pub(crate) fn contrast(a: Color32, b: Color32) -> f32 {
+    let lin = |v: u8| {
+        let c = f32::from(v) / 255.0;
+        if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
+    };
+    let lum = |c: Color32| 0.2126 * lin(c.r()) + 0.7152 * lin(c.g()) + 0.0722 * lin(c.b());
+    let (hi, lo) = if lum(a) > lum(b) { (lum(a), lum(b)) } else { (lum(b), lum(a)) };
+    (hi + 0.05) / (lo + 0.05)
+}
+
 pub fn apply(ctx: &egui::Context, kind: ThemeKind) {
     // Keep native windows at SystemDefault so macOS continues reporting OS appearance changes,
     // including when an integration or restored egui state pinned its own theme preference.
@@ -1275,6 +1289,7 @@ pub fn apply(ctx: &egui::Context, kind: ThemeKind) {
     v.popup_shadow = egui::Shadow { offset: [0, 6], blur: 20, spread: 0, color: t.shadow };
     v.selection.bg_fill = if t.bevel || t.pro { t.accent } else { t.accent_soft };
     v.selection.stroke = Stroke::new(1.0, t.accent_text);
+    nodalia_theme::slider::set_accent(ctx, t.slider_accent());
     v.slider_trailing_fill = true;
     v.handle_shape = egui::style::HandleShape::Circle;
     v.striped = false;
