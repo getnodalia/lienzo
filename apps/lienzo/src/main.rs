@@ -501,6 +501,8 @@ fn main() -> eframe::Result {
         "Lienzo",
         options,
         Box::new(move |cc| {
+            // Number fields and sliders follow the system's decimal mark.
+            cc.egui_ctx.options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
             created_in_callback.store(true, std::sync::atomic::Ordering::Relaxed);
             #[cfg(target_os = "linux")]
             let display = tablet::DisplayKind::of(cc);

@@ -16,6 +16,7 @@ heif = ["lienzo-codecs/heif"]
 workspace = true
 
 [dependencies]
+nodalia-region.workspace = true
 lienzo-doc = { workspace = true }
 lienzo-color = { workspace = true }
 lienzo-raster = { workspace = true }
