@@ -99,6 +99,12 @@ fn band_rows(top: i32, h: usize, row_bytes: usize) -> Vec<(usize, usize)> {
     row_bands(top, h, rows)
 }
 
+/// The most rows [`band_rows`] puts in one band of an `h`-row layer.
+pub(crate) fn largest_band(h: u64, row_bytes: u64) -> u64 {
+    let tile = TILE_SIZE as u64;
+    h.min((BAND_BYTES as u64 / row_bytes.max(1)).max(tile) / tile * tile)
+}
+
 // `rows` is a positive multiple of TILE_SIZE. Mask decoding uses one tile row at a
 // time so a narrow but tall mask never needs a whole-plane conversion buffer.
 fn row_bands(top: i32, h: usize, rows: usize) -> Vec<(usize, usize)> {
@@ -1146,6 +1152,13 @@ pub(crate) fn merged_needed(file: &PsdFile) -> bool {
 /// (an unknown mode imports as RGB) rather than listing modes a second time.
 pub(crate) fn can_recover_layers(file: &PsdFile) -> bool {
     import_format(file).1 && !file.layers().is_empty()
+}
+
+/// Whether the merged image is interleaved as it is into tiles: the layered modes in 8 bits or
+/// more. The others go through a whole RGBA copy, or one surface per channel.
+pub(crate) fn merged_direct(file: &PsdFile) -> bool {
+    let (_, layered, multichannel, _) = import_format(file);
+    layered && !multichannel
 }
 
 /// Reads the document-level metadata; the second value is the allocation failure that stopped a

@@ -79,7 +79,7 @@ pub(in crate::docking) fn dock_rects<P>(
 ) -> (Rect, Rect, f32) {
     let gap = style.dock_gap.unwrap_or(style.gap);
     let room = (rect.width() - gap - super::node_limits(other, style, content).min.x).clamp(0.0, rect.width());
-    let width = columns.iter().map(|c| column_width(c, style)).sum::<f32>().clamp(0.0, room);
+    let width = dock_width(columns, style).clamp(0.0, room);
     let (dock, rest) = match edge_of(side, style.right_to_left) {
         Edge::Left => (
             Rect::from_min_max(rect.min, pos2(rect.left() + width, rect.bottom())),
@@ -91,6 +91,11 @@ pub(in crate::docking) fn dock_rects<P>(
         ),
     };
     (dock, rest, room)
+}
+
+/// How wide a dock wants to be: its columns, [`DockStyle::stack_gap`] apart.
+pub(in crate::docking) fn dock_width<P>(columns: &[Column<P>], style: &DockStyle) -> f32 {
+    columns.iter().map(|c| column_width(c, style)).sum::<f32>() + gaps(columns.len(), style.stack_gap)
 }
 
 pub(in crate::docking) fn column_width<P>(column: &Column<P>, style: &DockStyle) -> f32 {
@@ -107,14 +112,24 @@ pub(in crate::docking) struct DockColumns {
     pub(in crate::docking) rects: Vec<(usize, f32, Rect)>,
 }
 
-/// The rects of groups `heights` high, stacked from the top of `area`.
-pub(in crate::docking) fn stacked(area: Rect, heights: &[f32]) -> Vec<Rect> {
+/// The room between `count` stacked groups (or columns side by side), `gap` apart.
+fn gaps(count: usize, gap: f32) -> f32 {
+    count.saturating_sub(1) as f32 * gap
+}
+
+/// The height of groups `heights` high, stacked `gap` apart.
+pub(in crate::docking) fn stacked_height(heights: &[f32], gap: f32) -> f32 {
+    heights.iter().sum::<f32>() + gaps(heights.len(), gap)
+}
+
+/// The rects of groups `heights` high, stacked `gap` apart from the top of `area`.
+pub(in crate::docking) fn stacked(area: Rect, heights: &[f32], gap: f32) -> Vec<Rect> {
     let mut top = area.top();
     heights
         .iter()
         .map(|height| {
             let rect = Rect::from_min_max(pos2(area.left(), top), pos2(area.right(), top + height));
-            top += height;
+            top += height + gap;
             rect
         })
         .collect()
@@ -292,11 +307,14 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Renderer<'_, P> {
             self.dock_targets.push(DockDrop { target: DockTarget::NewDock { side }, band, line, outer: true });
             return;
         }
-        if usable(rect) && self.style.dock_radius <= 0.0 {
+        if usable(rect) && self.style.dock_radius <= 0.0 && self.style.stack_gap <= 0.0 {
             ui.painter().rect_filled(rect, 0.0, self.style.background);
         }
         let DockColumns { bounds, natural, widths, rects } = self.dock_columns(side, columns, rect);
         let scaled = widths.iter().zip(&natural).any(|(w, (n, _))| w != n);
+        let gap = self.style.stack_gap;
+        // The gaps between the columns are not theirs to grow into.
+        let room = room - gaps(columns.len(), gap);
         let total: f32 = widths.iter().sum();
         let mut drawn = Vec::new();
         for (index, width, column_rect) in rects {
@@ -308,6 +326,9 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Renderer<'_, P> {
             };
             let groups = self.dock_groups.len();
             self.column(ui, column, first, column_rect, edge);
+            // Between two columns the seam is the middle of their gap.
+            let x = if index == 0 { x } else { x - inward * gap * 0.5 };
+            let inner = if index + 1 < columns.len() { inner + inward * gap * 0.5 } else { inner };
             let (outer_band, outer_line) = column_edge(x, rect.y_range(), band_width, line_width);
             let (inner_band, inner_line) = column_edge(inner, rect.y_range(), band_width, line_width);
             let before = (DockTarget::ColumnEdge { anchor: first.clone(), after: false }, outer_line);
@@ -383,7 +404,8 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Renderer<'_, P> {
             columns.iter().map(|c| if c.iconic { (self.style.iconic_width, self.style.iconic_max_width) } else { self.column_bounds(c) }).collect();
         let natural: Vec<(f32, Option<f32>)> =
             columns.iter().zip(&bounds).map(|(c, (lo, _))| (column_width(c, self.style), (!c.iconic).then_some(lo.max(1.0)))).collect();
-        let widths = fit_widths(&natural, rect.width());
+        let gap = self.style.stack_gap;
+        let widths = fit_widths(&natural, (rect.width() - gaps(columns.len(), gap)).max(0.0));
         let mut x = outer;
         let mut rects = Vec::new();
         for (index, column) in columns.iter().enumerate() {
@@ -394,7 +416,7 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Renderer<'_, P> {
             let width = fitted.min((rect.width() - (x - outer).abs()).max(0.0));
             let inner = x + inward * width;
             rects.push((index, width, Rect::from_x_y_ranges(x.min(inner)..=x.max(inner), rect.y_range())));
-            x = inner;
+            x = inner + inward * gap;
         }
         DockColumns { bounds, natural, widths, rects }
     }
@@ -413,7 +435,8 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Renderer<'_, P> {
             .iter()
             .map(|g| GroupSize { minimized: g.minimized, saved: g.height, min: self.group_min(g), content: self.dock_heights(g) })
             .collect();
-        (bar, body, group_heights(&sizes, self.style.tab_height, body.height()))
+        let room = (body.height() - gaps(sizes.len(), self.style.stack_gap)).max(0.0);
+        (bar, body, group_heights(&sizes, self.style.tab_height, room))
     }
 
     fn handle_style(&self) -> ResizeHandleStyle {
@@ -467,6 +490,9 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Renderer<'_, P> {
             return;
         }
         let (bar, body, heights) = self.column_layout(column, rect);
+        if column.iconic && self.style.stack_gap > 0.0 && self.style.dock_radius <= 0.0 {
+            ui.painter().rect_filled(rect, 0.0, self.style.background);
+        }
         self.column_bar(ui, column, first, bar, rect, edge);
         if column.iconic && usable(body) {
             self.iconic_column(ui, column, body, edge);
@@ -475,7 +501,7 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Renderer<'_, P> {
             self.column_outline(ui, rect);
             return;
         }
-        let total: f32 = heights.iter().sum();
+        let total = stacked_height(&heights, self.style.stack_gap);
         let start = self.targets.len();
         if total > body.height() + 0.5 {
             let mut child =
@@ -505,9 +531,9 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Renderer<'_, P> {
         self.column_outline(ui, rect);
     }
 
-    /// A column's outline: none when its groups are rounded cards, which carry their own.
+    /// A column's outline: none when its groups stand apart or are rounded cards.
     fn column_outline(&self, ui: &Ui, rect: Rect) {
-        if self.style.dock_radius <= 0.0 {
+        if self.style.dock_radius <= 0.0 && self.style.stack_gap <= 0.0 {
             ui.painter().rect_stroke(rect, 0.0, self.style.border, StrokeKind::Inside);
         }
     }
@@ -515,7 +541,14 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Renderer<'_, P> {
     /// Groups top to bottom in `area` (the scrolled content when the column scrolls), their
     /// seams and bands clipped to the visible `view`, and the height dividers.
     fn column_groups(&mut self, ui: &mut Ui, column: &Column<P>, heights: &[f32], area: Rect, view: Rect) {
-        let rects = stacked(area, heights);
+        let gap = self.style.stack_gap;
+        let rects = stacked(area, heights, gap);
+        if gap > 0.0 && self.style.dock_radius <= 0.0 {
+            // The gaps show what is behind the dock, so each group brings its own fill.
+            for rect in &rects {
+                ui.painter().rect_filled(*rect, 0.0, self.style.background);
+            }
+        }
         let owned: Vec<_> = column
             .groups
             .iter()
@@ -538,8 +571,10 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Renderer<'_, P> {
         for ((group, rect), owned) in column.groups.iter().zip(&rects).zip(&owned) {
             let Some(anchor) = group.panels.first() else { continue };
             if let Some(above) = previous {
-                let band = Rect::from_x_y_ranges(xs, (rect.top() - half)..=(rect.top() + half));
-                push(&mut self.dock_targets, DockTarget::Seam { anchor: above.clone() }, band, line(rect.top()));
+                let seam = rect.top() - gap * 0.5;
+                let half = half.max(gap * 0.5);
+                let band = Rect::from_x_y_ranges(xs, (seam - half)..=(seam + half));
+                push(&mut self.dock_targets, DockTarget::Seam { anchor: above.clone() }, band, line(seam));
             }
             let header = if stripless(&group.panels, &*self.content) { 0.0 } else { self.style.tab_height };
             let body = Rect::from_min_max(pos2(rect.left(), (rect.top() + header).min(rect.bottom())), rect.max).intersect(view);
@@ -577,7 +612,8 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Renderer<'_, P> {
             let (Some(upper), Some(rect), Some(a)) = (column.groups.get(i), rects.get(i), heights.get(i)) else { continue };
             let Some(first) = upper.panels.first() else { continue };
             let (lo, hi) = row_range(&row, index);
-            let divider = Rect::from_x_y_ranges(rect.x_range(), (rect.bottom() - 1.0)..=(rect.bottom() + 1.0));
+            let seam = rect.bottom() + gap * 0.5;
+            let divider = Rect::from_x_y_ranges(rect.x_range(), (seam - 1.0)..=(seam + 1.0));
             let response = ResizeHandle::new(
                 self.id.with(("group-resize", Some(first))),
                 SplitAxis::Vertical,
