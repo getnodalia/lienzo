@@ -34,7 +34,21 @@ impl Win {
         LienzoApp::setup_context(&ctx, crate::theme::ThemeKind::ALL[0]);
         let mut app = LienzoApp::new(Session::new(), crate::Services::default());
         app.custom_titlebar = true;
+        // The bar's own buttons on every system; `with_windows_captions` tests the shared ones.
+        app.windows_captions = false;
         Self { ctx, app, width, time: 0.0, maximized: false }
+    }
+
+    /// With the buttons the app has on Windows (`nodalia-caption`).
+    fn with_windows_captions(width: f32) -> Self {
+        let mut w = Self::new(width);
+        w.app.windows_captions = true;
+        w
+    }
+
+    fn windows_caption(&self, c: Caption) -> Rect {
+        let id = Id::unique(("nodalia-caption", c as u8, ViewportId::ROOT));
+        self.ctx.read_response(id).map(|r| r.rect).unwrap_or(Rect::NOTHING)
     }
 
     fn frame(&mut self, events: Vec<Event>) -> egui::FullOutput {
@@ -143,6 +157,53 @@ fn caption_buttons_take_the_right_end_and_nothing_overlaps_them() {
             assert!(a.right() <= min.left(), "{a:?} runs into the caption buttons at {width}");
         }
     }
+}
+
+#[test]
+fn only_windows_starts_with_the_shared_caption_buttons() {
+    let app = LienzoApp::new(Session::new(), crate::Services::default());
+    assert_eq!(app.windows_captions, cfg!(windows));
+}
+
+#[test]
+fn the_windows_captions_take_the_right_end_and_nothing_overlaps_them() {
+    for width in [760.0, 1100.0, 1440.0] {
+        let mut w = Win::with_windows_captions(width);
+        // The desktop's style is for Linux: it must not move or resize these.
+        w.app.services.caption_style = Some(Box::new(|_| CaptionStyle::from_gtk_layout(CaptionFamily::Adwaita, "close:minimize")));
+        w.frame(vec![]);
+        w.frame(vec![]);
+        let [min, max, close] = CAPTIONS.map(|c| w.windows_caption(c));
+        assert_eq!((close.right(), close.top()), (width, 0.0), "Close sits in the window's corner at {width}");
+        assert_eq!((min.right(), max.right()), (max.left(), close.left()));
+        assert_eq!(reserved(&w.app, &w.ctx), (0.0, width - min.left()), "the bar keeps exactly their room");
+        assert!(CAPTIONS.iter().all(|&c| w.caption(c) == Rect::NOTHING), "one set of buttons, not two");
+        let widgets: Vec<_> = w.bar_widgets().into_iter().filter(|r| ![min, max, close].contains(r)).collect();
+        assert!(widgets.len() >= 10, "menus, search, theme, workspace: {widgets:?}");
+        for a in &widgets {
+            assert!(a.right() <= min.left(), "{a:?} runs into the caption buttons at {width}");
+        }
+    }
+}
+
+#[test]
+fn the_windows_captions_run_the_window() {
+    let mut w = Win::with_windows_captions(1100.0);
+    w.frame(vec![]);
+    let [min, max, close] = CAPTIONS.map(|c| w.windows_caption(c).center());
+    assert!(w.click(min).contains(&ViewportCommand::Minimized(true)));
+    assert!(w.click(max).contains(&ViewportCommand::Maximized(true)));
+    w.maximized = true;
+    assert!(w.click(max).contains(&ViewportCommand::Maximized(false)), "Restore");
+    w.maximized = false;
+    assert!(w.click(close).iter().any(|c| matches!(c, ViewportCommand::Close)));
+    // Close is File › Exit, which asks about unsaved work first.
+    w.app.run("file.new", json!({"width": 8, "height": 8})).unwrap();
+    w.app.run("layer.new.layer", json!({})).unwrap();
+    w.frame(vec![]);
+    let asks = w.click(close);
+    assert!(!asks.iter().any(|c| matches!(c, ViewportCommand::Close)), "{asks:?}");
+    assert!(w.app.discard.is_some());
 }
 
 #[test]
