@@ -183,9 +183,14 @@ pub fn estimate(file: &PsdFile) -> Result<PsdMemoryEstimate, IoError> {
                 let (w, hh) = rec.rect.size()?;
                 let pixels = mul(w as u64, hh as u64)?;
                 budget.surface(rec.rect, cc + 1, sample)?;
-                // Whole ZIP planes + band planes + interleave + temporary float pixels.
-                // Counting a full layer for each band buffer also covers a single very wide row.
-                let workspace = mul(pixels, mul(cc + 1, sample * 3 + 4)?)?.checked_add(inflate_scratch(mul(pixels, sample)?, cc + 1)?).ok_or_else(overflow)?;
+                // Whole ZIP planes (other methods decode from the file's bytes), then band planes,
+                // interleave and temporary float pixels for one band of rows.
+                let band = super::psd_import::largest_band(hh as u64, mul(w as u64, mul(cc + 1, sample)?)?);
+                let zip = rec.channels.iter().any(|c| matches!(c.compression, Some(lienzo_psd::Compression::Zip | lienzo_psd::Compression::ZipPrediction)));
+                let whole = if zip { mul(pixels, mul(cc + 1, sample * 2)?)? } else { 0 };
+                let banded = mul(mul(w as u64, band)?, mul(cc + 1, sample * 2 + 4)?)?;
+                let workspace =
+                    whole.checked_add(banded).ok_or_else(overflow)?.checked_add(inflate_scratch(mul(pixels, sample)?, cc + 1)?).ok_or_else(overflow)?;
                 // RLE row indexes live beside decoded planes.
                 budget.scratch(workspace.checked_add(mul(hh as u64 + 1, (cc + 1) * 8)?).ok_or_else(overflow)?);
             }
@@ -215,8 +220,16 @@ pub fn estimate(file: &PsdFile) -> Result<PsdMemoryEstimate, IoError> {
         // The merged planes stay alive while layers are built.
         let merged = mul(mul(h.row_bytes() as u64, u64::from(h.height))?, channels)?;
         budget.retain(merged)?;
-        // Include float expansion/readback and RGBA fallback, even for packed bitmap input.
-        let converted = mul(pixels, mul(channels.max(cc + 1), sample * 3 + 12)?)?;
+        let converted = if super::psd_import::merged_direct(file) {
+            // Interleaved into one buffer (an extra channel takes a smaller one) and written to
+            // tiles; removing the matte then works on one tile row of floats, at most four
+            // buffers of it.
+            let rows = mul(mul(u64::from(h.width), u64::from(h.height).min(TILE_SIZE as u64))?, mul(cc + 1, 16)?)?;
+            mul(pixels, mul(cc + 1, sample)?)?.checked_add(rows).ok_or_else(overflow)?
+        } else {
+            // Float expansion and the RGBA fallback, even for packed bitmap input.
+            mul(pixels, mul(channels.max(cc + 1), sample * 3 + 12)?)?
+        };
         budget.scratch(converted.checked_add(inflate_scratch(merged, 1)?).ok_or_else(overflow)?);
     }
     let mut patterns = lienzo_psd::patterns::PatternBudget::default();

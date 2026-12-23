@@ -18,6 +18,9 @@ system's temporary directory. Only the first enabled, nonempty directory is used
 directories creates a new scratch file; old disk-backed tiles keep their old file alive.
 The development override `LIENZO_TILE_BUDGET_MB` fixes the tile allowance for stress tests.
 
+`lienzo-cli` spills too, with the default preferences (the system's temporary folder), so it opens
+the same large documents as the app.
+
 Scratch extents are LZ4 compressed, CRC-checked and reused after a tile is released. Closing
 the last tile truncates its file. No scratch file outlives the process, including a crash or
 an exit without Rust destructors: Windows opens it with delete-on-close, and Unix creates it
