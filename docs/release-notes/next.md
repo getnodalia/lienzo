@@ -1,6 +1,4 @@
-Lienzo 0.9.0 estrena los iconos propios de Nodalia y un icono de aplicación nuevo.
-
-*Lienzo 0.9.0 brings Nodalia's own icons and a new app icon.*
+# Pendiente para la próxima versión · Pending for the next release
 
 ## Español
 
@@ -19,19 +17,3 @@ Lienzo 0.9.0 estrena los iconos propios de Nodalia y un icono de aplicación nue
 - **One language.** All the Creator apps draw their icons from the same set, so the same command looks the same in every one.
 - **Sharp in light and dark.** Edges are fitted to the pixels of the screen, and a disabled command is drawn in a single tone.
 - **A new app icon.** Velázquez is still the face of Lienzo, now drawn by Nodalia, in front of big strokes of colour. The Creator apps are in full colour, so they are recognised together at a glance.
-
-## Descargas · Downloads
-
-| Sistema · System | Archivo · File |
-|---|---|
-| macOS (Apple Silicon e Intel) | `lienzo-0.9.0-macos-universal.dmg` |
-| macOS · línea de comandos / CLI | `lienzo-cli-0.9.0-macos-universal.zip` |
-| Windows x64 | `lienzo-0.9.0-windows-x64.msi` · `lienzo-0.9.0-windows-x64-portable.zip` |
-| Linux x86_64 · AppImage | `lienzo-0.9.0-linux-x86_64.AppImage` |
-| Debian, Ubuntu | `lienzo-0.9.0-linux-x86_64.deb` |
-| Fedora, openSUSE | `lienzo-0.9.0-linux-x86_64.rpm` |
-| Linux x86_64 · tar.gz | `lienzo-0.9.0-linux-x86_64.tar.gz` |
-
-- **AppImage:** `chmod +x lienzo-0.9.0-linux-x86_64.AppImage` y ábrela · *then run it*.
-- Sumas SHA-256 en `SHA256SUMS`, `SHA256SUMS-macos` y `SHA256SUMS-windows`.
-- `lienzo-0.9.0-windows-x64-symbols.zip` contiene los símbolos de depuración; no hace falta para usar Lienzo · *debug symbols, not needed to use Lienzo*.
