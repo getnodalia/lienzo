@@ -1228,7 +1228,7 @@ fn handle_canvas_tool_stroke(
     // Live painting tools start on the press, not once the pointer passes egui's click
     // distance: the first dab shows at once. The drag recognised later continues that stroke,
     // and a click (or a long press that never moved) just ends it.
-    let physical_right = app.services.right_button_down.as_ref().is_some_and(|f| f());
+    let physical_right = app.stylus.barrel_down();
     let right_down = ui.input(|i| i.pointer.secondary_down()) || physical_right;
     if strokes_live(tool)
         && !right_down
@@ -1825,9 +1825,7 @@ fn draw_default_tool_cursor(app: &mut LienzoApp, ui: &mut egui::Ui, input: &Canv
         // ⌥ turns a painting tool into the Eyedropper (`alt_eyedropper`): its cursor too,
         // unless Preferences › Cursors › Other Cursors asks for the precise crosshair.
         t if app.alt_sampling
-            || (app.drag.is_none()
-                && !app.services.right_button_down.as_ref().is_some_and(|f| f())
-                && alt_picks(t, crate::workspace_ui::sticky_mods(app, ui.input(|i| i.modifiers)))) =>
+            || (app.drag.is_none() && !app.stylus.barrel_down() && alt_picks(t, crate::workspace_ui::sticky_mods(app, ui.input(|i| i.modifiers)))) =>
         {
             // While it samples (button held), the comparison ring replaces the cursor (#213).
             if let Some(icon) = eyedropper_ring(app, painter, xf, p, response.is_pointer_button_down_on()) {

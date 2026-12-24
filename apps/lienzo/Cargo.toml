@@ -29,9 +29,8 @@ lienzo-format = { workspace = true }
 lienzo-automation = { workspace = true }
 lienzo-ui-egui = { workspace = true }
 nodalia-assistant = { workspace = true }
-# Pen tablet pressure/tilt on macOS and X11 (the workspace's one isolated unsafe helper crate).
-lienzo-tablet = { workspace = true }
 # The loading banner (NDL), shared by the Engineering and Creator apps.
+nodalia-app-icon = { workspace = true }
 nodalia-splash = { workspace = true, features = ["boot", "jpeg"] }
 eframe = { workspace = true, features = ["wgpu", "accesskit", "wayland", "x11", "persistence", "clipboard"] }
 egui = { workspace = true }
@@ -66,7 +65,7 @@ fmv-macos-events = "=0.1.0"
 # Safe AppKit calls only: turn off AppKit's title bar dragging (mac_window.rs) and find where the
 # pointer is when files are dropped (cursor.rs; winit 0.30 drops carry no position), and play the
 # system alert sound for Beep When Done (services.rs, NSBeep). Already in
-# Cargo.lock (winit, lienzo-tablet); pinned exactly to the same versions.
+# Cargo.lock (winit); pinned exactly to the same versions.
 objc2 = "=0.6.5"
 objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSGeometry"] }
 objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSApplication", "NSApplicationScripting", "NSEvent", "NSGraphics", "NSResponder", "NSView", "NSWindow"] }
@@ -105,8 +104,8 @@ resvg = { version = "=0.50.0", default-features = false }
 # Already used by the portal stack; bounded waits let cancelling close the OS request.
 futures-lite = "=2.6.1"
 async-io = "=2.6.0"
-# Open the window through Xwayland for a pen on Wayland (`tablet.rs`, #639): eframe doesn't
-# re-export winit's `EventLoopBuilderExtX11`. Already in Cargo.lock (eframe); pinned exactly.
+# Open the window through Xwayland when Preferences › Linux display server asks for X11: eframe
+# doesn't re-export winit's `EventLoopBuilderExtX11`. Already in Cargo.lock (eframe); pinned exactly.
 winit = { version = "=0.30.13", default-features = false, features = ["wayland-csd-adwaita-notitle", "x11"] }
 
 # Safe Win32 wrappers on Windows: the pointer position for file drops (`cursor.rs`,

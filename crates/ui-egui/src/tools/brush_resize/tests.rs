@@ -397,12 +397,13 @@ fn the_tip_preview_uses_the_brush_preview_colour() {
 #[test]
 fn stylus_barrel_button_resizes_with_alt_and_never_samples_color() {
     let mut a = app(Tool::Brush);
-    a.services.right_button_down = Some(Box::new(|| true));
     a.sync_views();
     let mut h = canvas(a);
     let size0 = h.state().session.tools.brush.size;
     let c = h.state().last_canvas_rect.center();
     h.event(egui::Event::ModifiersChanged(Modifiers::ALT));
+    // The barrel button held, as the engine reports it beside the pointer.
+    h.event(egui::Event::Pen(Some(egui::Pen { tool: egui::PenTool::Tip, in_contact: true, pressure: Some(0.5), tilt: None, rotation: None, barrel: true })));
     h.event(egui::Event::PointerMoved(c));
     h.run_steps(1);
     button(&mut h, c, PointerButton::Primary, true, Modifiers::ALT);

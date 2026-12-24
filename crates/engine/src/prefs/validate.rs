@@ -72,6 +72,7 @@ pub fn choices(path: &str) -> Option<&'static [&'static str]> {
     Some(match path {
         "general.colorPicker" => ColorPicker::NAMES,
         "general.imageInterpolation" => Interpolation::NAMES,
+        "general.loadingBannerStay" => &["stay0", "stay1", "stay2", "stay3", "stay5"],
         "interface.theme" => Theme::NAMES,
         "interface.appearanceMode" => AppearanceMode::NAMES,
         "interface.windowControls" => WindowControls::NAMES,

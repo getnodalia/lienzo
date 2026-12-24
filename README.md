@@ -79,7 +79,7 @@ cargo run --release -p lienzo
 | Area | State |
 |---|---|
 | Editor | Working |
-| App icon | Done: portrait of Diego Velázquez |
+| App icon | Done: the face of Diego Velázquez, with two more drawings to choose in Preferences |
 | Nodalia interface | Done: theme, islands, window controls, main menu |
 | Global menu in the top bar (D-Bus) | Planned |
 | Package and binary names | Pending |

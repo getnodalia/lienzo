@@ -426,16 +426,6 @@ pub type WindowFrameFn = Box<dyn FnMut()>;
 /// The caption buttons' current style ([`Services::caption_style`]).
 pub type CaptionStyleFn = Box<dyn Fn(&egui::Context) -> CaptionStyle>;
 
-/// Physical right mouse button or stylus barrel button down (Windows; read for brush resize).
-pub type RightButtonDownFn = Box<dyn Fn() -> bool + Send + Sync>;
-
-/// Which end of the pen is in use, `Some(true)` = eraser, `None` = no pen ([`Services::pen_end`]).
-pub type PenEndFn = Box<dyn Fn() -> Option<bool> + Send + Sync>;
-
-/// Polls the platform's optional WinTab packet queue into the app's stylus feed (Windows), with
-/// whether the app window is focused (to re-assert WinTab overlap priority on activation).
-pub type TabletPollFn = Box<dyn FnMut(bool)>;
-
 /// Platform services injected by the app binary (file dialogs, codecs), keeping this crate free of
 /// I/O dependencies.
 #[derive(Default)]
@@ -556,13 +546,6 @@ pub struct Services {
     /// style and button layout). Read every frame, with the context to wake when it changes;
     /// `None` keeps Windows' buttons at the right end.
     pub caption_style: Option<CaptionStyleFn>,
-    /// Physical right mouse button or pen barrel button currently down.
-    pub right_button_down: Option<RightButtonDownFn>,
-    /// Which end of the pen is in use, where the platform reports it outside the stylus feed
-    /// (Windows: the feed carries no pen samples there). Read for the eraser-end tool switch.
-    pub pen_end: Option<PenEndFn>,
-    /// WinTab packet poll (Windows with Windows Ink disabled; see `lienzo_tablet::wintab`).
-    pub tablet_poll: Option<TabletPollFn>,
     /// The persistent brush preset store, loading in the background (desktop; see
     /// `lienzo_engine::preset_store`). Attached to the session once it arrives; without
     /// one, brush presets are session-only unless the shell attached a store before startup.

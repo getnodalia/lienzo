@@ -1,4 +1,4 @@
-//! The loading banner: Lienzo's portrait beside Van Gogh's *Wheat Field with Cypresses* while the
+//! The loading banner: Lienzo's icon beside Van Gogh's *Wheat Field with Cypresses* while the
 //! window gets ready. The Nodalia apps share it (`nodalia-splash`).
 
 use lienzo_engine::prefs::Preferences;
@@ -18,7 +18,7 @@ pub fn banner(ctx: &egui::Context, prefs_file: Option<&std::path::Path>) -> Opti
     }
     let (t, status) = Tokens::for_loading(&prefs.interface, ctx.system_theme());
     let colors = Colors::new(t.chrome, t.card, t.text, t.text_dim, t.accent, t.separator);
-    let icon = crate::app_icon::window_icon();
+    let icon = crate::app_icon::app_icon().picture(256);
     let mut splash = Splash::new("Lienzo", env!("CARGO_PKG_VERSION"), colors).with_status(&status).with_backdrop_jpeg(BACKDROP).with_credit(CREDIT);
     if icon.width > 0 && icon.height > 0 {
         splash = splash.with_icon_rgba(icon.rgba, icon.width, icon.height);

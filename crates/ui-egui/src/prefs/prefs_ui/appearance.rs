@@ -153,20 +153,25 @@ pub(crate) fn sync_appearance(app: &mut LienzoApp, ctx: &egui::Context) {
 #[derive(Clone, Copy)]
 pub(super) struct AppearanceRows {
     mode: bool,
+    icon: bool,
 }
 
 impl AppearanceRows {
     /// `query` is lowercased; empty shows every row.
     pub(super) fn matching(query: &str) -> Self {
-        Self { mode: query.is_empty() || preference_matches("interface", "appearanceMode", query) }
+        let icon = nodalia_app_icon::texts(crate::i18n::current().code()).title;
+        Self {
+            mode: query.is_empty() || preference_matches("interface", "appearanceMode", query),
+            icon: query.is_empty() || icon.to_lowercase().contains(query),
+        }
     }
 
     pub(super) fn any(self) -> bool {
-        self.mode
+        self.mode || self.icon
     }
 }
 
-/// Appearance Mode, as a row of the Appearance grid.
+/// Appearance Mode and the app's icon, as rows of the Appearance grid.
 pub(super) fn appearance_rows(ui: &mut egui::Ui, obj: &mut Map<String, Value>, rows: AppearanceRows) {
     let t = Tokens::get(ui.ctx());
     let mut mode = obj.get("appearanceMode").and_then(Value::as_str).unwrap_or("auto").to_string();
@@ -175,6 +180,13 @@ pub(super) fn appearance_rows(ui: &mut egui::Ui, obj: &mut Map<String, Value>, r
         let choices: [(String, &str); 3] = [("auto".into(), tl!("Sync with system")), ("dark".into(), tl!("Dark")), ("light".into(), tl!("Light"))];
         let pairs: Vec<(String, &str)> = choices.iter().map(|(id, label)| (id.clone(), *label)).collect();
         crate::widgets::dropdown(ui, "appearance-mode", tl!("Appearance Mode"), &mut mode, &pairs, 220.0);
+        ui.end_row();
+    }
+    // The web build installs no icon to choose.
+    if rows.icon && nodalia_app_icon::installed(ui.ctx()) {
+        let language = crate::i18n::current().code();
+        ui.label(RichText::new(nodalia_app_icon::texts(language).title).color(t.text_dim));
+        nodalia_app_icon::preferences(ui, language);
         ui.end_row();
     }
     obj.insert("appearanceMode".into(), json!(mode));
