@@ -205,7 +205,7 @@ pub(crate) fn paint_bucket_cursor(app: &mut LienzoApp, painter: &egui::Painter, 
 /// painting and sampling.
 pub(super) fn alt_eyedropper(app: &mut LienzoApp, ev: ToolEvent, mods: egui::Modifiers) -> bool {
     if matches!(ev, ToolEvent::Down { .. }) {
-        let physical_right = app.services.right_button_down.as_ref().is_some_and(|f| f());
+        let physical_right = app.stylus.barrel_down();
         app.alt_sampling = !physical_right && !app.secondary_erase && alt_samples(app.active_tool(), mods);
     }
     if !app.alt_sampling {

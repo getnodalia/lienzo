@@ -1,19 +1,17 @@
 # Hardware parity
 
-> **Last reviewed:** 2026-10-10 · **Last updated:** 2026-12-09 · **Change:** minor (Windows pen pressure per coalesced sample, #2046, not yet confirmed on hardware; previously: Windows: flipping the pen to its eraser end selects the Eraser with Windows Ink on, #2285, not yet confirmed on a pen with an eraser end; optional WinTab backend on Windows: pressure and the eraser end; tilt on devices with orientation axes; rotation only with a pen and driver that report twist, with Windows Ink off) · **Target:** Adobe Photoshop 2026
+> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-24 · **Change:** minor (pens are read by the engine, Nodalia UI, on every platform; not yet confirmed on real tablets) · **Target:** Adobe Photoshop 2026
 
 Each hardware feature Photoshop 2026 (27.11.0) uses, per platform, against Lienzo. Photoshop
 side: its bundle (Metal and OpenCL paths, "Precise Color Management for HDR Display" and EDR
 strings, Touch Bar resources, pen pressure/tilt strings) and Adobe's GPU FAQ. Lienzo side:
-`crates/tablet`, `crates/ui-egui/src/stylus.rs`, `apps/lienzo/src/gpu_startup.rs`,
+`crates/ui-egui/src/input/stylus.rs`, the engine's pen readers (Nodalia UI's winit and eframe), `apps/lienzo/src/gpu_startup.rs`,
 `engine/src/display_color.rs`, `apps/lienzo/src/monitor_profile.rs`.
 
-**Summary (estimated):** ~50% ready. GPU compositing and colour-managed display are solid; pen
-input is uneven by platform (the default Windows Ink path lacks tilt and rotation, Wayland is
-broken; the opt-in WinTab path on Windows supplies tilt only on devices that report orientation
-axes, and rotation only when the pen and driver report twist) and there is no HDR
-output. Remaining: 80–150 h (gap G12). Human: tablets (Wacom, XP-Pen, Huion) on each OS and an
-HDR display to verify.
+**Summary (estimated):** ~55% ready. GPU compositing and colour-managed display are solid; pen
+input now comes from one engine path on every platform but has not been tried on real tablets, and
+there is no HDR output. Remaining: 80–150 h (gap G12). Human: tablets (Wacom, XP-Pen, Huion) on
+each OS and an HDR display to verify.
 
 ## GPU
 
@@ -32,18 +30,16 @@ HDR display to verify.
 
 | Feature | Photoshop | macOS | Windows | Linux X11 | Linux Wayland | Web |
 |---|---|---|---|---|---|---|
-| Pressure | yes | yes (AppKit monitor) | yes (WM_POINTER); pressure per coalesced sample since 0.5.3, not yet confirmed on a pen (#2046) | yes (XInput2) | via Xwayland only; GNOME 50 pen doesn't click (#2622), KDE (#2297) | yes |
-| Tilt | yes | yes | **no** (WinTab: with orientation axes, opt-in) | yes | no | yes |
-| Barrel rotation | yes | yes (not applied to tip angle, #1301) | no (WinTab: with a twist-reporting pen and driver, opt-in) | partial | no | yes (twist) |
-| Eraser end | yes | yes | yes with Windows Ink, not yet confirmed on hardware (#2285); WinTab: yes (opt-in) | partial | no | partial |
+| Pressure | yes | yes | yes (Windows Ink) | yes | yes (tablet protocol, native) | yes |
+| Tilt | yes | yes | yes (Windows Ink; WinTab with orientation axes) | yes | yes | yes |
+| Barrel rotation | yes | yes (not applied to tip angle, #1301) | yes where the pen and driver report it | yes (Art Pen) | yes | yes (twist) |
+| Eraser end | yes | yes | yes | yes | yes | partial (on contact) |
 | WinTab driver mode | yes | – | yes (opt-in; Windows Ink off) | – | – | – |
 | Pressure curve | Windows Ink / driver | global curve in Preferences (#2195) | same | same | same | same |
 
-Windows: the opt-in WinTab backend (`tools.tabletInput = "winTab"`, with Windows Ink turned off
-in the tablet utility) supplies pressure and the eraser end, tilt only on devices that report
-orientation axes, and rotation only when the pen and driver report twist (pressure-only devices
-get neutral tilt and rotation). The default Windows Ink path still lacks tilt and
-rotation; its eraser end comes from the pointer hooks (#2285).
+Every row is read by the engine (Nodalia UI), shared by all Nodalia apps, and none is confirmed on
+real hardware yet. Windows: `tools.tabletInput = "winTab"` (Windows Ink turned off in the tablet
+utility) applies at once; pressure-only devices get neutral tilt and rotation.
 
 ## Displays and colour
 
@@ -71,6 +67,7 @@ rotation; its eraser end comes from the pointer hooks (#2285).
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-24 | minor | Lienzo's own tablet crate removed: the engine reads pens on every platform, including native Wayland, and Windows Ink reports tilt and rotation; not yet confirmed on hardware |
 | 2026-12-09 | minor | Windows pen pressure: every coalesced pointer sample keeps its own pressure (winit read the latest sample for all of them, so pressure moved in steps), and a pen easing off to 0 mid-stroke follows it instead of holding the last force; not yet confirmed on hardware (#2046) |
 | 2026-11-06 | minor | Windows eraser end: the pointer hooks read `PEN_FLAG_INVERTED` and the Eraser switch follows it (Windows Ink on; #2285) |
 | 2026-11-05 | minor | Optional WinTab driver mode on Windows: pressure and eraser; tilt with orientation axes; rotation with a twist-reporting pen, with Windows Ink off |
