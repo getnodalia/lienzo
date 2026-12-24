@@ -1536,6 +1536,26 @@ mod toolbar_tests {
         h
     }
 
+    /// The tool bar island is one flat fill: no decorative wash fades up from its foot.
+    #[test]
+    fn the_toolbar_has_no_gradient_behind_it() {
+        fn gradients(shape: &egui::Shape, found: &mut usize) {
+            match shape {
+                egui::Shape::Vec(v) => v.iter().for_each(|s| gradients(s, found)),
+                egui::Shape::Mesh(m) if m.texture_id == egui::TextureId::default() => {
+                    let first = m.vertices.first().map(|v| v.color);
+                    let tall = m.calc_bounds().height() > 100.0;
+                    *found += usize::from(tall && m.vertices.iter().any(|v| Some(v.color) != first));
+                }
+                _ => {}
+            }
+        }
+        let h = toolbar_harness(LienzoApp::new(lienzo_engine::Session::new(), crate::Services::default()));
+        let mut found = 0;
+        h.output().shapes.iter().for_each(|s| gradients(&s.shape, &mut found));
+        assert_eq!(found, 0, "a gradient is painted behind the tools");
+    }
+
     /// Double-clicking the Hand tool fits the image on screen (Photoshop); a single click only
     /// picks the tool.
     #[test]
