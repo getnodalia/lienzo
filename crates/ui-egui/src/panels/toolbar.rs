@@ -205,21 +205,7 @@ pub fn toolbar(app: &mut LienzoApp, ui: &mut egui::Ui) {
             }
         });
         ui.add_space(4.0);
-        // Subtle violet wash at the bottom of the toolbar.
         let full = ui.max_rect();
-        if !t.bevel && !t.pro && t.dark() {
-            let mut mesh = egui::Mesh::default();
-            let r = Rect::from_min_max(pos2(full.left() - 7.0, full.bottom() - 260.0), pos2(full.right() + 7.0, full.bottom() + 8.0));
-            let top = Color32::TRANSPARENT;
-            let bottom = Color32::from_rgba_unmultiplied(90, 70, 190, 34);
-            mesh.colored_vertex(r.left_top(), top);
-            mesh.colored_vertex(r.right_top(), top);
-            mesh.colored_vertex(r.right_bottom(), bottom);
-            mesh.colored_vertex(r.left_bottom(), bottom);
-            mesh.add_triangle(0, 1, 2);
-            mesh.add_triangle(0, 2, 3);
-            ui.painter().add(mesh);
-        }
         ui.spacing_mut().item_spacing = vec2(2.0, 3.0);
         let flyout_id = egui::Id::unique("tool-flyout");
         let held_id = flyout_id.with("held");
