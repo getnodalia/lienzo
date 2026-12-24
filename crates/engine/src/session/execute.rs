@@ -225,6 +225,19 @@ impl Session {
         Ok(Some(r))
     }
 
+    /// Run several commands as one history step labelled `label`, all or nothing. A run that
+    /// changes nothing records no step. `f` must not open, close or switch documents: the step is
+    /// recorded on the document that was active when it began.
+    pub fn as_one_step<R>(&mut self, label: &str, f: impl FnOnce(&mut Session) -> Result<R>) -> Result<R> {
+        let before = self.active().ok_or(EngineError::NoDocument)?.doc.clone();
+        let r = crate::cmd::analysis_cmds::compound(self, label, f)?;
+        if self.active().is_some_and(|st| Arc::ptr_eq(&st.doc, &before)) {
+            // Nothing changed: there is no step to keep.
+            self.rollback();
+        }
+        Ok(r)
+    }
+
     /// Apply an undoable edit to the active document.
     pub fn edit<R>(&mut self, label: &str, f: impl FnOnce(&mut Document, &mut Option<LayerId>) -> Result<R>) -> Result<R> {
         self.edit_with(label, true, f)

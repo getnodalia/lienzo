@@ -16,6 +16,7 @@ heif = ["lienzo-codecs/heif"]
 workspace = true
 
 [dependencies]
+nodalia-region.workspace = true
 lienzo-doc = { workspace = true }
 lienzo-color = { workspace = true }
 lienzo-raster = { workspace = true }
@@ -27,6 +28,7 @@ lienzo-io = { workspace = true }
 lienzo-format = { workspace = true }
 lienzo-automation = { workspace = true }
 lienzo-ui-egui = { workspace = true }
+nodalia-assistant = { workspace = true }
 # Pen tablet pressure/tilt on macOS and X11 (the workspace's one isolated unsafe helper crate).
 lienzo-tablet = { workspace = true }
 # The loading banner (NDL), shared by the Engineering and Creator apps.

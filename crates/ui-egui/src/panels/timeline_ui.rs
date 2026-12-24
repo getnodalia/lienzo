@@ -121,7 +121,8 @@ pub fn windows(app: &mut LienzoApp, ctx: &egui::Context) {
                 // Scrubber: frame playhead across the duration.
                 if tl.duration > 1 {
                     let mut frame = tl.current as f64;
-                    let resp = ui.add(egui::Slider::new(&mut frame, 0.0..=(tl.duration - 1) as f64).integer().show_value(false).text("playhead"));
+                    let resp =
+                        ui.add(nodalia_theme::slider::Slider::new(&mut frame, 0.0..=(tl.duration - 1) as f64).integer().show_value(false).text("playhead"));
                     if resp.changed() {
                         stop_play = true;
                         act = Some(("timeline.setFrame", json!({ "frame": frame as u64 })));

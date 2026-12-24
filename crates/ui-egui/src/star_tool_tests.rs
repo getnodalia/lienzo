@@ -64,7 +64,7 @@ fn star_is_a_shape_tool_on_u_with_its_label_icon_and_name() {
     assert_eq!(Tool::Star.label(), "Star Tool");
     assert_eq!(Tool::from_name("Star Tool"), Some(Tool::Star));
     assert_eq!(Tool::from_name("star"), Some(Tool::Star));
-    assert_eq!(crate::icons::tool_icon(Tool::Star), "star");
+    assert_eq!(crate::icons::tool_icon(Tool::Star), "shape-star");
 }
 
 #[test]

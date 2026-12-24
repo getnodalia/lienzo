@@ -343,6 +343,18 @@ fn write_start_marker(sentinel: &gpu_startup::SharedSentinel, plan: &gpu_startup
 }
 
 fn main() -> eframe::Result {
+    // `lienzo --mcp`: an agent started this copy to reach the window that is open. It carries its
+    // messages between standard input and output, and opens no window.
+    if nodalia_assistant::live::wanted() {
+        let code = match nodalia_assistant::live::stdio("lienzo", "Lienzo") {
+            Ok(()) => 0,
+            Err(e) => {
+                let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("lienzo: {e}\n"));
+                1
+            }
+        };
+        std::process::exit(code);
+    }
     // Before anything starts a thread: may re-execute this process with glibc tuned to return
     // the memory of closed documents (#8743).
     lienzo_engine::malloc_tuning::apply();
@@ -501,6 +513,8 @@ fn main() -> eframe::Result {
         "Lienzo",
         options,
         Box::new(move |cc| {
+            // Number fields and sliders follow the system's decimal mark.
+            cc.egui_ctx.options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
             created_in_callback.store(true, std::sync::atomic::Ordering::Relaxed);
             #[cfg(target_os = "linux")]
             let display = tablet::DisplayKind::of(cc);
@@ -545,6 +559,7 @@ fn main() -> eframe::Result {
                 let session = Session::new();
                 LienzoApp::install_type_reset_hooks(ctx);
                 let mut app = LienzoApp::new(session, services);
+                app.enable_assistant();
                 app.min_frame_ms = uncapped.then_some(1000.0 / 240.0);
                 app.integrated_titlebar = cfg!(target_os = "macos");
                 app.custom_titlebar = custom_titlebar;

@@ -262,7 +262,7 @@ pub fn show(app: &mut LienzoApp, ctx: &egui::Context) {
             });
             let _ = preset.response.accessible_name(tl!("Preset"));
         });
-        ui.add(egui::Slider::new(&mut quality, 0..=MAX_QUALITY).show_value(false)).accessible_name(tl!("Quality"));
+        ui.add(nodalia_theme::slider::Slider::new(&mut quality, 0..=MAX_QUALITY).show_value(false)).accessible_name(tl!("Quality"));
         ui.add_space(8.0);
         crate::widgets::section_label(ui, tl!("Format Options"));
         ui.radio_value(&mut format, JpegFormat::Baseline, tl!("Baseline (\"Standard\")"));

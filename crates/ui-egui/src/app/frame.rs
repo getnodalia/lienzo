@@ -64,6 +64,8 @@ impl LienzoApp {
         // sees their released budget.
         self.drain_captures(ctx);
         self.drain_control(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.tick_assistant(ctx);
         native_menu::run(self, ctx);
         view_cmds::leave_full_screen_without_document(self, ctx);
         // A box drag that ended without a release reaching the Type tool keeps its box, before
@@ -326,6 +328,10 @@ impl LienzoApp {
         }
         if chrome && self.ui.panels.status_bar && !home {
             panels::status_bar(self, ui);
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        if chrome {
+            self.assistant_panel(ui);
         }
         let toolbar_shown = ((chrome && self.ui.panels.toolbar) || tabbed_in) && !home;
         // nodalia-ui's layout holds the canvas as its protected `canvas` panel.

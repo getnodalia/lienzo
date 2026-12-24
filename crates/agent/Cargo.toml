@@ -1,0 +1,19 @@
+[package]
+name = "lienzo-agent"
+description = "Lienzo's tools for AI agents: the assistant in the window and MCP clients work through the same ones"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nodalia-assistant = { workspace = true }
+lienzo-engine = { workspace = true }
+lienzo-doc = { workspace = true }
+lienzo-geom = { workspace = true }
+lienzo-compose = { workspace = true }
+lienzo-codecs = { workspace = true }
+serde_json = { workspace = true }

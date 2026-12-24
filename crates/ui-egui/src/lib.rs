@@ -22,6 +22,8 @@ macro_rules! tl {
         $crate::i18n::t($s)
     };
 }
+#[cfg(not(target_arch = "wasm32"))]
+mod assistant;
 mod brush_mode_menu;
 pub mod canvas;
 pub mod control;
@@ -459,6 +461,8 @@ pub struct LienzoApp {
     /// `ui.screenshot` requests: bounded admission, a weak-slot callback per issuance, monotonic
     /// deadlines and a capture-time geometry epoch (see `screenshot.rs`).
     captures: screenshot::Captures,
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) assistant_rt: assistant::Runtime,
     /// The custom Type tool's IME owner/generation/receipt tracker (`type_tool::sync_ime`).
     pub(crate) type_ime: type_tool::ImeState,
     /// Control replies waiting for queued synthetic input to be processed.
