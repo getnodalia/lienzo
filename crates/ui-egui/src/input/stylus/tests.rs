@@ -386,44 +386,48 @@ fn eraser_end_switches_tools_once_and_never_mid_drag() {
     assert_eq!(app.ui.tool, Tool::Eraser);
 }
 
-/// Windows reports the pen's end through `Services::pen_end`, not the feed (#2285): flipping the
-/// pen switches tools the same way, and a feed sample (automation, another backend) wins.
+/// Flipping the pen switches tools through the engine's pen events, hovering or not, and a tap
+/// whose pen leaves within the same frame still picks the Eraser (#2285). A feed sample
+/// (automation) wins.
 #[test]
-fn the_platform_pen_end_switches_to_the_eraser_and_back() {
+fn the_engine_pen_end_switches_to_the_eraser_and_back() {
     use crate::state::Tool;
-    use std::sync::Arc;
-    use std::sync::atomic::{AtomicU8, Ordering};
     let mut app = crate::LienzoApp::new(lienzo_engine::Session::new(), Default::default());
     app.session.execute("file.new", serde_json::json!({"width": 60, "height": 60})).unwrap();
     app.ui.tool = Tool::Brush;
-    // 0 = no pen, 1 = tip, 2 = eraser end.
-    let end = Arc::new(AtomicU8::new(0));
-    let read = end.clone();
-    app.services.pen_end = Some(Box::new(move || match read.load(Ordering::Relaxed) {
-        1 => Some(false),
-        2 => Some(true),
-        _ => None,
-    }));
-    assert!(!Stylus::sync_eraser_tool(&mut app), "no pen in range");
-    end.store(1, Ordering::Relaxed);
-    assert!(!Stylus::sync_eraser_tool(&mut app), "the tip keeps the tool");
-    end.store(2, Ordering::Relaxed);
-    assert!(Stylus::sync_eraser_tool(&mut app));
+    let pen = |tool| engine_pen(0.0, false, tool);
+    let flip = |app: &mut crate::LienzoApp, events: &[egui::Event]| {
+        app.stylus.update(events);
+        Stylus::sync_eraser_tool(app)
+    };
+    assert!(!flip(&mut app, &[pen(egui::PenTool::Tip)]), "the tip keeps the tool");
+    assert!(flip(&mut app, &[pen(egui::PenTool::Eraser)]));
     assert_eq!(app.ui.tool, Tool::Eraser);
-    assert!(!Stylus::sync_eraser_tool(&mut app), "reported once");
+    assert!(!flip(&mut app, &[]), "reported once");
     // Out of range and back with the eraser end: still the Eraser, nothing to switch.
-    end.store(0, Ordering::Relaxed);
-    assert!(!Stylus::sync_eraser_tool(&mut app));
-    end.store(2, Ordering::Relaxed);
-    assert!(!Stylus::sync_eraser_tool(&mut app));
-    end.store(1, Ordering::Relaxed);
-    assert!(Stylus::sync_eraser_tool(&mut app));
+    assert!(!flip(&mut app, &[egui::Event::Pen(None)]));
+    assert!(!flip(&mut app, &[pen(egui::PenTool::Eraser)]));
+    assert!(flip(&mut app, &[pen(egui::PenTool::Tip)]));
     assert_eq!(app.ui.tool, Tool::Brush, "the tip restores the previous tool");
-    // A feed sample is read before the platform's end.
-    end.store(2, Ordering::Relaxed);
+    // An eraser-end tap and the pen leaving, all before the next frame.
+    assert!(flip(&mut app, &[pen(egui::PenTool::Eraser), egui::Event::Pen(None)]));
+    assert_eq!(app.ui.tool, Tool::Eraser);
+    // A feed sample is read before the engine's pen.
     app.stylus.feed.set(Some(PenSample { pressure: 0.5, eraser: false, ..Default::default() }));
-    assert!(!Stylus::sync_eraser_tool(&mut app));
+    assert!(flip(&mut app, &[pen(egui::PenTool::Eraser)]));
     assert_eq!(app.ui.tool, Tool::Brush);
+}
+
+/// The barrel button is read from the engine's pen, and a pen leaving releases it.
+#[test]
+fn the_barrel_button_follows_the_engine_pen() {
+    let mut stylus = Stylus::default();
+    assert!(!stylus.barrel_down());
+    let egui::Event::Pen(Some(pen)) = engine_pen(0.5, true, egui::PenTool::Tip) else { panic!("a pen") };
+    stylus.update(&[egui::Event::Pen(Some(egui::Pen { barrel: true, ..pen }))]);
+    assert!(stylus.barrel_down());
+    stylus.update(&[egui::Event::Pen(None)]);
+    assert!(!stylus.barrel_down());
 }
 
 /// The pen's eraser end is a tool switch like any other: Add New Artboard's placing mode ends
@@ -459,7 +463,7 @@ fn the_engines_pen_events_drive_pressure_tilt_and_the_eraser_end() {
     s.update(&[]);
     assert_eq!(s.pressure(), 0.25, "a pen held still keeps its pressure");
     s.update(&[engine_pen(0.0, false, egui::PenTool::Eraser)]);
-    assert_eq!(s.take_end_flip(None), Some(true));
+    assert_eq!(s.take_end_flip(), Some(true));
     s.update(&[egui::Event::Pen(None)]);
     assert_eq!((s.sample(), s.pressure()), (None, 1.0), "a mouse again");
 }

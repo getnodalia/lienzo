@@ -73,7 +73,6 @@ mod single_instance;
 mod splash;
 mod startup_report;
 // Tablet support (macOS AppKit monitor, Linux X11/Wayland, Windows barrel button).
-mod tablet;
 mod ui_state;
 mod updates;
 mod window_frame;
@@ -258,11 +257,18 @@ fn claim_single_instance(
     }
 }
 
-/// The display server to open the window on: Xwayland for a pen on Wayland, which gives this app
-/// no pen input (#639). Exits with the package to install when its libraries are missing.
+/// Whether eframe ended up on native Wayland.
+#[cfg(target_os = "linux")]
+fn is_wayland(cc: &eframe::CreationContext<'_>) -> bool {
+    use eframe::wgpu::rwh::{HasDisplayHandle, RawDisplayHandle};
+    cc.display_handle().is_ok_and(|h| matches!(h.as_raw(), RawDisplayHandle::Wayland(_)))
+}
+
+/// The display server to open the window on. Exits with the package to install when its libraries
+/// are missing.
 #[cfg(target_os = "linux")]
 fn linux_display_session() -> linux_libs::DisplaySession {
-    let session = tablet::display_session();
+    let session = linux_libs::session_from_env(|name| std::env::var(name).ok());
     // Preferences › Performance › Linux display server = X11: Xwayland on a Wayland session too,
     // where native file drops work (winit 0.30 has none on Wayland, #386). Only when Xwayland can
     // run the window ($DISPLAY set, X11 libraries installed); otherwise the session's own.
@@ -423,22 +429,6 @@ fn main() -> eframe::Result {
     #[cfg(target_os = "macos")]
     let connected_events = apple_events.clone();
 
-    // The macOS pen tablet monitor (installed once eframe created the app, see below); it lives
-    // until the event loop returns.
-    #[cfg(target_os = "macos")]
-    let tablet_monitor = std::cell::OnceCell::new();
-    #[cfg(target_os = "macos")]
-    let tablet_monitor = std::rc::Rc::new(tablet_monitor);
-    #[cfg(target_os = "macos")]
-    let installed_monitor = tablet_monitor.clone();
-    // The Windows pointer message hook; dropping it unhooks when the event loop returns.
-    #[cfg(target_os = "windows")]
-    let tablet_monitor_win = std::cell::OnceCell::new();
-    #[cfg(target_os = "windows")]
-    let tablet_monitor_win = std::rc::Rc::new(tablet_monitor_win);
-    #[cfg(target_os = "windows")]
-    let installed_monitor_win = tablet_monitor_win.clone();
-
     // Read the displays' ICC profiles while the window opens (colour-managed canvas; `None`
     // where the platform has no reader).
     #[cfg(target_os = "linux")]
@@ -517,7 +507,7 @@ fn main() -> eframe::Result {
             cc.egui_ctx.options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
             created_in_callback.store(true, std::sync::atomic::Ordering::Relaxed);
             #[cfg(target_os = "linux")]
-            let display = tablet::DisplayKind::of(cc);
+            let wayland = is_wayland(cc);
             // What reads the real window, before the banner; the app takes them once it is there.
             let cursor_pos = cursor::service(cc);
             let window_frame = window_frame::service(cc, custom_titlebar);
@@ -530,8 +520,6 @@ fn main() -> eframe::Result {
             #[cfg(not(target_os = "linux"))]
             let portal = false;
             let screen_pick = screen_color::service(cc, portal);
-            #[cfg(target_os = "windows")]
-            let hwnd = tablet::hwnd(cc);
             let render_state = cc.wgpu_render_state.clone();
             // An agent's run (`--control`) gets the app at once.
             let banner = if control.is_none() { splash::banner(&cc.egui_ctx, services::prefs_file().as_deref()) } else { None };
@@ -541,7 +529,7 @@ fn main() -> eframe::Result {
                 services.preset_store = presets;
                 #[cfg(target_os = "linux")]
                 {
-                    services.is_wayland = display == Some(tablet::DisplayKind::Wayland);
+                    services.is_wayland = wayland;
                     file_dialog_probe::start();
                     if services.is_wayland {
                         let var = |name| std::env::var(name).ok();
@@ -694,29 +682,6 @@ fn main() -> eframe::Result {
                 // precise crosshair for painting tools while it is toggled on (#1758).
                 app.services.caps_lock = caps_lock;
                 app.services.screen_pick = screen_pick;
-                // Tablet pressure/tilt/eraser (winit drops them): the macOS monitor and the X11 reader
-                // write into the stylus feed. The monitor goes in here, not before the event loop:
-                // AppKit's shared application only exists once winit created it (#759).
-                #[cfg(target_os = "macos")]
-                if let Some(monitor) = tablet::install_macos(&app.stylus.feed) {
-                    let _ = installed_monitor.set(monitor);
-                }
-                #[cfg(target_os = "windows")]
-                if let Some(monitor) = tablet::install_windows() {
-                    let _ = installed_monitor_win.set(monitor);
-                }
-                // With Windows Ink disabled for the tablet, WinTab supplies the pen pressure, tilt,
-                // rotation and eraser end; the vendor driver still moves the cursor.
-                #[cfg(target_os = "windows")]
-                if let Some(poll) =
-                    tablet::install_wintab(ctx, hwnd, &app.stylus.feed, app.session.prefs().tools.tablet_input == lienzo_engine::prefs::TabletInput::WinTab)
-                {
-                    app.services.tablet_poll = Some(poll);
-                }
-                #[cfg(target_os = "linux")]
-                tablet::spawn_x11(&app.stylus.feed, display);
-                app.services.right_button_down = tablet::right_button_service();
-                app.services.pen_end = tablet::pen_end_service();
                 // Paths on the command line (Linux/Windows file associations, `lienzo a.psd`).
                 app.open_paths(&files);
                 if !unreadable_paths.is_empty() {

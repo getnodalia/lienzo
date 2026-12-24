@@ -1,24 +1,11 @@
 //! Stylus input: real pen pressure (and tilt / barrel rotation where the platform reports them)
 //! for the painting tools. A mouse always paints at pressure 1 with no tilt.
 //!
-//! Sources, by platform:
-//!
-//! - **Windows**: the engine (Nodalia UI) reports a pen as `egui::Event::Pen`, with pressure, tilt,
-//!   rotation and the end in use, alongside the emulated pointer. [`Stylus::update`] reads it. A
-//!   finger still arrives as `egui::Event::Touch { force }`. The desktop app's pointer message hook
-//!   (`lienzo-tablet`) also reports which end of the pen is in use through `Services::pen_end`.
-//! - **Web**: eframe forwards touch force but not pen pointer events, so the web runner listens
-//!   to `pointerdown`/`pointermove` itself and writes `pressure`, `tiltX`, `tiltY`, `twist` and
-//!   the eraser button of `pointerType == "pen"` events into the [`StylusFeed`].
-//! - **macOS**: winit 0.30 drops `NSEvent` tablet data, so the desktop app installs an AppKit
-//!   local event monitor (the `lienzo-tablet` crate) that writes pressure, tilt, rotation and
-//!   the eraser end into the [`StylusFeed`] before winit handles each event.
-//! - **Linux X11**: the desktop app reads XInput2 raw valuator events on its own X connection
-//!   (`lienzo-tablet`, x11rb) and writes them into the [`StylusFeed`].
-//! - **Linux Wayland**: compositors give a pen only to clients that bind `zwp_tablet_v2`, which
-//!   winit doesn't (it would have to share winit's connection), so with a pen attached the
-//!   desktop app opens its window through Xwayland, which reports tablet valuators to the X11
-//!   reader. `LIENZO_NATIVE_WAYLAND=1` keeps native Wayland, where the pen has no input.
+//! The engine (Nodalia UI) reads pens on every platform (Windows Ink, WinTab, AppKit, XInput2,
+//! Wayland tablet tools and web Pointer Events) and reports them as `egui::Event::Pen`, with
+//! pressure, tilt, rotation, the end in use and the barrel button, alongside the pointer it
+//! drives. [`Stylus::update`] reads them. A finger arrives as `egui::Event::Touch { force }`.
+//! [`StylusFeed`] is where automation puts the pen it simulates.
 //!
 //! Preferences › Tools › Use Tablet Pressure off makes a pen paint like a mouse. Flipping the pen
 //! to its eraser end selects the Eraser tool and flipping back restores the previous tool, as in
@@ -107,7 +94,7 @@ impl StylusFeed {
 /// Per-app stylus state.
 #[derive(Clone, Debug)]
 pub struct Stylus {
-    /// Pen samples pushed by the platform (desktop tablet monitor, web runner) or by automation.
+    /// Pen samples pushed by automation.
     pub feed: StylusFeed,
     /// Preferences › Tools › Use Tablet Pressure: off, a pen paints like a mouse.
     pub use_pressure: bool,
@@ -122,6 +109,11 @@ pub struct Stylus {
     touch: Option<f32>,
     /// The pen as the engine last reported it (egui `Event::Pen`), `None` for a mouse.
     pen: Option<PenSample>,
+    /// The end of the last pen event this frame: an eraser-end tap with the pen already gone by
+    /// the frame that handles its click still selects the Eraser.
+    end_in_frame: Option<bool>,
+    /// The pen's barrel button, as of its last event.
+    barrel: bool,
     /// The touch contacts currently down, so a touch move outside them is a hovering pen.
     contacts: Vec<egui::TouchId>,
     /// A pen reported through touch events (it hovered, or a contact carried a force): its
@@ -162,6 +154,8 @@ impl Default for Stylus {
             tool_before_eraser: None,
             touch: None,
             pen: None,
+            end_in_frame: None,
+            barrel: false,
             contacts: Vec::new(),
             touch_pen: false,
             lifted: false,
@@ -200,12 +194,15 @@ impl Stylus {
         // Which samples of the frame are a touch contact's own zero (see the retain below).
         let mut contact_zero = vec![false; self.frame.len()];
         self.current = None;
-        // A platform monitor that feeds this frame reports the same pen as the engine does: take
-        // one of the two, or each sample would count twice.
+        self.end_in_frame = None;
+        // Automation that feeds this frame stands in for the pen: take one of the two, or each
+        // sample would count twice.
         let fed = !self.frame.is_empty();
         for e in events {
             if let egui::Event::Pen(pen) = e {
                 self.pen = pen.as_ref().map(pen_event_sample);
+                self.barrel = pen.as_ref().is_some_and(|p| p.barrel);
+                self.end_in_frame = self.pen.map(|s| s.eraser).or(self.end_in_frame);
                 if let (false, Some(sample), Some(pen)) = (fed, self.pen, pen) {
                     self.frame.push(sample);
                     // A contact at pressure 0 is a pen easing off, not a hover: keep it.
@@ -344,11 +341,15 @@ impl Stylus {
         self.current = None;
     }
 
+    /// Is the pen's barrel button held?
+    pub(crate) fn barrel_down(&self) -> bool {
+        self.barrel
+    }
+
     /// Did the pen just flip to its eraser end (`Some(true)`) or back to its tip (`Some(false)`)?
-    /// Each flip is reported once; a mouse in between changes nothing. `platform_end` is the end
-    /// a platform reports outside the feed (Windows), read when the feed has no pen.
-    pub(crate) fn take_end_flip(&mut self, platform_end: Option<bool>) -> Option<bool> {
-        let eraser = self.feed.get().or(self.pen).map(|s| s.eraser).or(platform_end)?;
+    /// Each flip is reported once; a mouse in between changes nothing.
+    pub(crate) fn take_end_flip(&mut self) -> Option<bool> {
+        let eraser = self.feed.get().map(|s| s.eraser).or(self.end_in_frame).or(self.pen.map(|s| s.eraser))?;
         let flipped = self.end.map_or(eraser, |e| e != eraser);
         self.end = Some(eraser);
         flipped.then_some(eraser)
@@ -361,8 +362,7 @@ impl Stylus {
         if app.drag.is_some() {
             return false;
         }
-        let platform_end = app.services.pen_end.as_ref().and_then(|f| f());
-        match app.stylus.take_end_flip(platform_end) {
+        match app.stylus.take_end_flip() {
             Some(true) if app.ui.tool != Tool::Eraser => {
                 app.stylus.tool_before_eraser = Some(app.ui.tool);
                 app.ui.tool = Tool::Eraser;
