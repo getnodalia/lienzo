@@ -346,7 +346,7 @@ pub fn canvas_buttons(app: &mut LienzoApp, response: &Response, tool: Tool) -> B
         app.secondary_erase = false;
         return Buttons::default();
     }
-    let physical_right = app.services.right_button_down.as_ref().is_some_and(|f| f());
+    let physical_right = app.stylus.barrel_down();
     let (mods, mut right_down) = response.ctx.input(|i| (i.modifiers, i.pointer.secondary_down()));
     right_down |= physical_right;
     let right_started = response.drag_started_by(PointerButton::Secondary) || (physical_right && response.drag_started());

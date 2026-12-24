@@ -7,7 +7,7 @@
 //!
 //! - **X11 (and XWayland)**: XKB's Lock modifier state, via the pure-Rust x11rb client. The app
 //!   already opens on X11 when the `Preferences › Performance › Linux display server` preference
-//!   asks for it, and on Wayland through XWayland for pen support, so this is the common path.
+//!   asks for it.
 //! - **Windows**: `GetKeyState(VK_CAPITAL)` through the safe `winsafe` binding.
 //! - **macOS**: `CGEventSourceFlagsState` (`kCGEventFlagAlphaShift`) through `core-graphics2`.
 //! - **Native Wayland**: there is no global keyboard-state query (no equivalent of XKB GetState or
