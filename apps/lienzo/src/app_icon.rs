@@ -2,8 +2,9 @@
 //!
 //! - **Executable:** `build.rs` embeds `assets/app-icon/lienzo.ico` (16–256 px) as icon
 //!   resource 1, which Explorer, Alt+Tab and an unpinned taskbar button fall back to.
-//! - **Window:** [`window_icon`] sets the title-bar and taskbar icon at runtime (`WM_SETICON` on
-//!   Windows, `_NET_WM_ICON` on X11, the Dock when running unbundled on macOS).
+//! - **Window:** [`app_icon`] gives the title-bar and taskbar icon at runtime (`WM_SETICON` on
+//!   Windows, `_NET_WM_ICON` on X11), and shows another drawing in the Dock and the app menu once
+//!   the person chooses one in Preferences.
 //! - **Start Menu shortcut (MSI):** the taskbar matches a running window to the shortcut that
 //!   launches its executable and shows that shortcut's icon. Windows Installer caches an advertised
 //!   shortcut's icon under its `<Icon Id>`, so that id must carry the target's `.exe` extension
@@ -14,53 +15,14 @@
 //! ID would need a Win32 call (`unsafe`, which the workspace forbids) and would then also have to
 //! be stamped on the shortcut, or the taskbar would stop matching the two.
 
-/// Window, taskbar and (when running unbundled) Dock icon. macOS gets the padded 1024 px render
-/// on Apple's icon grid; elsewhere the 256 px hicolor icon, on the Nodalix app grid.
-pub fn window_icon() -> egui::IconData {
-    match eframe::icon_data::from_png_bytes(PNG) {
-        Ok(icon) => icon,
-        Err(e) => {
-            log::warn!("app icon: {e}");
-            egui::IconData::default()
-        }
-    }
+/// The app's icon, in the drawing the person chose in Preferences (La cara until they do). The
+/// macOS and Windows bundles carry the official one in `assets/app-icon`.
+pub fn app_icon() -> nodalia_app_icon::Chooser {
+    nodalia_app_icon::Chooser::load(&nodalia_app_icon::apps::LIENZO, crate::services::config_dir())
 }
-
-/// Whether the window gets [`window_icon`] at runtime: everywhere except inside a macOS app
-/// bundle. There the Dock shows the bundle's `Lienzo.icns` (`CFBundleIconFile`), which macOS
-/// renders in its own style (Liquid Glass and its tinted and dark variants); a runtime PNG
-/// replaced it with a flat picture (#5849). `exe` is the running executable.
-pub fn sets_runtime_icon(exe: Option<&std::path::Path>) -> bool {
-    !(cfg!(target_os = "macos") && exe.is_some_and(in_app_bundle))
-}
-
-/// Value for [`egui::ViewportBuilder::with_icon`]: [`window_icon`] when [`sets_runtime_icon`]
-/// is true; otherwise [`egui::IconData::default`] so eframe does not substitute its own icon
-/// on the Dock after the window opens (#7253).
-pub fn viewport_icon(exe: Option<&std::path::Path>) -> egui::IconData {
-    if sets_runtime_icon(exe) { window_icon() } else { egui::IconData::default() }
-}
-
-/// Whether `exe` is an app bundle's executable: `…/Name.app/Contents/MacOS/binary`.
-fn in_app_bundle(exe: &std::path::Path) -> bool {
-    let name = |p: Option<&std::path::Path>| p.and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned());
-    let macos = exe.parent();
-    let contents = macos.and_then(std::path::Path::parent);
-    let bundle = contents.and_then(std::path::Path::parent);
-    name(macos).as_deref() == Some("MacOS")
-        && name(contents).as_deref() == Some("Contents")
-        && name(bundle).is_some_and(|n| n.len() > 4 && n.to_ascii_lowercase().ends_with(".app"))
-}
-
-#[cfg(target_os = "macos")]
-const PNG: &[u8] = include_bytes!("../../../assets/app-icon/lienzo-1024.png");
-#[cfg(not(target_os = "macos"))]
-const PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/dev.danielmiguelt.Lienzo.png");
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     const ICO: &[u8] = include_bytes!("../../../assets/app-icon/lienzo.ico");
     const WXS: &str = include_str!("../../../packaging/windows/lienzo.wxs");
 
@@ -71,41 +33,18 @@ mod tests {
         u32::from_le_bytes([b[i], b[i + 1], b[i + 2], b[i + 3]]) as usize
     }
 
-    /// #5849: a macOS app bundle keeps its .icns in the Dock; unbundled runs (cargo run, the
-    /// Linux and Windows builds) still set the runtime icon.
+    /// #5849, #7253: on macOS the window asks for no picture of its own (and not for eframe's), so
+    /// the Dock keeps the bundle's `Lienzo.icns`; the other systems get the chosen drawing.
     #[test]
-    fn only_a_macos_app_bundle_skips_the_runtime_icon() {
-        use std::path::Path;
-        assert!(in_app_bundle(Path::new("/Applications/Lienzo.app/Contents/MacOS/lienzo")));
-        assert!(in_app_bundle(Path::new("/Users/a/Downloads/Lienzo Beta.APP/Contents/MacOS/lienzo")));
-        assert!(!in_app_bundle(Path::new("/Users/a/src/lienzo/target/release/lienzo")));
-        assert!(!in_app_bundle(Path::new("/opt/Contents/MacOS/lienzo")), "not inside a .app");
-        assert!(!in_app_bundle(Path::new("/.app/Contents/MacOS/lienzo")), "a bare `.app` is no bundle name");
-        assert!(!in_app_bundle(Path::new("lienzo")));
-        assert!(sets_runtime_icon(None));
-        assert!(sets_runtime_icon(Some(Path::new("/usr/bin/lienzo"))));
-        assert_eq!(sets_runtime_icon(Some(Path::new("/Applications/Lienzo.app/Contents/MacOS/lienzo"))), !cfg!(target_os = "macos"));
-    }
-
-    /// #7253: omitting `with_icon` made eframe paint its default glyph on the Dock once the window loaded.
-    #[test]
-    fn viewport_icon_blocks_eframe_default_when_runtime_icon_is_skipped() {
-        use std::path::Path;
-        let bundled = Some(Path::new("/Applications/Lienzo.app/Contents/MacOS/lienzo"));
-        if sets_runtime_icon(bundled) {
-            let icon = viewport_icon(bundled);
-            assert!(icon.width >= 256 && icon.width == icon.height);
+    fn only_macos_leaves_the_window_icon_to_the_bundle() {
+        let icon = nodalia_app_icon::Chooser::load(&nodalia_app_icon::apps::LIENZO, None);
+        let window = icon.window_icon();
+        if cfg!(target_os = "macos") {
+            assert_eq!(window, egui::IconData::default());
         } else {
-            assert_eq!(viewport_icon(bundled), egui::IconData::default());
+            assert!(window.width >= 128 && window.width == window.height, "{}x{}", window.width, window.height);
+            assert!(window.rgba.chunks(4).any(|p| p[3] > 0), "the icon isn't blank");
         }
-    }
-
-    #[test]
-    fn window_icon_decodes() {
-        let icon = window_icon();
-        assert!(icon.width >= 256 && icon.width == icon.height, "{}x{}", icon.width, icon.height);
-        assert_eq!(icon.rgba.len(), icon.width as usize * icon.height as usize * 4);
-        assert!(icon.rgba.chunks(4).any(|p| p[3] > 0), "the icon isn't blank");
     }
 
     #[test]

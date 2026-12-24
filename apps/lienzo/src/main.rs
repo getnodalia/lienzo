@@ -150,7 +150,7 @@ fn control_port_for(cli: Option<u16>, prefs: &lienzo_engine::prefs::Integrations
 /// different offset every launch (#419). A later launch restores the saved position instead
 /// (`main` turns `centered` off, #4826). Wayland compositors place windows themselves.
 fn native_options(custom_titlebar: bool) -> eframe::NativeOptions {
-    let viewport = egui::ViewportBuilder::default().with_icon(app_icon::viewport_icon(std::env::current_exe().ok().as_deref()));
+    let viewport = egui::ViewportBuilder::default().with_icon(app_icon::app_icon().window_icon());
     eframe::NativeOptions {
         viewport: viewport
             .with_app_id(APP_ID)
@@ -515,6 +515,9 @@ fn main() -> eframe::Result {
         Box::new(move |cc| {
             // Number fields and sliders follow the system's decimal mark.
             cc.egui_ctx.options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
+            if let Err(e) = app_icon::app_icon().install(&cc.egui_ctx) {
+                log::warn!("the app icon was not shown in the system: {e}");
+            }
             created_in_callback.store(true, std::sync::atomic::Ordering::Relaxed);
             #[cfg(target_os = "linux")]
             let display = tablet::DisplayKind::of(cc);
