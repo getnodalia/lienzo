@@ -527,6 +527,18 @@ fn tablet_input_pref_defaults_to_windows_ink() {
 }
 
 #[test]
+fn loading_banner_stay_is_a_list_of_choices() {
+    let mut s = session();
+    let pref = "general.loadingBannerStay";
+    assert!(choices(pref).is_some_and(|c| c.contains(&s.prefs().general.loading_banner_stay.as_str())), "Preferences draws a menu, not a text box");
+    s.execute("prefs.set", json!({"path": pref, "value": "stay3"})).unwrap();
+    for bad in [json!("3"), json!("forever"), json!(3), json!(null)] {
+        assert!(s.execute("prefs.set", json!({"path": pref, "value": bad})).is_err());
+    }
+    assert_eq!(s.prefs().general.loading_banner_stay, "stay3", "rejected values change nothing");
+}
+
+#[test]
 fn right_click_with_painting_tools_pref() {
     let mut s = session();
     assert_eq!(s.prefs().tools.right_click_with_painting_tools, RightClickPaint::BrushPicker, "Photoshop: the Brush Preset picker");

@@ -7,6 +7,10 @@
 - Windows: el ajuste «Entrada de tableta» (Windows Ink o WinTab) se aplica al momento, sin reiniciar.
 - Icono nuevo, dibujado por Nodalia. En Preferencias puedes cambiarlo por otros dos dibujos.
 
+### Correcciones
+
+- Preferencias › General › «Mantener el banner en pantalla» es ahora un menú con sus opciones, no un cuadro de texto que mostraba «stay0».
+
 ## English
 
 ### What's new
@@ -15,3 +19,7 @@
 - Linux Wayland: a pen no longer switches the window to Xwayland, so file drag and drop, which needs it, now takes Preferences › Performance › Linux display server = X11.
 - Windows: the Tablet input setting (Windows Ink or WinTab) applies at once, without restarting.
 - A new icon, drawn by Nodalia. Preferences lets you switch to two other drawings.
+
+### Fixes
+
+- Preferences › General › Keep the banner on screen is now a menu with its options, not a text box showing "stay0".
