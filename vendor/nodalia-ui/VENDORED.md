@@ -20,3 +20,7 @@ or beside the canvas) is a card too, except a lone protected panel such as the c
 
 To update: copy the new `crates/ui/src` over this one, re-apply the change above, and move the
 revision in the workspace `Cargo.toml`, in this file and in the header of `Cargo.toml`.
+
+The dependency on nodalia-fonts-build now uses Foundation’s 1.0.0 implementation
+from crates/fonts-build, without the optional subset feature. The upstream UI
+source and its notices are unchanged.
