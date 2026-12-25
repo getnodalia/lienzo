@@ -51,7 +51,7 @@ lienzo-ipp = { path = "crates/ipp" }
 # external
 nodalia-print = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }
 nodalia-pdf = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1", features = ["raster"] }
-nodalia-docpath = { version = "0.1.0", git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }
+nodalia-docpath = { version = "1.0.0", git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12" }
 nodalia-jpeg = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }
 nodalia-lienzo-format = { git = "https://github.com/getnodalia/foundation", rev = "00d3395e4a43dc1545938e9da9ea4a032bc9a158" }
 # In-app updates (check GitHub Releases, verify, replace the AppImage or the macOS app, restart).
