@@ -11,16 +11,16 @@ license = "MIT OR Apache-2.0"
 rust-version = "1.95"
 
 [workspace.dependencies]
-nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
-nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1", features = ["serde"] }
+nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "a1857642cc5b09aa2a73805341352ab913ddb74c" }
+nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12", features = ["serde"] }
 # The loading banner. Its own pin: nodalia-design#181.
-nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "39bd314b7a2cb09b6634251e7f200e9ddbad7ec3", features = ["egui"] }
-nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "b015b4a21a26275705ae4d8d24bdbe20ecb3936d" }
-nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011" }
+nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "a1857642cc5b09aa2a73805341352ab913ddb74c", features = ["egui"] }
+nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "a1857642cc5b09aa2a73805341352ab913ddb74c" }
+nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "a1857642cc5b09aa2a73805341352ab913ddb74c" }
 # Nodalia Design Language tokens (no features: no egui of its own, so the patched egui stays the only one).
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979" }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "a1857642cc5b09aa2a73805341352ab913ddb74c" }
 # The AI assistant: the chat, the providers and the MCP door, shared by the suite.
-nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979" }
+nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "a1857642cc5b09aa2a73805341352ab913ddb74c" }
 # internal
 lienzo-geom = { path = "crates/geom" }
 lienzo-color = { path = "crates/color" }
@@ -49,13 +49,13 @@ lienzo-testkit = { path = "crates/testkit" }
 lienzo-ipp = { path = "crates/ipp" }
 
 # external
-nodalia-print = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }
-nodalia-pdf = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1", features = ["raster"] }
+nodalia-print = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12" }
+nodalia-pdf = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12", features = ["raster"] }
 nodalia-docpath = { version = "0.1.0", git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }
-nodalia-jpeg = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }
-nodalia-lienzo-format = { git = "https://github.com/getnodalia/foundation", rev = "00d3395e4a43dc1545938e9da9ea4a032bc9a158" }
+nodalia-jpeg = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12" }
+nodalia-lienzo-format = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12" }
 # In-app updates (check GitHub Releases, verify, replace the AppImage or the macOS app, restart).
-nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", features = ["egui"] }
+nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "a1857642cc5b09aa2a73805341352ab913ddb74c", features = ["egui"] }
 thiserror = "2"
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
@@ -71,11 +71,11 @@ image = { version = "0.25", default-features = false }
 zune-core = "0.5"
 zune-jpeg = "0.5"
 proptest = "1"
-eframe = { version = "0.37", default-features = false }
+eframe = { version = "0.38", default-features = false }
 # Without `default_fonts`, which embeds egui's fonts uncompressed: ui-egui ships them deflated
 # (egui_fonts.rs; the web build's size gate).
-egui = { version = "0.37", default-features = false }
-egui_kittest = "0.37"
+egui = { version = "0.38", default-features = false }
+egui_kittest = "0.38"
 rfd = "0.18"
 log = "0.4"
 # All date/time conversion goes through chrono (no hand-rolled calendar code beyond the 400-year range extension; AGENTS.md).
