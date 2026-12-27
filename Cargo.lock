@@ -2031,6 +2031,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "embedded-io"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ef1a6892d9eef45c8fa6b9e0086428a2cca8491aca8f787c534a3d6d0bcb3ced"
+
+[[package]]
+name = "embedded-io"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
+
+[[package]]
 name = "encoding_rs"
 version = "0.8.42"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3311,9 +3323,6 @@ dependencies = [
  "icu_properties",
  "icu_provider",
  "smallvec",
- "utf16_iter",
- "utf8_iter",
- "write16",
  "zerovec",
 ]
 
@@ -5065,13 +5074,13 @@ dependencies = [
 
 [[package]]
 name = "nodalia-docpath"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6db9b8e114917c0f9c046e431efa0f9f7eb9beb1#6db9b8e114917c0f9c046e431efa0f9f7eb9beb1"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 
 [[package]]
 name = "nodalia-fonts-build"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6db9b8e114917c0f9c046e431efa0f9f7eb9beb1#6db9b8e114917c0f9c046e431efa0f9f7eb9beb1"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 
 [[package]]
 name = "nodalia-global-menu"
@@ -5084,8 +5093,8 @@ dependencies = [
 
 [[package]]
 name = "nodalia-i18n"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6db9b8e114917c0f9c046e431efa0f9f7eb9beb1#6db9b8e114917c0f9c046e431efa0f9f7eb9beb1"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 dependencies = [
  "fixed_decimal",
  "icu_decimal",
@@ -5098,11 +5107,10 @@ dependencies = [
  "icu_provider_adapters",
  "icu_provider_blob",
  "log",
+ "memchr",
  "objc2-foundation 0.3.2",
  "sys-locale",
- "unicode-bidi",
  "windows-registry",
- "writeable",
 ]
 
 [[package]]
@@ -6259,6 +6267,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6764c3b5dd454e283a30e6dfe78e9b31096d9e32036b5d1eaac7a6119ccb9a24"
 dependencies = [
  "cobs",
+ "embedded-io 0.4.0",
+ "embedded-io 0.6.1",
  "serde",
 ]
 
@@ -8763,12 +8773,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "utf16_iter"
-version = "1.0.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c8232dd3cdaed5356e0f716d285e4b40b932ac434100fe9b7e0e8e935b9e6246"
-
-[[package]]
 name = "utf8-zero"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9877,12 +9881,6 @@ dependencies = [
  "wayland-protocols",
  "wayland-protocols-wlr",
 ]
-
-[[package]]
-name = "write16"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d1890f4022759daae28ed4fe62859b1236caebfc61ede2f63ed4e695f3f6d936"
 
 [[package]]
 name = "writeable"
