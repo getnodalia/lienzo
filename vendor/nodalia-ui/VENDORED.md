@@ -20,3 +20,7 @@ or beside the canvas) is a card too, except a lone protected panel such as the c
 
 To update: copy the new `crates/ui/src` over this one, re-apply the change above, and move the
 revision in the workspace `Cargo.toml`, in this file and in the header of `Cargo.toml`.
+
+The manifest uses the independent Foundation 1.0 implementations of `nodalia-i18n` and
+`nodalia-fonts-build` at `98a42a44e8260daa522c950fb3f2a79a62761b12`. Catalogs, font sources and their
+licenses stay with their existing repositories. The UI itself retains its original provenance.
