@@ -10,7 +10,7 @@ fn lazy_fallbacks_follow_ui_font_size_and_survive_size_changes() {
     ctx.run_ui(Default::default(), |_| {}).textures_delta.clear();
     crate::theme::set_ui_font_size(&ctx, UiFontSize::Large);
     let name = "test-lazy-fallback".to_string();
-    add_to_all_families(&ctx, name.clone(), FontData::from_static(lienzo_text::fonts::INTER_REGULAR.as_slice()));
+    add_to_all_families(&ctx, name.clone(), FontData::from_static(nodalia_arco::UI[0]));
     for (size, scale) in [(UiFontSize::Large, 16.0 / 12.0), (UiFontSize::Tiny, 10.0 / 12.0), (UiFontSize::Small, 1.0)] {
         crate::theme::set_ui_font_size(&ctx, size);
         for _ in 0..2 {
@@ -19,7 +19,7 @@ fn lazy_fallbacks_follow_ui_font_size_and_survive_size_changes() {
         let fonts = ctx.fonts(|f| f.definitions().clone());
         let fallback = fonts.font_data.get(&name).unwrap();
         assert_eq!(fallback.tweak.scale, scale);
-        assert_eq!(fallback.tweak.y_offset_factor, 0.0, "same face as Inter keeps its baseline");
+        assert_eq!(fallback.tweak.y_offset_factor, 0.0, "same face as Arco keeps its baseline");
         for stack in fonts.families.values() {
             assert_eq!(stack.iter().filter(|n| *n == &name).count(), 1);
             assert_eq!(stack.last(), Some(&name), "fallback stays at the lowest priority");
@@ -558,19 +558,22 @@ fn layer_names_in_other_scripts_load_a_covering_font_once() {
             assert!(render(&ctx, text), "tofu in {text}");
         }
         assert_eq!(fallback_files(&ctx), ["thai.ttf", "arabic.ttf", "devanagari.ttf"], "the first file that maps the character, never Inter");
-        // Hebrew has no font here: tried once, then left alone (no reload or repaint loop).
-        assert!(!render(&ctx, "שלום"));
-        assert!(!render(&ctx, "שלום"));
+        // Arco covers Hebrew. Tamil has no face here: try once, then leave it alone.
+        assert!(render(&ctx, "שלום"));
+        assert!(!render(&ctx, "தமிழ்"));
+        assert!(!render(&ctx, "தமிழ்"));
         ctx.with_plugin::<CjkFontPlugin, _>(|p| {
-            assert!(p.0.scripts_tried.contains(&Script::Hebrew));
+            assert!(!p.0.scripts_tried.contains(&Script::Hebrew));
+            assert_eq!(p.0.scripts_tried.iter().filter(|s| **s == Script::Tamil).count(), 1);
             assert_eq!(p.0.registered.len(), 3);
         })
         .unwrap();
         let fonts = ctx.fonts(|f| f.definitions().clone());
-        assert_eq!(fonts.families[&FontFamily::Proportional].first().map(String::as_str), Some("Inter"));
+        let stack = &fonts.families[&FontFamily::Proportional];
+        assert_eq!(&stack[..2], ["Nodalia-UI-Regular", "Inter"]);
         for stack in fonts.families.values() {
             assert_eq!(stack.iter().filter(|n| n.starts_with(FONT_PREFIX)).count(), 3);
-            assert_eq!(stack.last().map(String::as_str), Some("system-cjk-2"), "appended last so Latin keeps Inter");
+            assert_eq!(stack.last().map(String::as_str), Some("system-cjk-2"), "appended last so Latin keeps Arco");
         }
     }
 }

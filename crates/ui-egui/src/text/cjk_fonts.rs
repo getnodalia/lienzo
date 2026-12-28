@@ -1,11 +1,11 @@
 //! Lazy CJK and other-script fallback fonts for the UI.
 //!
-//! The bundled Inter / JetBrains Mono have no Japanese, Chinese or Korean glyphs, and the OS
+//! The bundled Arco and Arco Mono have no Japanese, Chinese or Korean glyphs, and the OS
 //! fonts that do are large (Hiragino ~10 MB, Apple SD Gothic Neo 28 MB, PingFang 78 MB, Noto
 //! Sans CJK ~20 MB). Instead of reading them at startup, an egui plugin scans each frame's text
 //! for CJK characters no registered font covers, and registers the next system font for that
 //! character's script (`ctx.add_font`, active from the next frame, which it requests). Fonts are
-//! appended at the lowest priority to every family, so Latin text keeps Inter.
+//! appended at the lowest priority to every family, so Latin text keeps Arco.
 //!
 //! Other scripts the bundled fonts lack (Thai, Arabic, Hebrew, Devanagari and the other Indic
 //! scripts, ...: [`lienzo_text::scripts`]) work the same way, each with its own attempt state,
@@ -522,9 +522,7 @@ fn nodalia_faces(iso: &str) -> Vec<(usize, &'static NodaliaFont)> {
 
 /// Baseline and variable-weight tweaks shared by craft and system fallbacks.
 fn apply_font_tweaks(data: &mut FontData) {
-    let offset = vertical_metrics(data.bytes(), data.index)
-        .zip(vertical_metrics(lienzo_text::fonts::INTER_REGULAR.as_slice(), 0))
-        .map(|(face, primary)| baseline_offset(face, primary));
+    let offset = vertical_metrics(data.bytes(), data.index).zip(vertical_metrics(nodalia_arco::UI[0], 0)).map(|(face, primary)| baseline_offset(face, primary));
     let weight = regular_weight(data.bytes(), data.index);
     if let Some(offset) = offset {
         data.tweak.y_offset_factor = offset;
@@ -920,14 +918,8 @@ fn baseline_offset(face: (f32, f32, f32), primary: (f32, f32, f32)) -> f32 {
 
 /// Registers `name` at the lowest priority in every font family.
 fn add_to_all_families(ctx: &egui::Context, name: String, mut data: FontData) {
-    // Align to Inter, the primary of every UI family; JetBrains Mono differs by under 0.005em.
-    let primary = ctx.fonts(|f| f.definitions().font_data.get("Inter").and_then(|p| vertical_metrics(p.bytes(), p.index)));
-    if let (Some(face), Some(primary)) = (vertical_metrics(data.bytes(), data.index), primary) {
-        data.tweak.y_offset_factor = baseline_offset(face, primary);
-    }
-    if let Some(weight) = regular_weight(data.bytes(), data.index) {
-        data.tweak.coords = egui::epaint::text::VariationCoords::new([(b"wght", weight)]);
-    }
+    // Keep lazy system faces aligned with the same Arco baseline as the first-frame provider.
+    apply_font_tweaks(&mut data);
     let mut families: Vec<FontFamily> = ctx.fonts(|f| f.definitions().families.keys().cloned().collect());
     for f in [FontFamily::Proportional, FontFamily::Monospace] {
         if !families.contains(&f) {
