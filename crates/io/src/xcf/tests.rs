@@ -807,3 +807,15 @@ fn duplicate_parasites_keep_order_and_last_value() {
     assert_eq!(out[0].1, b"second", "last value wins");
     assert_eq!(out[1].0, "gimp-image-grid", "insertion order preserved");
 }
+
+#[test]
+fn a_tile_checks_its_own_trailer_before_the_next_section() {
+    // One fixed-Huffman zlib record for five one-byte samples, then a different section.
+    let mut file = [120, 156, 203, 72, 205, 201, 201, 7, 0, 6, 44, 2, 21, 0, 1, 2, 3];
+    let tile = |b: &[u8], pixels| decode_tile(&Cursor { b, pos: 0, wide: false }, 0, b.len(), Compression::Zlib, 1, pixels);
+    assert_eq!(tile(&file, 5).ok().as_deref(), Some(b"hello".as_slice()));
+    assert!(tile(&file, 4).is_err());
+    assert!(tile(&file[..12], 5).is_err());
+    file[12] ^= 1;
+    assert!(tile(&file, 5).is_err());
+}

@@ -10,7 +10,6 @@
 //! are skipped.
 
 use std::collections::{HashMap, HashSet};
-use std::io::Read;
 use std::sync::OnceLock;
 
 static WORDS_GZ: &[u8] = include_bytes!("../../../assets/dict/en_US-scowl-50.txt.gz");
@@ -39,9 +38,8 @@ impl Dictionary {
     pub fn english() -> &'static Dictionary {
         static D: OnceLock<Dictionary> = OnceLock::new();
         D.get_or_init(|| {
-            let mut s = String::new();
-            let _ = flate2::read::GzDecoder::new(WORDS_GZ).read_to_string(&mut s);
-            Dictionary::from_list(&s)
+            let words = nodalia_inflate::read_gzip_members(WORDS_GZ, 16 << 20).unwrap_or_default();
+            Dictionary::from_list(std::str::from_utf8(&words).unwrap_or_default())
         })
     }
 

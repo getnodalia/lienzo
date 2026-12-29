@@ -4489,6 +4489,7 @@ dependencies = [
  "lopdf",
  "miniz_oxide 0.9.1",
  "nodalia-docpath",
+ "nodalia-inflate",
  "nodalia-pdf",
  "proptest",
  "resvg 0.50.0",
@@ -4597,12 +4598,13 @@ dependencies = [
 name = "lienzo-text"
 version = "0.10.0"
 dependencies = [
- "flate2",
  "lienzo-color",
  "lienzo-doc",
  "lienzo-geom",
  "lienzo-psd",
  "lienzo-raster",
+ "nodalia-deflate",
+ "nodalia-inflate",
  "parley",
  "rayon",
  "skrifa 0.47.0",
@@ -5073,6 +5075,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-deflate"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=e429dcea9bfe3e39971cdc3acf86767ec0d1ba06#e429dcea9bfe3e39971cdc3acf86767ec0d1ba06"
+
+[[package]]
 name = "nodalia-docpath"
 version = "1.0.0"
 source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
@@ -5112,6 +5119,11 @@ dependencies = [
  "sys-locale",
  "windows-registry",
 ]
+
+[[package]]
+name = "nodalia-inflate"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=e429dcea9bfe3e39971cdc3acf86767ec0d1ba06#e429dcea9bfe3e39971cdc3acf86767ec0d1ba06"
 
 [[package]]
 name = "nodalia-jpeg"
