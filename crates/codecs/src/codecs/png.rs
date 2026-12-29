@@ -1250,6 +1250,46 @@ impl<W: Write> PngRows<W> {
     }
 }
 
+/// For large images, trial both encodings on four small strips. Noise can
+/// compress better with a constant filter byte and untouched colour channels.
+/// Each strip resets the predictor. A tie favours a single unfiltered row.
+fn prefer_raw_rows(data: &[u8], stride: usize, bpp: usize, level: PngCompression) -> bool {
+    if level == PngCompression::None {
+        return true;
+    }
+    if data.len() < 1 << 20 || stride == 0 || !matches!(bpp, 1 | 2 | 3 | 4 | 6 | 8) {
+        return false;
+    }
+    let h = data.len() / stride;
+    let width = stride.min(128 * bpp);
+    if h < 8 {
+        return false;
+    }
+    let mut raw = Vec::new();
+    let mut adaptive = Vec::new();
+    for i in 0..4 {
+        let start = (h - 8) / 3 * i * stride + ((stride - width) / bpp / 3 * i) * bpp;
+        let mut strip = Vec::with_capacity(width * 8);
+        for y in 0..8 {
+            let at = start + y * stride;
+            let row = &data[at..at + width];
+            strip.extend_from_slice(row);
+            raw.push(0);
+            raw.extend_from_slice(row);
+        }
+        if nodalia_raster::filters::filter_rows(&strip, width, bpp, |tag, row| {
+            adaptive.push(tag);
+            adaptive.extend_from_slice(row);
+        })
+        .is_err()
+        {
+            return true;
+        }
+    }
+    let effort = deflate_level(level);
+    nodalia_zlib::compress(&raw, effort).len() <= nodalia_zlib::compress(&adaptive, effort).len()
+}
+
 /// Stream the seven Adam7 passes. Each pass gets a fresh predictor, while
 /// IDAT chunks share a single zlib stream and trailer across all passes.
 fn adam7_idat(
@@ -1265,37 +1305,49 @@ fn adam7_idat(
         return Err(CodecError::encode(F, "invalid interlaced PNG dimensions"));
     }
     let stride = w * bpp;
+    let raw = prefer_raw_rows(data, stride, bpp, level);
     let mut encoder = nodalia_zlib::Encoder::new(deflate_level(level));
     let mut pending = Vec::new();
     for (x0, y0, dx, dy) in PASSES {
         if x0 >= w || y0 >= h {
             continue;
         }
-        let mut status = Ok(());
-        nodalia_raster::filters::filter_generated_rows(
-            (h - y0).div_ceil(dy),
-            (w - x0).div_ceil(dx) * bpp,
-            bpp,
-            |i, row| {
-                let start = (y0 + i * dy) * stride;
-                let source = &data[start + x0 * bpp..start + stride];
-                for (dst, src) in row.chunks_exact_mut(bpp).zip(source.chunks_exact(bpp).step_by(dx)) {
-                    dst.copy_from_slice(src);
-                }
-            },
-            |tag, row| {
+        let rows = (h - y0).div_ceil(dy);
+        let width = (w - x0).div_ceil(dx) * bpp;
+        let fill = |i: usize, row: &mut [u8]| {
+            let start = (y0 + i * dy) * stride;
+            let source = &data[start + x0 * bpp..start + stride];
+            for (dst, src) in row.chunks_exact_mut(bpp).zip(source.chunks_exact(bpp).step_by(dx)) {
+                dst.copy_from_slice(src);
+            }
+        };
+        let mut push = |tag: u8, row: &[u8]| {
+            encoder.push(&mut pending, &[tag]);
+            encoder.push(&mut pending, row);
+            if pending.len() >= 1 << 20 {
+                write(&pending)?;
+                pending.clear();
+            }
+            Ok::<(), CodecError>(())
+        };
+        if raw {
+            let mut line = Vec::new();
+            line.try_reserve_exact(width).map_err(|_| CodecError::encode(F, "not enough memory for PNG row"))?;
+            line.resize(width, 0);
+            for i in 0..rows {
+                fill(i, &mut line);
+                push(0, &line)?;
+            }
+        } else {
+            let mut status = Ok(());
+            nodalia_raster::filters::filter_generated_rows(rows, width, bpp, fill, |tag, row| {
                 if status.is_ok() {
-                    encoder.push(&mut pending, &[tag]);
-                    encoder.push(&mut pending, row);
-                    if pending.len() >= 1 << 20 {
-                        status = write(&pending);
-                        pending.clear();
-                    }
+                    status = push(tag, row);
                 }
-            },
-        )
-        .map_err(|e| CodecError::encode(F, format!("cannot filter PNG pass: {e:?}")))?;
-        status?;
+            })
+            .map_err(|e| CodecError::encode(F, format!("cannot filter PNG pass: {e:?}")))?;
+            status?;
+        }
     }
     encoder.finish(&mut pending);
     write(&pending)
@@ -1688,6 +1740,23 @@ mod parallel_tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn large_adam7_preflight_keeps_noise_raw_and_filters_gradients() {
+        let level = PngCompression::Default;
+        let mut seed = 1_234_567_u32;
+        let mut random = || {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (seed >> 24) as u8
+        };
+        let mut pixels: Vec<_> = (0..512 * 512).flat_map(|_| [random(), random(), random(), 255]).collect();
+        assert!(prefer_raw_rows(&pixels, 512 * 4, 4, level));
+        for (i, pixel) in pixels.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+            *pixel = [(i % 512 / 2) as u8, (i / 1024) as u8, (i % 512 / 3 + i / 2048) as u8, 255];
+        }
+        assert!(!prefer_raw_rows(&pixels, 512 * 4, 4, level));
+        assert!(prefer_raw_rows(&pixels, 512 * 4, 4, PngCompression::None));
     }
 
     #[test]
