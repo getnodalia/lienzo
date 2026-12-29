@@ -7,8 +7,6 @@
 //! Helvetica text; an embedded ICC profile rides in an ICCBased colour space. Multi-page PDF,
 //! layer-preserving PDF and PDF import stay open (FILE-215-10).
 
-use std::io::Write as _;
-
 use lienzo_color::{ColorMode, PixelFormat};
 use lienzo_doc::Document;
 
@@ -75,12 +73,8 @@ fn pdf_unicode_string(s: &str) -> String {
 }
 
 fn deflate(data: &[u8]) -> Vec<u8> {
-    // Fast: print PDFs are transient and large. Level 3, not 1: zlib-rs level 1 writes static
-    // Huffman blocks only (13-30% bigger on photos); level 3 is the lowest that is never bigger
-    // than miniz's level 1 was, at about twice its time.
-    let mut e = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::new(3));
-    let _ = e.write_all(data);
-    e.finish().unwrap_or_default()
+    // Keep the print path at level 3. The photo fixture checks the size and exact RGB samples.
+    nodalia_zlib::compress(data, 3)
 }
 
 /// Vector marks around `(x, y, w, h)`.

@@ -4491,6 +4491,7 @@ dependencies = [
  "nodalia-docpath",
  "nodalia-inflate",
  "nodalia-pdf",
+ "nodalia-zlib",
  "proptest",
  "resvg 0.50.0",
  "roxmltree 0.21.1",
@@ -4548,8 +4549,8 @@ name = "lienzo-psd"
 version = "0.10.0"
 dependencies = [
  "encoding_rs",
- "flate2",
  "lienzo-psd",
+ "nodalia-zlib",
  "proptest",
  "serde",
  "thiserror 2.0.21",
@@ -5077,7 +5078,7 @@ dependencies = [
 [[package]]
 name = "nodalia-deflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=e429dcea9bfe3e39971cdc3acf86767ec0d1ba06#e429dcea9bfe3e39971cdc3acf86767ec0d1ba06"
+source = "git+https://github.com/getnodalia/foundation?rev=de335d4c3fad643d61528f5612eaa16cfce99e1e#de335d4c3fad643d61528f5612eaa16cfce99e1e"
 
 [[package]]
 name = "nodalia-docpath"
@@ -5123,7 +5124,7 @@ dependencies = [
 [[package]]
 name = "nodalia-inflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=e429dcea9bfe3e39971cdc3acf86767ec0d1ba06#e429dcea9bfe3e39971cdc3acf86767ec0d1ba06"
+source = "git+https://github.com/getnodalia/foundation?rev=de335d4c3fad643d61528f5612eaa16cfce99e1e#de335d4c3fad643d61528f5612eaa16cfce99e1e"
 
 [[package]]
 name = "nodalia-jpeg"
@@ -5242,6 +5243,15 @@ version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=e6b9c3cb65bf6d11a75b0ee2c17b41aae14a6b7d#e6b9c3cb65bf6d11a75b0ee2c17b41aae14a6b7d"
 dependencies = [
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "nodalia-zlib"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=de335d4c3fad643d61528f5612eaa16cfce99e1e#de335d4c3fad643d61528f5612eaa16cfce99e1e"
+dependencies = [
+ "nodalia-deflate",
+ "nodalia-inflate",
 ]
 
 [[package]]

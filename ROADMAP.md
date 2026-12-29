@@ -4,6 +4,7 @@
 
 > **Last reviewed:** 2026-10-17 · **Last updated:** 2026-12-29 · **Change:** minor (compressed documents and bundled text resources, scores unchanged).
 > Foundation checks XCF tile checksums, Paint.NET chunk boundaries and the total size of SVGZ members. Bundled fonts and the English dictionary use the same decoder.
+> PSD and PSB channels, banded saves and PDF image streams use Foundation zlib. Channel validation checks the trailer even when discarding pixels.
 > Previous update (Print: Japanese paper sizes — はがき, 往復はがき, JIS B5/B4, A6, L判, 2L判, KG判, 六切, 四切; previously: Object Finder retains large enclosed foregrounds (#6548); Russian catalog covers every dynamic label; previously minor: oracle floor 145 of 258 and 953 open issues, as in gaps.md and on GitHub; toolbox count 56 of 68, 12 missing) · **Target:** Adobe Photoshop 2026
 
 Lienzo's one-page summary of how close it is to Adobe Photoshop 2026 (27.11.0, measured from
