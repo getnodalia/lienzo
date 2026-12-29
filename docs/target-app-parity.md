@@ -1,6 +1,6 @@
 # Lienzo vs Adobe Photoshop: target-app parity
 
-> **Last reviewed:** 2026-10-12 · **Last updated:** 2026-12-29 · **Change:** minor (image compression and UI resources, scores unchanged).
+> **Last reviewed:** 2026-10-12 · **Last updated:** 2026-12-29 · **Change:** minor (web fallback and compression, scores unchanged).
 > The Foundation readers check DNG tiles, Affinity entries, brush tips and native ZIP entries. PNG exports use independent DEFLATE bands and the text reader shares the input buffer. UI catalogs and fallback fonts use the same encoder at build time.
 > Foundation checks XCF tile checksums, Paint.NET chunk boundaries and the total size of SVGZ members. Bundled fonts and the English dictionary use the same decoder.
 > PSD and PSB channels, banded saves and PDF image streams use Foundation zlib. Channel validation checks the trailer even when discarding pixels.
@@ -598,6 +598,7 @@ See [method, raw measurements and reproduction](five-algorithm-performance.md).
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-29 | minor | Foundation decodes gzip parts in the web fallback. The streaming test checks for output before EOF and rejects trailing data. The NodUI repository URL follows its rename at the same revision. |
 | 2026-11-02 | minor | Automation Batch: Esc Continue/Stop preserves one file plan and error log; a read-only input preview replaces the progress bar; full live tabs remain open, AUTO-219-5 partial (#4579); percentages and estimates unchanged |
 | 2026-11-02 | minor | AUTO-219-1: action recording folds Move-tool nudges, records relative document switches and scales point text placement to the playback canvas; duplicate names and paragraph box placement remain open; Automation parity estimate unchanged |
 | 2026-11-01 | minor | AUTO-219-1: action recording uses implicit or uniquely named layers and folds Type keystrokes into whole-text steps; duplicate names remain ambiguous; Automation parity estimate unchanged |

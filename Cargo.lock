@@ -1858,7 +1858,7 @@ dependencies = [
 [[package]]
 name = "ecolor"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "bytemuck",
  "emath",
@@ -1868,7 +1868,7 @@ dependencies = [
 [[package]]
 name = "eframe"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1905,7 +1905,7 @@ dependencies = [
 [[package]]
 name = "egui"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "accesskit",
  "ahash",
@@ -1926,7 +1926,7 @@ dependencies = [
 [[package]]
 name = "egui-wgpu"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1945,7 +1945,7 @@ dependencies = [
 [[package]]
 name = "egui-winit"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "accesskit_winit",
  "arboard",
@@ -1971,7 +1971,7 @@ dependencies = [
 [[package]]
 name = "egui_extras"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "ahash",
  "egui",
@@ -1985,7 +1985,7 @@ dependencies = [
 [[package]]
 name = "egui_glow"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "bytemuck",
  "egui",
@@ -1998,7 +1998,7 @@ dependencies = [
 [[package]]
 name = "egui_kittest"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "dify",
  "eframe",
@@ -2024,7 +2024,7 @@ checksum = "252afb9ae5eaa683babdc6a068b3f5726eb19e05070c731f9b2a23a7c3e8ed34"
 [[package]]
 name = "emath"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "bytemuck",
  "serde",
@@ -2117,7 +2117,7 @@ dependencies = [
 [[package]]
 name = "epaint"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -2144,7 +2144,7 @@ dependencies = [
 [[package]]
 name = "epaint_default_fonts"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 
 [[package]]
 name = "equator"
@@ -4710,6 +4710,7 @@ version = "0.10.0"
 dependencies = [
  "flate2",
  "js-sys",
+ "nodalia-inflate",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
@@ -5085,7 +5086,7 @@ dependencies = [
 [[package]]
 name = "nodalia-deflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=00620a93cd78be10d1907b988f67c72b8c49e345#00620a93cd78be10d1907b988f67c72b8c49e345"
+source = "git+https://github.com/getnodalia/foundation?rev=5bacfbe08582bd284faa2586ed685c8dfc732ed2#5bacfbe08582bd284faa2586ed685c8dfc732ed2"
 
 [[package]]
 name = "nodalia-docpath"
@@ -5131,7 +5132,7 @@ dependencies = [
 [[package]]
 name = "nodalia-inflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=00620a93cd78be10d1907b988f67c72b8c49e345#00620a93cd78be10d1907b988f67c72b8c49e345"
+source = "git+https://github.com/getnodalia/foundation?rev=5bacfbe08582bd284faa2586ed685c8dfc732ed2#5bacfbe08582bd284faa2586ed685c8dfc732ed2"
 
 [[package]]
 name = "nodalia-jpeg"
@@ -5255,7 +5256,7 @@ dependencies = [
 [[package]]
 name = "nodalia-zlib"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=00620a93cd78be10d1907b988f67c72b8c49e345#00620a93cd78be10d1907b988f67c72b8c49e345"
+source = "git+https://github.com/getnodalia/foundation?rev=5bacfbe08582bd284faa2586ed685c8dfc732ed2#5bacfbe08582bd284faa2586ed685c8dfc732ed2"
 dependencies = [
  "nodalia-deflate",
  "nodalia-inflate",
@@ -9762,7 +9763,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "ahash",
  "android-activity",
@@ -10513,14 +10514,14 @@ dependencies = [
 [[patch.unused]]
 name = "egui_demo_lib"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 
 [[patch.unused]]
 name = "egui_inspection"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 
 [[patch.unused]]
 name = "egui_system_font_provider"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
