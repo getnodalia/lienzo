@@ -73,11 +73,29 @@ fn tip_codec_round_trips_8_and_16_bit() {
 }
 
 #[test]
+fn old_and_current_tips_preserve_the_same_samples() {
+    use std::io::Write as _;
+
+    for tip in [tip8(113, 97, 3), tip16(101, 111, 4)] {
+        let current = encode_tip(&tip);
+        let mut samples = Vec::new();
+        let mut reader = flate2::read::ZlibDecoder::new(&current[TIP_HEADER..]);
+        std::io::Read::read_to_end(&mut reader, &mut samples).unwrap();
+        let mut old = flate2::write::ZlibEncoder::new(current[..TIP_HEADER].to_vec(), flate2::Compression::new(3));
+        old.write_all(&samples).unwrap();
+        assert_eq!(decode_tip(&old.finish().unwrap()).unwrap(), tip);
+    }
+}
+
+#[test]
 fn tip_decoder_rejects_garbage() {
     let good = encode_tip(&tip16(16, 16, 1));
     for n in 0..good.len() {
         assert!(decode_tip(&good[..n]).is_err(), "truncated at {n}");
     }
+    let mut trailing = good.clone();
+    trailing.push(0);
+    assert!(decode_tip(&trailing).is_err());
     let mut bad = good.clone();
     bad[6] = 12;
     assert!(decode_tip(&bad).is_err());

@@ -14,7 +14,6 @@ fn main() {
 /// `egui_fonts.rs`. The app builds egui without `default_fonts`, which would embed the same 1.4 MB
 /// uncompressed; deflated they take 0.78 MB (the web build's 24 MiB size gate).
 fn deflate_egui_fonts() {
-    use std::io::Write as _;
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default()).join("egui_fonts");
     // `egui-icons` is unconditional in 0.37 (a handful of private-use symbols, 3.5 kB); the two
     // emoji fonts come through `monochrome_emoji_fonts` in Cargo.toml.
@@ -28,9 +27,7 @@ fn deflate_egui_fonts() {
     let result = (|| -> std::io::Result<()> {
         std::fs::create_dir_all(&out)?;
         for (name, bytes) in fonts {
-            let mut z = flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::best());
-            z.write_all(bytes)?;
-            std::fs::write(out.join(format!("{name}.ttf.deflate")), z.finish()?)?;
+            std::fs::write(out.join(format!("{name}.ttf.deflate")), nodalia_deflate::compress(bytes, 9))?;
         }
         Ok(())
     })();
@@ -63,15 +60,9 @@ fn catalog_entry(line: &str) -> Option<(&str, &str)> {
 /// Both are deflated. A catalog that can't be written is a build error (`include_bytes!` would
 /// fail on it anyway, with a less helpful message).
 fn pack_catalogs() {
-    use std::io::Write as _;
     let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/i18n");
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default()).join("i18n");
     println!("cargo::rerun-if-changed={}", src.display());
-    let deflate = |bytes: &[u8]| -> std::io::Result<Vec<u8>> {
-        let mut z = flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::best());
-        z.write_all(bytes)?;
-        z.finish()
-    };
     let result = (|| -> std::io::Result<()> {
         std::fs::create_dir_all(&out)?;
         let mut catalogs = Vec::new();
@@ -93,7 +84,7 @@ fn pack_catalogs() {
                 });
             }
         }
-        std::fs::write(out.join("keys.deflate"), deflate(keys.join("\n").as_bytes())?)?;
+        std::fs::write(out.join("keys.deflate"), nodalia_deflate::compress(keys.join("\n").as_bytes(), 9))?;
         for (name, text) in &catalogs {
             let mut packed = String::with_capacity(text.len());
             let mut next = 0usize;
@@ -120,7 +111,7 @@ fn pack_catalogs() {
                     }
                 }
             }
-            std::fs::write(out.join(format!("{name}.deflate")), deflate(packed.as_bytes())?)?;
+            std::fs::write(out.join(format!("{name}.deflate")), nodalia_deflate::compress(packed.as_bytes(), 9))?;
         }
         Ok(())
     })();

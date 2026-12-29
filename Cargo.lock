@@ -4202,7 +4202,8 @@ name = "lienzo-affinity"
 version = "0.10.0"
 dependencies = [
  "crc32fast",
- "flate2",
+ "nodalia-inflate",
+ "nodalia-zlib",
  "proptest",
  "ruzstd",
 ]
@@ -4312,7 +4313,10 @@ dependencies = [
  "jpeg-encoder",
  "jxl-oxide",
  "lienzo-heif",
+ "nodalia-deflate",
+ "nodalia-inflate",
  "nodalia-jpeg",
+ "nodalia-zlib",
  "png 0.18.1",
  "proptest",
  "rayon",
@@ -4389,6 +4393,7 @@ dependencies = [
  "lienzo-text",
  "lienzo-vector",
  "nodalia-print",
+ "nodalia-zlib",
  "rayon",
  "roxmltree 0.21.1",
  "same-file",
@@ -4407,7 +4412,6 @@ name = "lienzo-format"
 version = "0.10.0"
 dependencies = [
  "blake3",
- "crc32fast",
  "exacl",
  "flate2",
  "libc",
@@ -4416,6 +4420,7 @@ dependencies = [
  "lienzo-doc",
  "lienzo-geom",
  "lienzo-raster",
+ "nodalia-inflate",
  "nodalia-lienzo-format",
  "proptest",
  "rustix 1.1.6",
@@ -4580,6 +4585,7 @@ dependencies = [
  "image",
  "jxl-oxide",
  "lienzo-raw",
+ "nodalia-zlib",
  "png 0.18.1",
  "rayon",
  "zune-core",
@@ -4622,7 +4628,6 @@ dependencies = [
  "egui_extras",
  "egui_kittest",
  "epaint_default_fonts",
- "flate2",
  "icu_casemap",
  "icu_locale_core",
  "lienzo-agent",
@@ -4649,6 +4654,8 @@ dependencies = [
  "nodalia-app-icon",
  "nodalia-assistant",
  "nodalia-caption",
+ "nodalia-deflate",
+ "nodalia-inflate",
  "nodalia-print",
  "nodalia-theme",
  "nodalia-ui",
@@ -5078,7 +5085,7 @@ dependencies = [
 [[package]]
 name = "nodalia-deflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=de335d4c3fad643d61528f5612eaa16cfce99e1e#de335d4c3fad643d61528f5612eaa16cfce99e1e"
+source = "git+https://github.com/getnodalia/foundation?rev=00620a93cd78be10d1907b988f67c72b8c49e345#00620a93cd78be10d1907b988f67c72b8c49e345"
 
 [[package]]
 name = "nodalia-docpath"
@@ -5124,7 +5131,7 @@ dependencies = [
 [[package]]
 name = "nodalia-inflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=de335d4c3fad643d61528f5612eaa16cfce99e1e#de335d4c3fad643d61528f5612eaa16cfce99e1e"
+source = "git+https://github.com/getnodalia/foundation?rev=00620a93cd78be10d1907b988f67c72b8c49e345#00620a93cd78be10d1907b988f67c72b8c49e345"
 
 [[package]]
 name = "nodalia-jpeg"
@@ -5248,7 +5255,7 @@ dependencies = [
 [[package]]
 name = "nodalia-zlib"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=de335d4c3fad643d61528f5612eaa16cfce99e1e#de335d4c3fad643d61528f5612eaa16cfce99e1e"
+source = "git+https://github.com/getnodalia/foundation?rev=00620a93cd78be10d1907b988f67c72b8c49e345#00620a93cd78be10d1907b988f67c72b8c49e345"
 dependencies = [
  "nodalia-deflate",
  "nodalia-inflate",

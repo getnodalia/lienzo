@@ -1,6 +1,7 @@
 # Roadmap
 
-> **Last reviewed:** 2026-10-11 · **Last updated:** 2026-12-29 · **Change:** minor (compressed documents and bundled text resources, scores unchanged).
+> **Last reviewed:** 2026-10-11 · **Last updated:** 2026-12-29 · **Change:** minor (image compression and UI resources, scores unchanged).
+> The Foundation readers check DNG tiles, Affinity entries, brush tips and native ZIP entries. PNG exports use independent DEFLATE bands and the text reader shares the input buffer. UI catalogs and fallback fonts use the same encoder at build time.
 > Foundation checks XCF tile checksums, Paint.NET chunk boundaries and the total size of SVGZ members. Bundled fonts and the English dictionary use the same decoder.
 > PSD and PSB channels, banded saves and PDF image streams use Foundation zlib. Channel validation checks the trailer even when discarding pixels.
 > Previous update (adaptive Unsharp Mask performance evidence linked; Photomerge status correction retained; alpha gate, focus and estimates unchanged) · **Target:** Adobe Photoshop 2026

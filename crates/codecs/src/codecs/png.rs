@@ -1,7 +1,7 @@
 //! PNG via the `png` crate directly: 8/16-bit, Adam7 read (and write),
 //! iCCP, eXIf, tEXt/zTXt/iTXt (XMP in `XML:com.adobe.xmp`), pHYs.
 
-use std::io::{self, Cursor, Write};
+use std::io::{self, Cursor, Read, Write};
 
 use crate::Format;
 use crate::error::CodecError;
@@ -129,6 +129,7 @@ pub struct PngDecodeRows<B: AsRef<[u8]>> {
     text_at: usize,
     text_end: usize,
     text: TextScan,
+    text_pending: Option<TextPending<B>>,
     /// True once the pixel reader has been finished and the tail is known.
     tail: bool,
     done: bool,
@@ -222,6 +223,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
             text_at: 8,
             text_end: 0,
             text: TextScan::default(),
+            text_pending: None,
             tail: false,
             done: false,
             #[cfg(test)]
@@ -413,11 +415,11 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
     fn text_batch(&mut self) -> Result<(), CodecError> {
         let bytes = self.bytes.clone();
         let bytes = bytes.as_ref();
-        if let Some(pending) = self.text.pending.take() {
+        if let Some(pending) = self.text_pending.take() {
             match pending {
                 TextPending::Crc(p) => self.crc_batch(p, bytes)?,
-                TextPending::Value(p) => match inflate_text(p, bytes)? {
-                    TextBatch::More(p) => self.text.pending = Some(TextPending::Value(p)),
+                TextPending::Value(p, mut decoder) => match inflate_text(p, bytes, decoder.as_deref_mut())? {
+                    TextBatch::More(p) => self.text_pending = Some(TextPending::Value(p, decoder)),
                     TextBatch::Finished(p) => {
                         let (keyword, keyword_len, kind, text) = (p.keyword, p.keyword_len, p.kind, p.out);
                         self.text.accept(keyword, keyword_len, kind, text)?;
@@ -444,24 +446,24 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
         let take = left.min(TEXT_BATCH);
         let Some(end) = p.at.checked_add(take) else { return Ok(()) };
         let Some(slice) = bytes.get(p.at..end) else { return Ok(()) };
-        p.crc.update(slice);
+        p.crc = nodalia_inflate::extend_crc32(p.crc, slice);
         p.at = end;
         if p.at < p.data.end {
-            self.text.pending = Some(TextPending::Crc(p));
+            self.text_pending = Some(TextPending::Crc(p));
             return Ok(());
         }
-        if p.crc.sum() != p.checksum {
+        if p.crc != p.checksum {
             return Ok(());
         }
         let Some(data) = bytes.get(p.data.clone()) else { return Ok(()) };
         if let Some(value) = self.pending_text(p.kind, data, p.data.start)? {
-            self.text.pending = Some(TextPending::Value(value));
+            self.text_pending = Some(value);
         }
         Ok(())
     }
 
     /// The value of a CRC-valid text chunk, with its decoded keyword and where its bytes start.
-    fn pending_text(&self, kind: [u8; 4], data: &[u8], data_at: usize) -> Result<Option<PendingText>, CodecError> {
+    fn pending_text(&self, kind: [u8; 4], data: &[u8], data_at: usize) -> Result<Option<TextPending<B>>, CodecError> {
         // A keyword is 1..=79 Latin-1 bytes, so only the start of the chunk can hold it.
         let Some(nul) = data.iter().take(80).position(|&b| b == 0) else { return Ok(None) };
         let Some(keyword) = data.get(..nul) else { return Ok(None) };
@@ -493,7 +495,12 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
         let keyword: String = keyword.iter().map(|&b| char::from(b)).collect();
         let Some(value_at) = data_at.checked_add(data.len().saturating_sub(value.len())) else { return Ok(None) };
         let Some(value_end) = value_at.checked_add(value.len()) else { return Ok(None) };
-        Ok(Some(PendingText {
+        let decoder = compressed.then(|| {
+            let mut cursor = Cursor::new(self.bytes.clone());
+            cursor.set_position(value_at as u64);
+            Box::new(nodalia_zlib::ZlibDecoder::new(cursor.take(value.len() as u64)))
+        });
+        let pending = PendingText {
             kind,
             keyword,
             keyword_len,
@@ -501,12 +508,12 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
             input: value_at..value_end,
             at: value_at,
             latin1,
-            decoder: compressed.then(|| flate2::Decompress::new(true)),
             // An uncompressed iTXt value's UTF-8 is checked batch by batch, before its budget.
             utf8: (!compressed && !latin1).then(Utf8Check::default),
             over: false,
             out: Vec::new(),
-        }))
+        };
+        Ok(Some(TextPending::Value(pending, decoder)))
     }
 
     /// Reads the header of the next chunk, starting a text chunk's CRC (which then reads its
@@ -561,16 +568,15 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
         if !matches!(kind, b"tEXt" | b"zTXt" | b"iTXt") {
             return Ok(false);
         }
-        let mut crc = flate2::Crc::new();
-        crc.update(kind);
+        let crc = nodalia_inflate::crc32(kind);
         let Some(data_end) = data_at.checked_add(length) else {
             self.text.done = true;
             return Ok(false);
         };
         // The CRC of a large chunk is hashed a bounded batch at a time too, so one metadata
         // step never scans the whole chunk.
-        self.text.pending =
-            Some(TextPending::Crc(PendingCrc { kind: *kind, data: data_at..data_end, at: data_at, crc, checksum: u32::from_be_bytes(*checksum) }));
+        let pending = PendingCrc { kind: *kind, data: data_at..data_end, at: data_at, crc, checksum: u32::from_be_bytes(*checksum) };
+        self.text_pending = Some(TextPending::Crc(pending));
         Ok(true)
     }
 
@@ -727,10 +733,8 @@ pub fn stereo(bytes: &[u8]) -> Option<PngStereo> {
         if kind != b"sTER" || data.len() != 1 {
             continue;
         }
-        let mut crc = flate2::Crc::new();
-        crc.update(kind);
-        crc.update(data);
-        if crc.sum() != u32::from_be_bytes(*checksum) {
+        let crc = nodalia_inflate::extend_crc32(nodalia_inflate::crc32(kind), data);
+        if crc != u32::from_be_bytes(*checksum) {
             continue;
         }
         return PngStereo::from_mode(data[0]);
@@ -770,7 +774,6 @@ struct TextScan {
     compressed: Vec<(String, String)>,
     international: Vec<(String, String)>,
     xmp: Option<String>,
-    pending: Option<TextPending>,
     done: bool,
 }
 
@@ -809,10 +812,14 @@ enum TextKind {
     International,
 }
 
+// The cursor shares the file with the pixel reader. It cannot consume the
+// CRC or the following chunk, even when the inflater reads ahead.
+type TextDecoder<B> = nodalia_zlib::ZlibDecoder<io::Take<Cursor<SharedInput<B>>>>;
+
 /// A text chunk being read: its CRC first, then (when valid) its value.
-enum TextPending {
+enum TextPending<B> {
     Crc(PendingCrc),
-    Value(PendingText),
+    Value(PendingText, Option<Box<TextDecoder<B>>>),
 }
 
 /// The CRC of a text chunk's data, hashed a bounded batch at a time before the chunk is parsed.
@@ -821,7 +828,7 @@ struct PendingCrc {
     /// The chunk's data in the file, and the next byte a batch hashes.
     data: std::ops::Range<usize>,
     at: usize,
-    crc: flate2::Crc,
+    crc: u32,
     checksum: u32,
 }
 
@@ -835,11 +842,9 @@ struct PendingText {
     limit: usize,
     /// The value's bytes in the file (the compressed ones for zTXt and compressed iTXt).
     input: std::ops::Range<usize>,
-    /// The next byte of `input` a batch reads or inflates.
+    /// Position for uncompressed text. Compressed text has its own cursor.
     at: usize,
     latin1: bool,
-    /// Some for a compressed value.
-    decoder: Option<flate2::Decompress>,
     /// Some for an uncompressed iTXt value: its UTF-8 is checked before its bytes are charged.
     utf8: Option<Utf8Check>,
     /// The value has outgrown the budget but its UTF-8 validity is still being checked, so an
@@ -931,35 +936,20 @@ const TEXT_CHUNK_BATCH: usize = 64;
 
 /// Reads one batch of a text value. Inflation uses a fixed scratch buffer and checks each batch
 /// against the budget before growing the output, so no input-sized allocation is made first.
-fn inflate_text(mut p: PendingText, bytes: &[u8]) -> Result<TextBatch, CodecError> {
+fn inflate_text(mut p: PendingText, bytes: &[u8], decoder: Option<&mut impl Read>) -> Result<TextBatch, CodecError> {
     let Some(input) = bytes.get(p.input.clone()) else { return Ok(TextBatch::Invalid(p.out.len())) };
     let mut scratch = [0; TEXT_BATCH];
-    if let Some(decoder) = p.decoder.as_mut() {
-        let Some(tail) = input.get(p.at.saturating_sub(p.input.start)..) else { return Ok(TextBatch::Invalid(p.out.len())) };
-        let start_in = decoder.total_in();
-        let start_out = decoder.total_out();
-        let status = decoder.decompress(tail, &mut scratch, flate2::FlushDecompress::None);
-        let used = usize::try_from(decoder.total_in().saturating_sub(start_in)).unwrap_or(usize::MAX);
-        let made = usize::try_from(decoder.total_out().saturating_sub(start_out)).unwrap_or(usize::MAX);
-        let Ok(status) = status else {
-            // The backend may write a batch before it reports corruption: charge it too, Latin-1
-            // text at its UTF-8 length as on the success path.
-            let charged = match scratch.get(..made) {
-                Some(batch) if p.latin1 => latin1_len(batch).unwrap_or(usize::MAX),
-                _ => made,
-            };
-            return Ok(TextBatch::Invalid(p.out.len().saturating_add(charged)));
+    if let Some(reader) = decoder {
+        // Foundation yields a valid prefix before reporting a damaged trailer.
+        // Every produced byte has therefore already been charged when a read fails.
+        let made = match reader.read(&mut scratch) {
+            Ok(0) => return Ok(TextBatch::Finished(p)),
+            Ok(n) => n,
+            Err(_) => return Ok(TextBatch::Invalid(p.out.len())),
         };
-        let (Some(used), Some(batch)) = (p.at.checked_add(used), scratch.get(..made)) else { return Ok(TextBatch::Invalid(p.out.len())) };
-        p.at = used;
+        let Some(batch) = scratch.get(..made) else { return Ok(TextBatch::Invalid(p.out.len())) };
         if !append_checked(&mut p.out, &mut p.utf8, &mut p.over, batch, p.latin1, p.limit)? {
             return Ok(TextBatch::Invalid(p.out.len()));
-        }
-        if status == flate2::Status::StreamEnd {
-            return Ok(TextBatch::Finished(p));
-        }
-        if start_in == decoder.total_in() && start_out == decoder.total_out() {
-            return Ok(TextBatch::Invalid(p.out.len())); // Truncated stream: never keep partial text.
         }
     } else {
         let remaining = input.len().saturating_sub(p.at.saturating_sub(p.input.start));
@@ -1285,31 +1275,21 @@ fn adam7_idat(data: &[u8], w: usize, h: usize, bpp: usize, level: PngCompression
             y += dy;
         }
     }
-    let mut z = flate2::write::ZlibEncoder::new(Vec::new(), deflate_level(level));
-    z.write_all(&raw).map_err(|e| CodecError::encode(F, e))?;
-    z.finish().map_err(|e| CodecError::encode(F, e))
+    Ok(nodalia_zlib::compress(&raw, deflate_level(level)))
 }
-
-/// The deflate level of [`PngCompression::Fast`]: zlib-rs level 1 writes static Huffman blocks
-/// only (20-30% bigger on filtered photos); level 3 is the lowest that is never bigger than
-/// miniz's level 1 was, at about twice its time.
-const FAST: flate2::Compression = flate2::Compression::new(3);
 
 /// Images at least this large (bytes) are filtered and deflated on all cores.
 const PARALLEL_MIN_BYTES: usize = 4 << 20;
 
-/// The zlib stream of a non-interlaced image, built in parallel (`None` below
-/// [`PARALLEL_MIN_BYTES`], on wasm, or without compression): rows get the adaptive filter
-/// (minimum sum of absolute differences over the five PNG filters, as libpng and the `png`
-/// crate do), then bands of rows are deflated independently at the requested level, each
-/// ending on a sync flush so the raw deflate streams concatenate into one (as `pigz` does).
-/// A 36 MP RGB export drops from ~9 s to well under a second on 12 cores; the output is a few
-/// percent larger (no dictionary across bands).
+/// Apply the same adaptive row filters and independent bands on every platform.
+/// Small images and web builds stay on one thread. Use the serial writer as
+/// the fallback for uncompressed data and allocation failures.
 fn parallel_idat(data: &[u8], w: usize, h: usize, bpp: usize, level: PngCompression) -> Option<Vec<u8>> {
-    if cfg!(target_arch = "wasm32") || data.len() < PARALLEL_MIN_BYTES || level == PngCompression::None || w == 0 || h == 0 {
+    if level == PngCompression::None || w == 0 || h == 0 {
         return None;
     }
-    banded_idat(data, w, h, bpp, level, encode_threads())
+    let threads = if data.len() < PARALLEL_MIN_BYTES { 1 } else { encode_threads() };
+    banded_idat(data, w, h, bpp, level, threads)
 }
 
 /// Filtered bytes per deflate band. The bands depend only on the image, never on the number of
@@ -1317,12 +1297,12 @@ fn parallel_idat(data: &[u8], w: usize, h: usize, bpp: usize, level: PngCompress
 const BAND_BYTES: usize = 512 << 10;
 
 /// The deflate effort for `level`.
-fn deflate_level(level: PngCompression) -> flate2::Compression {
+fn deflate_level(level: PngCompression) -> u8 {
     match level {
-        PngCompression::None => flate2::Compression::none(),
-        PngCompression::Fast => FAST,
-        PngCompression::Default => flate2::Compression::default(),
-        PngCompression::Best => flate2::Compression::best(),
+        PngCompression::None => 0,
+        PngCompression::Fast => 3,
+        PngCompression::Default => 6,
+        PngCompression::Best => 9,
     }
 }
 
@@ -1372,7 +1352,7 @@ struct Deflated {
 /// `rows` (whole rows of `stride` bytes; `prev` is the row above the first, if any) filtered and
 /// deflated in independent bands of `band_rows` rows on up to `threads` workers (inline for one).
 /// The last band finishes the deflate stream when `finish`; every other band ends on a sync flush.
-/// `None` when a band did not deflate in one call ([`deflate_band`]).
+/// Returns `None` if the buffers for a band could not be reserved.
 #[allow(clippy::too_many_arguments)]
 fn deflate_rows(
     rows: &[u8],
@@ -1380,7 +1360,7 @@ fn deflate_rows(
     stride: usize,
     bpp: usize,
     band_rows: usize,
-    lvl: flate2::Compression,
+    effort: u8,
     finish: bool,
     threads: usize,
 ) -> Option<Vec<Deflated>> {
@@ -1398,7 +1378,7 @@ fn deflate_rows(
             filter_row(row, above, bpp, &mut scratch, &mut filtered);
         }
         let adler = adler32(1, &filtered);
-        let z = deflate_band(&filtered, lvl, finish && y1 == h)?;
+        let z = deflate_band(&filtered, effort, finish && y1 == h)?;
         Some(Deflated { z, adler, len: filtered.len() })
     };
     if threads <= 1 || bands.len() <= 1 {
@@ -1429,21 +1409,20 @@ fn deflate_rows(
     Some(parts.into_iter().map(|p| p.1).collect())
 }
 
-/// Raw deflate of one band: ends on a sync flush, or finishes the stream for the `last` band.
-/// The output buffer is sized past deflate's worst case so that one call takes the whole band
-/// and completes the flush: when a sync flush fills the buffer, miniz_oxide (flate2's former Rust
-/// backend) can return before compressing the last lookahead bytes, and the next call only
-/// drains the pending output, so a resumed flush silently drops data. `None` (the caller then
-/// uses the serial encoder) if the single call did not finish.
-fn deflate_band(filtered: &[u8], lvl: flate2::Compression, last: bool) -> Option<Vec<u8>> {
-    let mut c = flate2::Compress::new(lvl, false);
-    // Stored blocks cost 5 bytes per 64 KiB, the flush an empty stored block: 1/8 is ample.
+/// Every non-final band ends at a byte boundary without setting BFINAL.
+/// Only the last worker emits an end-of-stream marker.
+fn deflate_band(filtered: &[u8], effort: u8, last: bool) -> Option<Vec<u8>> {
     let mut z = Vec::new();
-    z.try_reserve_exact(filtered.len() + filtered.len() / 8 + 1024).ok()?;
-    let flush = if last { flate2::FlushCompress::Finish } else { flate2::FlushCompress::Sync };
-    let status = c.compress_vec(filtered, &mut z, flush).ok()?;
-    let done = if last { status == flate2::Status::StreamEnd } else { c.total_in() as usize == filtered.len() && z.len() < z.capacity() };
-    done.then_some(z)
+    let capacity = filtered.len().checked_add(filtered.len() / 8)?.checked_add(1024)?;
+    z.try_reserve_exact(capacity).ok()?;
+    let mut encoder = nodalia_deflate::Encoder::new(effort);
+    encoder.push(&mut z, filtered);
+    if last {
+        encoder.finish(&mut z);
+    } else {
+        encoder.sync(&mut z);
+    }
+    Some(z)
 }
 
 /// One scanline with the adaptive filter choice, appended to `out` (type byte + data).
@@ -1497,16 +1476,7 @@ fn filter_row(row: &[u8], prev: Option<&[u8]>, bpp: usize, scratch: &mut [u8], o
 const ADLER_MOD: u32 = 65_521;
 
 fn adler32(start: u32, data: &[u8]) -> u32 {
-    let (mut a, mut b) = (start & 0xffff, start >> 16);
-    for chunk in data.chunks(5552) {
-        for &x in chunk {
-            a += u32::from(x);
-            b += a;
-        }
-        a %= ADLER_MOD;
-        b %= ADLER_MOD;
-    }
-    (b << 16) | a
+    nodalia_inflate::extend_adler32(start, data)
 }
 
 /// Adler-32 of A ‖ B from adler(A), adler(B) and |B| (zlib's `adler32_combine`).
@@ -1829,6 +1799,24 @@ mod parallel_tests {
     }
 
     #[test]
+    fn concatenated_bands_cross_block_boundaries_with_one_last_flag() {
+        for effort in [0, 3, 6, 9] {
+            let mut expected = Vec::new();
+            let mut packed = Vec::new();
+            for len in [1, 8192, 262143, 262144, 262145] {
+                let bytes: Vec<u8> = (0..len).map(|i| (i * 13 + i / 37) as u8).collect();
+                packed.extend(deflate_band(&bytes, effort, false).unwrap());
+                expected.extend(bytes);
+            }
+            packed.extend(deflate_band(b"end", effort, true).unwrap());
+            expected.extend_from_slice(b"end");
+            let mut decoded = Vec::new();
+            flate2::read::DeflateDecoder::new(packed.as_slice()).read_to_end(&mut decoded).unwrap();
+            assert!(decoded == expected);
+        }
+    }
+
+    #[test]
     fn bands_that_end_just_past_a_block_keep_all_their_data() {
         // Deflate output ~0.6 of the input, cut just past one of miniz_oxide's block
         // boundaries: a sync flush that fills the output buffer there used to lose the
@@ -1844,7 +1832,7 @@ mod parallel_tests {
                 })
                 .collect();
             for last in [false, true] {
-                let z = deflate_band(&data, flate2::Compression::default(), last).unwrap();
+                let z = deflate_band(&data, 6, last).unwrap();
                 let mut d = flate2::Decompress::new(false);
                 let mut back = Vec::with_capacity(len + 1);
                 d.decompress_vec(&z, &mut back, flate2::FlushDecompress::Sync).unwrap();

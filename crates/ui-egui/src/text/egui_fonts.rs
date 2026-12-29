@@ -29,12 +29,7 @@ const MAX_FONT_BYTES: u64 = 16 << 20;
 
 /// Inflate a font. Data that doesn't inflate gives empty bytes (the font is left out), never a panic.
 fn inflate(deflated: &[u8]) -> Vec<u8> {
-    use std::io::Read as _;
-    let mut out = Vec::new();
-    match flate2::read::DeflateDecoder::new(deflated).take(MAX_FONT_BYTES + 1).read_to_end(&mut out) {
-        Ok(_) if out.len() as u64 <= MAX_FONT_BYTES => out,
-        _ => Vec::new(),
-    }
+    nodalia_inflate::read_deflate(deflated, MAX_FONT_BYTES).unwrap_or_default()
 }
 
 /// `FontDefinitions::default()` with egui's default fonts, whether or not egui was built with

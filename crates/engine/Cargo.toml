@@ -36,7 +36,7 @@ lienzo-plugins = { workspace = true }
 base64 = "0.23"
 blake3 = { version = "1.8", default-features = false, features = ["pure"] }
 lienzo-codecs = { workspace = true }
-flate2 = { workspace = true }
+nodalia-zlib = { workspace = true }
 nodalia-print = { workspace = true }
 
 # Photoshop `.kys` shortcut sets (`edit.keyboardShortcuts` `importKys`); already in the tree
@@ -64,6 +64,7 @@ winsafe = { version = "=0.0.29", default-features = false, features = ["kernel"]
 lienzo-ipp = { workspace = true }
 
 [dev-dependencies]
+flate2 = { workspace = true }
 lienzo-affinity = { workspace = true, features = ["synth"] }
 lienzo-io = { workspace = true, features = ["testgen"] }
 # Synthetic camera raw files for the open tests.

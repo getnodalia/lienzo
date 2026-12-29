@@ -203,12 +203,7 @@ pub fn container(entries: &[(&str, &[u8], Method)], thumbnail_png: Option<&[u8]>
     for (i, (name, data, method)) in entries.iter().enumerate() {
         let packed = match method {
             Method::Stored => data.to_vec(),
-            Method::Zlib => {
-                use std::io::Write;
-                let mut e = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
-                e.write_all(data).unwrap();
-                e.finish().unwrap()
-            }
+            Method::Zlib => nodalia_zlib::compress(data, 1),
             Method::Zstd => ruzstd::encoding::compress_to_vec(*data, ruzstd::encoding::CompressionLevel::Fastest),
         };
         let offset = out.len() as u64;
@@ -220,7 +215,7 @@ pub fn container(entries: &[(&str, &[u8], Method)], thumbnail_png: Option<&[u8]>
         r.extend(offset.to_le_bytes());
         r.extend((data.len() as u64).to_le_bytes());
         r.extend((packed.len() as u64).to_le_bytes());
-        r.extend(crc32fast::hash(data).to_le_bytes());
+        r.extend(nodalia_inflate::crc32(data).to_le_bytes());
         r.push(match method {
             Method::Stored => 0,
             Method::Zlib => 1,
