@@ -220,14 +220,9 @@ pub(crate) const JPEG_XL: u32 = 52546;
 /// Inflates one zlib tile into at most `need` bytes. The stream must run to its end: a truncated
 /// stream, or one that holds more than `need` bytes, is an error rather than a silent cut-off.
 fn inflate_tile(src: &[u8], need: usize) -> Result<Vec<u8>> {
-    let mut out = vec![0u8; need];
-    let mut d = flate2::Decompress::new(true);
-    let status = d.decompress(src, &mut out, flate2::FlushDecompress::Finish).map_err(|_| RawError::malformed("deflate tile does not decompress"))?;
-    if status != flate2::Status::StreamEnd {
-        return Err(RawError::malformed("deflate tile is truncated or larger than its tile"));
-    }
-    out.truncate(usize::try_from(d.total_out()).unwrap_or(need).min(need));
-    Ok(out)
+    // Edge tiles may be short and TIFF may pad the strip after its trailer.
+    let (pixels, _) = nodalia_zlib::read_zlib_bounded_record(src, need).map_err(|_| RawError::malformed("deflate tile does not decompress"))?;
+    Ok(pixels)
 }
 
 /// Reads the (uncompressed, deflate, lossless-JPEG, lossy-JPEG or JPEG XL) image of a raw IFD.
@@ -791,6 +786,12 @@ mod tests {
         assert_eq!(inflate_tile(&z, 100).unwrap(), data);
         // Truncated stream.
         assert!(inflate_tile(&z[..z.len() - 6], 64).is_err());
+        assert!(inflate_tile(&z[..z.len() - 1], 64).is_err());
+        let mut padded = z.clone();
+        padded.extend([0, 0]);
+        assert_eq!(inflate_tile(&padded, 64).unwrap(), data);
+        padded[z.len() - 1] ^= 1;
+        assert!(inflate_tile(&padded, 64).is_err());
         // More decoded output than the tile holds.
         assert!(inflate_tile(&z, 32).is_err());
     }

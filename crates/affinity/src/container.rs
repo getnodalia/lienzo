@@ -362,7 +362,7 @@ impl Claimed<'_> {
             return Err(Error::Malformed("archive entry size mismatch"));
         }
         unpredict(&mut out, self.compression)?;
-        if crc32fast::hash(&out) != self.crc {
+        if nodalia_inflate::crc32(&out) != self.crc {
             return Err(Error::Malformed("archive entry checksum mismatch"));
         }
         Ok(out)
@@ -422,7 +422,10 @@ fn read_bounded(mut r: impl Read, size: usize) -> Result<Vec<u8>, Error> {
 }
 
 fn inflate(data: &[u8], size: usize) -> Result<Vec<u8>, Error> {
-    read_bounded(flate2::bufread::ZlibDecoder::new(data), size)
+    nodalia_zlib::read_zlib_member(data, size, size).map_err(|error| match error {
+        nodalia_zlib::Error::Size | nodalia_zlib::Error::Limit => Error::Malformed("archive entry size mismatch"),
+        _ => Error::Malformed("corrupt compressed entry"),
+    })
 }
 
 fn unzstd(data: &[u8], size: usize) -> Result<Vec<u8>, Error> {

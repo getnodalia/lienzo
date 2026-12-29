@@ -26,7 +26,9 @@ tiff = { version = "0.11", default-features = false, features = ["deflate", "fax
 exr = { version = "1.73", default-features = false }
 half = "2"
 serde_json.workspace = true
-flate2.workspace = true
+nodalia-deflate.workspace = true
+nodalia-inflate.workspace = true
+nodalia-zlib.workspace = true
 image-webp = "0.2"
 zune-jpeg = "0.5"
 zune-core = "0.5"
@@ -44,6 +46,7 @@ rayon.workspace = true
 exr = { version = "1.73", default-features = false, features = ["rayon"] }
 
 [dev-dependencies]
+flate2.workspace = true
 proptest.workspace = true
 # Oracle decoders for cross-checking in tests only.
 image = { workspace = true, features = ["png", "jpeg", "tiff"] }

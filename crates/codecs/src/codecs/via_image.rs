@@ -179,7 +179,7 @@ fn ico_png_profiles_fit(b: &[u8], limits: &Limits) -> Result<(), CodecError> {
                     let Some(z) = data.iter().position(|&c| c == 0).and_then(|n| data.get(n + 2..)) else { break };
                     // Count what inflates before a corrupt stream fails too: the png crate
                     // allocates that much before it finds the error.
-                    let mut inflated = flate2::read::ZlibDecoder::new(z).take(cap.saturating_add(1));
+                    let mut inflated = nodalia_zlib::ZlibDecoder::new(z).take(cap.saturating_add(1));
                     let (mut n, mut buf) = (0u64, [0u8; 8192]);
                     while let Ok(got @ 1..) = inflated.read(&mut buf) {
                         n += got as u64;

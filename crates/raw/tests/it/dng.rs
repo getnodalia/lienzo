@@ -549,6 +549,25 @@ fn deflate_strips_round_trip() {
     }
 }
 
+/// The test generator writes a little-endian TIFF with one raw SubIFD. Locate its
+/// single strip using the directory, independently of the compressor's block choices.
+fn single_raw_strip(bytes: &[u8]) -> std::ops::Range<usize> {
+    assert_eq!(&bytes[..2], b"II");
+    let short = |at: usize| u16::from_le_bytes(bytes[at..at + 2].try_into().unwrap());
+    let long = |at: usize| u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap()) as usize;
+    let value = |ifd: usize, tag: u16| {
+        let mut entries = (0..usize::from(short(ifd))).map(|i| ifd + 2 + i * 12);
+        let at = entries.find(|&at| short(at) == tag).expect("fixture tag");
+        assert_eq!(long(at + 4), 1, "one inline value for tag {tag}");
+        long(at + 8)
+    };
+    let raw = value(long(4), 330);
+    let at = value(raw, 273);
+    let end = at + value(raw, 279);
+    assert!(at < end && end <= bytes.len());
+    at..end
+}
+
 /// A zlib stream cut short must fail cleanly (decompression comes up short or errors), and a
 /// declared-but-absent giant tile must trip the limits instead of allocating.
 #[test]
@@ -559,9 +578,8 @@ fn deflate_hostile_fails_cleanly() {
     spec.storage = DngStorage::DeflateStrips { rows: 32, predictor: 2 };
     let bytes = spec.build();
     assert_eq!(sensor(&bytes).data.len(), w * h);
-    // Locate the zlib stream (78 9c header of the single strip) and cut it mid-stream.
-    let at = bytes.windows(2).position(|w| w == [0x78, 0x9c]).expect("zlib header") + 2;
-    let cut = &bytes[..at + (bytes.len() - at) / 2];
+    let strip = single_raw_strip(&bytes);
+    let cut = &bytes[..strip.start + strip.len() / 2];
     assert!(decode(cut, &Limits::default()).is_err(), "a cut zlib stream must not decode");
 }
 
@@ -569,7 +587,7 @@ fn deflate_hostile_fails_cleanly() {
 /// stream (not in 16-bit containers) decode too.
 #[test]
 fn deflate_8_bit_predictor_and_packed_12_bit() {
-    use std::io::Write as _;
+    use std::io::{Read as _, Write as _};
     let (w, h) = (16usize, 4usize);
     let zlib = |bytes: &[u8]| {
         let mut e = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
@@ -592,13 +610,15 @@ fn deflate_8_bit_predictor_and_packed_12_bit() {
     spec.storage = DngStorage::DeflateStrips { rows: h, predictor: 1 };
     let mut bytes = spec.build();
     let containers: Vec<u8> = data12.iter().flat_map(|v| v.to_le_bytes()).collect();
-    let old = zlib(&containers);
+    let strip = single_raw_strip(&bytes);
+    let mut decoded = Vec::new();
+    flate2::read::ZlibDecoder::new(&bytes[strip.clone()]).read_to_end(&mut decoded).unwrap();
+    assert_eq!(decoded, containers, "independent reader of the original strip");
     let packed: Vec<u8> = data12.chunks(2).flat_map(|p| [(p[0] >> 4) as u8, ((p[0] & 0xF) << 4 | p[1] >> 8) as u8, p[1] as u8]).collect();
     let mut new = zlib(&packed);
-    let at = bytes.windows(old.len()).position(|c| c == old.as_slice()).expect("the strip");
-    assert!(new.len() <= old.len());
-    new.resize(old.len(), 0); // trailing bytes after the zlib stream are ignored
-    bytes[at..at + old.len()].copy_from_slice(&new);
+    assert!(new.len() <= strip.len());
+    new.resize(strip.len(), 0); // trailing bytes after the zlib stream are ignored
+    bytes[strip].copy_from_slice(&new);
     assert_eq!(sensor(&bytes).data, data12, "12-bit packed");
 }
 
