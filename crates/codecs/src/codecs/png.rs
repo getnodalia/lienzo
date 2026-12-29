@@ -1046,8 +1046,7 @@ pub(crate) fn encode(src: &Image, plan: Plan, opts: &EncodeOptions) -> Result<Ve
         let mut output = FallibleOutput(&mut out);
         let mut writer = start(&mut output, (w, h), (img.layout(), img.sample_type()), img.icc.as_ref(), &img.meta, opts)?;
         if opts.png_interlaced {
-            let idat = adam7_idat(&data, w as usize, h as usize, bpp, opts.png_compression)?;
-            write_idat(&mut writer, &idat, MAX_IDAT)?;
+            adam7_idat(&data, w as usize, h as usize, bpp, opts.png_compression, |bytes| write_idat(&mut writer, bytes, 1 << 20))?;
         } else if let Some(idat) = parallel_idat(&data, w as usize, h as usize, bpp, opts.png_compression) {
             write_idat(&mut writer, &idat, MAX_IDAT)?;
         } else {
@@ -1251,29 +1250,107 @@ impl<W: Write> PngRows<W> {
     }
 }
 
-/// Build the zlib stream for an Adam7-interlaced image (filter type 0).
-fn adam7_idat(data: &[u8], w: usize, h: usize, bpp: usize, level: PngCompression) -> Result<Vec<u8>, CodecError> {
-    // (x0, y0, dx, dy) per pass.
-    const PASSES: [(usize, usize, usize, usize); 7] = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)];
+/// For large images, trial both encodings on four small strips. Noise can
+/// compress better with a constant filter byte and untouched colour channels.
+/// Each strip resets the predictor. A tie favours a single unfiltered row.
+fn prefer_raw_rows(data: &[u8], stride: usize, bpp: usize, level: PngCompression) -> bool {
+    if level == PngCompression::None {
+        return true;
+    }
+    if data.len() < 1 << 20 || stride == 0 || !matches!(bpp, 1 | 2 | 3 | 4 | 6 | 8) {
+        return false;
+    }
+    let h = data.len() / stride;
+    let width = stride.min(128 * bpp);
+    if h < 8 {
+        return false;
+    }
     let mut raw = Vec::new();
-    raw.try_reserve_exact(data.len() + h * 7).map_err(|_| CodecError::encode(F, "not enough memory for PNG rows"))?;
+    let mut adaptive = Vec::new();
+    for i in 0..4 {
+        let start = (h - 8) / 3 * i * stride + ((stride - width) / bpp / 3 * i) * bpp;
+        let mut strip = Vec::with_capacity(width * 8);
+        for y in 0..8 {
+            let at = start + y * stride;
+            let row = &data[at..at + width];
+            strip.extend_from_slice(row);
+            raw.push(0);
+            raw.extend_from_slice(row);
+        }
+        if nodalia_raster::filters::filter_rows(&strip, width, bpp, |tag, row| {
+            adaptive.push(tag);
+            adaptive.extend_from_slice(row);
+        })
+        .is_err()
+        {
+            return true;
+        }
+    }
+    let effort = deflate_level(level);
+    nodalia_zlib::compress(&raw, effort).len() <= nodalia_zlib::compress(&adaptive, effort).len()
+}
+
+/// Stream the seven Adam7 passes. Each pass gets a fresh predictor, while
+/// IDAT chunks share a single zlib stream and trailer across all passes.
+fn adam7_idat(
+    data: &[u8],
+    w: usize,
+    h: usize,
+    bpp: usize,
+    level: PngCompression,
+    mut write: impl FnMut(&[u8]) -> Result<(), CodecError>,
+) -> Result<(), CodecError> {
+    const PASSES: [(usize, usize, usize, usize); 7] = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)];
+    if w == 0 || h == 0 || bpp == 0 || w.checked_mul(h).and_then(|n| n.checked_mul(bpp)) != Some(data.len()) {
+        return Err(CodecError::encode(F, "invalid interlaced PNG dimensions"));
+    }
+    let stride = w * bpp;
+    let raw = prefer_raw_rows(data, stride, bpp, level);
+    let mut encoder = nodalia_zlib::Encoder::new(deflate_level(level));
+    let mut pending = Vec::new();
     for (x0, y0, dx, dy) in PASSES {
         if x0 >= w || y0 >= h {
             continue;
         }
-        let mut y = y0;
-        while y < h {
-            raw.push(0u8);
-            let mut x = x0;
-            while x < w {
-                let o = (y * w + x) * bpp;
-                raw.extend_from_slice(&data[o..o + bpp]);
-                x += dx;
+        let rows = (h - y0).div_ceil(dy);
+        let width = (w - x0).div_ceil(dx) * bpp;
+        let fill = |i: usize, row: &mut [u8]| {
+            let start = (y0 + i * dy) * stride;
+            let source = &data[start + x0 * bpp..start + stride];
+            for (dst, src) in row.chunks_exact_mut(bpp).zip(source.chunks_exact(bpp).step_by(dx)) {
+                dst.copy_from_slice(src);
             }
-            y += dy;
+        };
+        let mut push = |tag: u8, row: &[u8]| {
+            encoder.push(&mut pending, &[tag]);
+            encoder.push(&mut pending, row);
+            if pending.len() >= 1 << 20 {
+                write(&pending)?;
+                pending.clear();
+            }
+            Ok::<(), CodecError>(())
+        };
+        if raw {
+            let mut line = Vec::new();
+            line.try_reserve_exact(width).map_err(|_| CodecError::encode(F, "not enough memory for PNG row"))?;
+            line.resize(width, 0);
+            for i in 0..rows {
+                fill(i, &mut line);
+                push(0, &line)?;
+            }
+        } else {
+            let mut status = Ok(());
+            nodalia_raster::filters::filter_generated_rows(rows, width, bpp, fill, |tag, row| {
+                if status.is_ok() {
+                    status = push(tag, row);
+                }
+            })
+            .map_err(|e| CodecError::encode(F, format!("cannot filter PNG pass: {e:?}")))?;
+            status?;
         }
     }
-    Ok(nodalia_zlib::compress(&raw, deflate_level(level)))
+    encoder.finish(&mut pending);
+    write(&pending)
 }
 
 /// Images at least this large (bytes) are filtered and deflated on all cores.
@@ -1367,14 +1444,12 @@ fn deflate_rows(
     let band = |&(y0, y1): &(usize, usize)| -> Option<Deflated> {
         let mut filtered = Vec::new();
         filtered.try_reserve_exact((y1 - y0) * (stride + 1)).ok()?;
-        let mut scratch = Vec::new();
-        scratch.try_reserve_exact(stride).ok()?;
-        scratch.resize(stride, 0);
-        for y in y0..y1 {
-            let row = rows.get(y * stride..(y + 1) * stride)?;
-            let above = if y > 0 { rows.get((y - 1) * stride..y * stride) } else { prev };
-            filter_row(row, above, bpp, &mut scratch, &mut filtered);
-        }
+        let above = if y0 == 0 { prev } else { Some(rows.get((y0 - 1) * stride..y0 * stride)?) };
+        nodalia_raster::filters::filter_band(rows.get(y0 * stride..y1 * stride)?, above, stride, bpp, |tag, row| {
+            filtered.push(tag);
+            filtered.extend_from_slice(row);
+        })
+        .ok()?;
         let adler = adler32(1, &filtered);
         let z = deflate_band(&filtered, effort, finish && y1 == h)?;
         Some(Deflated { z, adler, len: filtered.len() })
@@ -1421,54 +1496,6 @@ fn deflate_band(filtered: &[u8], effort: u8, last: bool) -> Option<Vec<u8>> {
         encoder.sync(&mut z);
     }
     Some(z)
-}
-
-/// One scanline with the adaptive filter choice, appended to `out` (type byte + data).
-fn filter_row(row: &[u8], prev: Option<&[u8]>, bpp: usize, scratch: &mut [u8], out: &mut Vec<u8>) {
-    let n = row.len();
-    let up = |i: usize| prev.map_or(0, |p| p[i]);
-    let left = |i: usize| if i >= bpp { row[i - bpp] } else { 0 };
-    let ul = |i: usize| if i >= bpp { prev.map_or(0, |p| p[i - bpp]) } else { 0 };
-    let paeth = |a: u8, b: u8, c: u8| {
-        let p = i16::from(a) + i16::from(b) - i16::from(c);
-        let (pa, pb, pc) = ((p - i16::from(a)).abs(), (p - i16::from(b)).abs(), (p - i16::from(c)).abs());
-        if pa <= pb && pa <= pc {
-            a
-        } else if pb <= pc {
-            b
-        } else {
-            c
-        }
-    };
-    let cost = |v: &[u8]| v.iter().map(|&b| u64::from((b as i8).unsigned_abs())).sum::<u64>();
-    let mut best = cost(row);
-    let start = out.len();
-    out.push(0);
-    out.extend_from_slice(row);
-    for kind in 1u8..=4 {
-        if best == 0 {
-            break;
-        }
-        let mut c = 0u64;
-        for i in 0..n {
-            let x = row[i];
-            scratch[i] = match kind {
-                1 => x.wrapping_sub(left(i)),
-                2 => x.wrapping_sub(up(i)),
-                3 => x.wrapping_sub(((u16::from(left(i)) + u16::from(up(i))) / 2) as u8),
-                _ => x.wrapping_sub(paeth(left(i), up(i), ul(i))),
-            };
-            c += u64::from((scratch[i] as i8).unsigned_abs());
-            if c >= best {
-                break;
-            }
-        }
-        if c < best {
-            best = c;
-            out[start] = kind;
-            out[start + 1..].copy_from_slice(&scratch[..n]);
-        }
-    }
 }
 
 const ADLER_MOD: u32 = 65_521;
@@ -1689,6 +1716,55 @@ mod indexed_tests {
 mod parallel_tests {
     use super::*;
 
+    fn filter_row(row: &[u8], prev: Option<&[u8]>, bpp: usize, _: &mut [u8], out: &mut Vec<u8>) {
+        nodalia_raster::filters::filter_band(row, prev, row.len(), bpp, |tag, bytes| {
+            out.push(tag);
+            out.extend_from_slice(bytes);
+        })
+        .unwrap();
+    }
+
+    #[test]
+    fn interlaced_rows_round_trip_thin_and_odd_sizes() {
+        for (w, h) in [(1, 1), (1, 19), (17, 1), (19, 13)] {
+            for layout in [ChannelLayout::Gray, ChannelLayout::GrayA, ChannelLayout::Rgb, ChannelLayout::Rgba] {
+                for sample in [SampleType::U8, SampleType::U16] {
+                    let len = w as usize * h as usize * layout.channels() * sample.bytes();
+                    let pixels = (0..len).map(|i| (i * 37 + i / 11) as u8).collect();
+                    let img = Image::from_raw(w, h, layout, sample, pixels).unwrap();
+                    let opts = EncodeOptions { png_interlaced: true, ..Default::default() };
+                    let encoded = crate::encode(&img, Format::Png, &opts).unwrap();
+                    assert_eq!(encoded[28], 1);
+                    let back = decode(&encoded, &Limits::default()).unwrap();
+                    assert_eq!(back.data(), img.data());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn large_adam7_preflight_keeps_noise_raw_and_filters_gradients() {
+        let level = PngCompression::Default;
+        let mut seed = 1_234_567_u32;
+        let mut random = || {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (seed >> 24) as u8
+        };
+        let mut pixels: Vec<_> = (0..512 * 512).flat_map(|_| [random(), random(), random(), 255]).collect();
+        assert!(prefer_raw_rows(&pixels, 512 * 4, 4, level));
+        for (i, pixel) in pixels.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+            *pixel = [(i % 512 / 2) as u8, (i / 1024) as u8, (i % 512 / 3 + i / 2048) as u8, 255];
+        }
+        assert!(!prefer_raw_rows(&pixels, 512 * 4, 4, level));
+        assert!(prefer_raw_rows(&pixels, 512 * 4, 4, PngCompression::None));
+    }
+
+    #[test]
+    fn invalid_adam7_geometry_and_output_failure_propagate() {
+        assert!(adam7_idat(&[], usize::MAX, 2, 4, PngCompression::Fast, |_| Ok(())).is_err());
+        assert!(adam7_idat(&[1, 2, 3], 1, 1, 3, PngCompression::None, |_| Err(CodecError::encode(F, "write failed"))).is_err());
+    }
+
     #[test]
     #[ignore = "manual 24 MP release benchmark"]
     fn benchmark_filter_selection() {
@@ -1700,7 +1776,7 @@ mod parallel_tests {
             let mut out = Vec::with_capacity(row.len() + 1);
             for trial in 0..6 {
                 type Filter = fn(&[u8], Option<&[u8]>, usize, &mut [u8], &mut Vec<u8>);
-                let mut paths: [(&str, Filter); 2] = [("main", previous_filter_row), ("split", filter_row)];
+                let mut paths: [(&str, Filter); 2] = [("main", previous_filter_row), ("foundation", filter_row)];
                 if trial % 2 == 1 {
                     paths.reverse();
                 }
@@ -1772,7 +1848,7 @@ mod parallel_tests {
     fn adaptive_filter_preserves_minimum_cost_and_ties() {
         for bpp in [1, 2, 3, 4, 6, 8] {
             for seed in 0..32usize {
-                let row: Vec<u8> = (0..137).map(|i| (i * seed + i / 5) as u8).collect();
+                let row: Vec<u8> = (0..137 * bpp).map(|i| (i * seed + i / 5) as u8).collect();
                 let shifted: Vec<_> = row.iter().map(|v| v.wrapping_add(seed as u8)).collect();
                 for prev in [None, Some(row.as_slice()), Some(shifted.as_slice())] {
                     let mut expected = vec![99];

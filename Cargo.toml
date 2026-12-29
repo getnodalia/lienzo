@@ -11,10 +11,10 @@ license = "MIT OR Apache-2.0"
 rust-version = "1.95"
 
 [workspace.dependencies]
-nodalia-raster = { git = "https://github.com/getnodalia/foundation", rev = "fdb3bfd901204e30dc76e37418be0d621b9f0431", version = "=1.0.0" }
-nodalia-inflate = { git = "https://github.com/getnodalia/foundation", rev = "fdb3bfd901204e30dc76e37418be0d621b9f0431", version = "=1.0.0" }
-nodalia-deflate = { git = "https://github.com/getnodalia/foundation", rev = "fdb3bfd901204e30dc76e37418be0d621b9f0431", version = "=1.0.0" }
-nodalia-zlib = { git = "https://github.com/getnodalia/foundation", rev = "fdb3bfd901204e30dc76e37418be0d621b9f0431", version = "=1.0.0" }
+nodalia-raster = { git = "https://github.com/getnodalia/foundation", rev = "83bee0628092e499c8a262cfd37320ba5d55ef10", version = "=1.0.0" }
+nodalia-inflate = { git = "https://github.com/getnodalia/foundation", rev = "83bee0628092e499c8a262cfd37320ba5d55ef10", version = "=1.0.0" }
+nodalia-deflate = { git = "https://github.com/getnodalia/foundation", rev = "83bee0628092e499c8a262cfd37320ba5d55ef10", version = "=1.0.0" }
+nodalia-zlib = { git = "https://github.com/getnodalia/foundation", rev = "83bee0628092e499c8a262cfd37320ba5d55ef10", version = "=1.0.0" }
 nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
 nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1", features = ["serde"] }
 # The loading banner. Its own pin: nodalia-design#181.

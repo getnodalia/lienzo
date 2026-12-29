@@ -6,6 +6,8 @@ getnodalia/foundation) and this pull request (CI on Foundation's reusable workfl
 
 ## Current state
 
+2026-12-29 · `nodalia-raster` · Foundation filters parallel bands with the preceding row and streams Adam7 passes into one zlib stream. The filter oracle and interlaced round trips cover all PNG byte widths.
+
 2026-12-29 · `nodalia-raster` · Share JPEG marker scanning and PNG scale conversion with Foundation. Keep colour marker order and resolution precedence. Both indexed and continuous-tone PNGs reject unrepresentable axes.
 
 Native Rust image editor (egui on wgpu, web build through WASM), default branch `nodalia`. Cargo
