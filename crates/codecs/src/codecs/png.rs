@@ -1,4 +1,4 @@
-//! PNG via the `png` crate directly: 8/16-bit, Adam7 read (and write),
+//! PNG with Foundation pixel compression and `png` framing and decoding: 8/16-bit, Adam7,
 //! iCCP, eXIf, tEXt/zTXt/iTXt (XMP in `XML:com.adobe.xmp`), pHYs.
 
 use std::io::{self, Cursor, Read, Write};
@@ -1050,7 +1050,7 @@ pub(crate) fn encode(src: &Image, plan: Plan, opts: &EncodeOptions) -> Result<Ve
         } else if let Some(idat) = parallel_idat(&data, w as usize, h as usize, bpp, opts.png_compression) {
             write_idat(&mut writer, &idat, MAX_IDAT)?;
         } else {
-            writer.write_image_data(&data).map_err(|e| CodecError::encode(F, e))?;
+            serial_idat(&mut writer, &data, w as usize * bpp, bpp, 8, opts.png_compression)?;
         }
         writer.finish().map_err(|e| CodecError::encode(F, e))?;
     }
@@ -1515,7 +1515,61 @@ fn adler32_combine(a1: u32, a2: u32, len2: usize) -> u32 {
     ((s2 as u32) << 16) | s1 as u32
 }
 
-/// Writes an 8-bit palette PNG (PNG-8): `indices` row-major, `palette` RGB entries (≤ 256),
+/// Encode borrowed rows when parallel compression is unavailable. For a small
+/// palette, pack one index per source byte into the filter's zeroed row.
+/// One zlib stream spans every IDAT. Stride and distance refer to the source.
+fn serial_idat<W: Write>(
+    writer: &mut png::Writer<W>,
+    bytes: &[u8],
+    stride: usize,
+    distance: usize,
+    bits: usize,
+    level: PngCompression,
+) -> Result<(), CodecError> {
+    const LIMIT: usize = 1 << 20;
+    if !matches!(bits, 1 | 2 | 4 | 8) || stride == 0 || bytes.is_empty() || !bytes.len().is_multiple_of(stride) {
+        return Err(CodecError::encode(F, "invalid PNG row length"));
+    }
+    let mut encoder = nodalia_zlib::Encoder::new(deflate_level(level));
+    let mut pending = Vec::new();
+    let mut status = Ok(());
+    let mut emit = |tag: u8, row: &[u8]| {
+        if status.is_err() {
+            return;
+        }
+        encoder.push(&mut pending, &[tag]);
+        encoder.push(&mut pending, row);
+        if pending.len() >= LIMIT {
+            status = write_idat(writer, &pending, LIMIT);
+            pending.clear();
+        }
+    };
+    if bits < 8 {
+        let per_byte = 8 / bits;
+        let fill = |y: usize, packed: &mut [u8]| {
+            let row = &bytes[y * stride..(y + 1) * stride];
+            for (dest, group) in packed.iter_mut().zip(row.chunks(per_byte)) {
+                for (i, index) in group.iter().enumerate() {
+                    *dest |= *index << (8 - bits * (i + 1));
+                }
+            }
+        };
+        nodalia_raster::filters::filter_generated_rows(bytes.len() / stride, stride.div_ceil(per_byte), 1, fill, emit)
+    } else if level == PngCompression::None {
+        for row in bytes.chunks_exact(stride) {
+            emit(0, row);
+        }
+        Ok(())
+    } else {
+        nodalia_raster::filters::filter_rows(bytes, stride, distance, emit)
+    }
+    .map_err(|e| CodecError::encode(F, format!("cannot filter PNG rows: {e:?}")))?;
+    status?;
+    encoder.finish(&mut pending);
+    write_idat(writer, &pending, LIMIT)
+}
+
+/// Writes a palette PNG (1/2/4/8 bits): `indices` row-major, `palette` RGB entries (≤ 256),
 /// optional fully transparent entry (`tRNS`) and optional resolution in dpi (`pHYs`, written when
 /// both axes are positive and finite). Used for Indexed Color documents.
 pub fn encode_indexed(
@@ -1527,7 +1581,7 @@ pub fn encode_indexed(
     dpi: Option<(f32, f32)>,
     stereo: Option<PngStereo>,
 ) -> Result<Vec<u8>, CodecError> {
-    if width == 0 || height == 0 || indices.len() != width as usize * height as usize {
+    if width == 0 || height == 0 || (width as usize).checked_mul(height as usize) != Some(indices.len()) {
         return Err(CodecError::InvalidImage("index data does not match the size".into()));
     }
     if palette.is_empty() || palette.len() > 256 || indices.iter().any(|&i| usize::from(i) >= palette.len()) {
@@ -1535,7 +1589,14 @@ pub fn encode_indexed(
     }
     let mut info = png::Info::with_size(width, height);
     info.color_type = png::ColorType::Indexed;
-    info.bit_depth = png::BitDepth::Eight;
+    // Include unused entries so the full colour table survives a round trip.
+    let (depth, bits) = match palette.len() {
+        1..=2 => (png::BitDepth::One, 1),
+        3..=4 => (png::BitDepth::Two, 2),
+        5..=16 => (png::BitDepth::Four, 4),
+        _ => (png::BitDepth::Eight, 8),
+    };
+    info.bit_depth = depth;
     info.palette = Some(palette.iter().flatten().copied().collect::<Vec<u8>>().into());
     if let Some(t) = transparent.filter(|&t| usize::from(t) < palette.len()) {
         let mut trns = vec![255u8; usize::from(t) + 1];
@@ -1545,12 +1606,12 @@ pub fn encode_indexed(
     info.pixel_dims = dpi.and_then(physical_dimensions);
     let mut out = Vec::new();
     {
-        let encoder = png::Encoder::with_info(&mut out, info).map_err(|e| CodecError::encode(F, e))?;
+        let encoder = png::Encoder::with_info(FallibleOutput(&mut out), info).map_err(|e| CodecError::encode(F, e))?;
         let mut writer = encoder.write_header().map_err(|e| CodecError::encode(F, e))?;
         if let Some(stereo) = stereo {
             writer.write_chunk(png::chunk::ChunkType(*b"sTER"), &[stereo.mode()]).map_err(|e| CodecError::encode(F, e))?;
         }
-        writer.write_image_data(indices).map_err(|e| CodecError::encode(F, e))?;
+        serial_idat(&mut writer, indices, width as usize, 1, bits, PngCompression::Default)?;
         writer.finish().map_err(|e| CodecError::encode(F, e))?;
     }
     Ok(out)
@@ -1682,6 +1743,44 @@ mod indexed_tests {
         assert_eq!(px.data()[11], 0, "transparent entry");
         assert!(encode_indexed(3, 2, &[9; 6], &pal, None, None, None).is_err());
         assert!(encode_indexed(3, 3, &idx, &pal, None, None, None).is_err());
+    }
+
+    #[test]
+    fn indexed_depth_tracks_the_full_palette_with_odd_rows() {
+        for (count, bits) in [(1, 1), (2, 1), (3, 2), (4, 2), (5, 4), (16, 4), (17, 8), (256, 8)] {
+            let pal: Vec<_> = (0..count).map(|i| [i as u8, 41, 79]).collect();
+            for w in [1, 3, 7, 8, 9, 17, 257] {
+                let indices: Vec<_> = (0..w * 5).map(|i| ((i * 13 + i / w) % count) as u8).collect();
+                let png = encode_indexed(w as u32, 5, &indices, &pal, Some(0), None, None).unwrap();
+                assert_eq!(png[24], bits);
+                assert_eq!(palette(&png).unwrap().unwrap().colors, pal);
+                let rgba = image::load_from_memory_with_format(&png, image::ImageFormat::Png).unwrap().to_rgba8();
+                assert_eq!(rgba.dimensions(), (w as u32, 5));
+                for (pixel, &index) in rgba.pixels().zip(&indices) {
+                    assert_eq!(pixel.0, [index, 41, 79, if index == 0 { 0 } else { 255 }]);
+                }
+            }
+        }
+        assert!(encode_indexed(u32::MAX, u32::MAX, &[0], &[[0; 3]], None, None, None).is_err());
+    }
+
+    #[test]
+    fn plain_rows_use_one_stream_with_zero_filter_tags() {
+        let pixels: Vec<_> = (0..2 * 1024 * 1024).map(|i| (i / 7) as u8).collect();
+        let img = Image::from_raw(1024, 512, ChannelLayout::Rgba, SampleType::U8, pixels.clone()).unwrap();
+        let opts = EncodeOptions { png_compression: PngCompression::None, ..Default::default() };
+        let png = crate::encode(&img, Format::Png, &opts).unwrap();
+        let parts: Vec<_> = nodalia_raster::png::chunks(&png).filter(|(k, _)| *k == b"IDAT").map(|(_, v)| v).collect();
+        assert!(parts.len() > 1);
+        assert!(parts.iter().all(|v| v.len() <= 1 << 20));
+        let stream = parts.concat();
+        let mut raw = Vec::new();
+        flate2::read::ZlibDecoder::new(stream.as_slice()).read_to_end(&mut raw).unwrap();
+        assert_eq!(raw.len(), pixels.len() + 512);
+        for (row, source) in raw.as_chunks::<4097>().0.iter().zip(pixels.as_chunks::<4096>().0) {
+            assert_eq!(row[0], 0);
+            assert_eq!(&row[1..], source.as_slice());
+        }
     }
 
     fn png(color: png::ColorType, trns: Option<&[u8]>) -> Vec<u8> {
