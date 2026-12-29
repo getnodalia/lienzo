@@ -15,7 +15,7 @@
 //! demand (`fonts/manifest.txt`, see `served.rs` and packaging/web/README.md › Fonts).
 //!
 //! Also deflates the bundled UI fonts (`assets/fonts/*.ttf`, `fonts::BUNDLED`) into
-//! `OUT_DIR/fonts/<file>.deflate`: 0.73 MB of binary instead of 1.5 MB, for the same size gate.
+//! `OUT_DIR/fonts/<file>.deflate`: they are decoded on demand.
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
@@ -43,7 +43,6 @@ fn main() {
 
 /// Deflate the bundled fonts into `OUT_DIR/fonts/` (`fonts::BUNDLED` includes them).
 fn deflate_bundled_fonts() {
-    use std::io::Write as _;
     let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/fonts");
     let out = PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default()).join("fonts");
     let result = (|| -> std::io::Result<()> {
@@ -51,9 +50,11 @@ fn deflate_bundled_fonts() {
         for name in ["Inter-Regular.ttf", "Inter-Medium.ttf", "Inter-SemiBold.ttf", "JetBrainsMono-Regular.ttf", "Inter-Bold.ttf", "Sora-ExtraBold.ttf"] {
             let path = src.join(name);
             println!("cargo::rerun-if-changed={}", path.display());
-            let mut z = flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::best());
-            z.write_all(&std::fs::read(&path)?)?;
-            std::fs::write(out.join(format!("{name}.deflate")), z.finish()?)?;
+            let mut encoder = nodalia_deflate::Encoder::new(9);
+            let mut packed = Vec::new();
+            encoder.push(&mut packed, &std::fs::read(&path)?);
+            encoder.finish(&mut packed);
+            std::fs::write(out.join(format!("{name}.deflate")), packed)?;
         }
         Ok(())
     })();

@@ -30,8 +30,7 @@ macro_rules! bundled_font {
 
 // The font files are embedded once, here. The UI (`ui-egui` theme) uses these same statics:
 // a second `include_bytes!` of the same file elsewhere put a second 1.5 MB copy into the wasm.
-// They are stored deflated by build.rs (0.73 MB instead of 1.5 MB: the web build's 24 MiB size
-// gate, packaging/web/package.sh) and inflated on first use, once per process.
+// The build script stores raw DEFLATE streams. Each font is decoded once on first use.
 pub static INTER_REGULAR: LazyLock<Vec<u8>> = LazyLock::new(|| inflate_font(bundled_font!("Inter-Regular.ttf")));
 pub static INTER_MEDIUM: LazyLock<Vec<u8>> = LazyLock::new(|| inflate_font(bundled_font!("Inter-Medium.ttf")));
 pub static INTER_SEMIBOLD: LazyLock<Vec<u8>> = LazyLock::new(|| inflate_font(bundled_font!("Inter-SemiBold.ttf")));
@@ -56,12 +55,7 @@ const MAX_BUNDLED_FONT_BYTES: u64 = 16 << 20;
 /// Inflate a bundled font. Data that doesn't inflate gives no font (empty bytes, which every
 /// consumer skips), never a panic; `bundled_fonts_inflate_to_their_files` keeps it from happening.
 fn inflate_font(deflated: &[u8]) -> Vec<u8> {
-    use std::io::Read as _;
-    let mut out = Vec::new();
-    match flate2::read::DeflateDecoder::new(deflated).take(MAX_BUNDLED_FONT_BYTES + 1).read_to_end(&mut out) {
-        Ok(_) if out.len() as u64 <= MAX_BUNDLED_FONT_BYTES => out,
-        _ => Vec::new(),
-    }
+    nodalia_inflate::read_deflate(deflated, MAX_BUNDLED_FONT_BYTES).unwrap_or_default()
 }
 
 /// Families tried (if installed) after the requested one, for missing glyphs. The Southeast Asian
