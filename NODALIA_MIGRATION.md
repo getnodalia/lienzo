@@ -6,6 +6,8 @@ getnodalia/foundation) and this pull request (CI on Foundation's reusable workfl
 
 ## Current state
 
+2026-12-29 · `nodalia-raster` · Share JPEG marker scanning and PNG scale conversion with Foundation. Keep colour marker order and resolution precedence. Both indexed and continuous-tone PNGs reject unrepresentable axes.
+
 Native Rust image editor (egui on wgpu, web build through WASM), default branch `nodalia`. Cargo
 git dependencies all come from getnodalia/foundation. The gate, FreeBSD, Nix, packaging-lint and
 AGENTS.md checks call getnodalia/foundation workflows pinned by commit; every other action is

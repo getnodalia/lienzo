@@ -11,7 +11,6 @@ use crate::options::{EncodeOptions, Limits, PngCompression, PngStereo};
 
 const F: Format = Format::Png;
 pub(crate) const XMP_KEYWORD: &str = "XML:com.adobe.xmp";
-const METERS_PER_INCH: f32 = 0.0254;
 
 fn err(e: impl std::fmt::Display) -> CodecError {
     CodecError::malformed(F, e)
@@ -21,9 +20,14 @@ fn err(e: impl std::fmt::Display) -> CodecError {
 /// pixels per metre (300 ppi = 11811), so reading it back gives 299.9994: the whole number that
 /// rounds to the stored value is the resolution that was meant, as Photoshop reads it.
 pub(crate) fn dpi_of_ppm(ppm: u32) -> f32 {
-    let dpi = f64::from(ppm) * f64::from(METERS_PER_INCH);
-    let whole = dpi.round();
-    if (whole / f64::from(METERS_PER_INCH)).round() == f64::from(ppm) { whole as f32 } else { dpi as f32 }
+    nodalia_raster::resolution::from_ppm(ppm) as f32
+}
+
+// Both indexed and continuous-tone writers must agree. Neither axis may
+// round to zero, be non-finite or exceed the metric wire format.
+fn physical_dimensions((x, y): (f32, f32)) -> Option<png::PixelDimensions> {
+    let metric = |v| nodalia_raster::resolution::to_ppm(f64::from(v));
+    Some(png::PixelDimensions { xppu: metric(x)?, yppu: metric(y)?, unit: png::Unit::Meter })
 }
 
 /// Decodes a whole PNG, by driving a [`PngDecodeRows`] to its end.
@@ -1098,13 +1102,7 @@ fn start<W: Write>(
             // The pixels are written as they are shown: never let a viewer rotate them again.
             info.exif_metadata = Some(crate::resolution::export_exif(exif, meta.dpi).into_owned().into());
         }
-        if let Some((x, y)) = meta.dpi
-            && x > 0.0
-            && y > 0.0
-        {
-            info.pixel_dims =
-                Some(png::PixelDimensions { xppu: (x / METERS_PER_INCH).round() as u32, yppu: (y / METERS_PER_INCH).round() as u32, unit: png::Unit::Meter });
-        }
+        info.pixel_dims = meta.dpi.and_then(physical_dimensions);
     }
     let mut encoder = png::Encoder::with_info(out, info).map_err(|e| CodecError::encode(F, e))?;
     encoder.set_compression(match opts.png_compression {
@@ -1517,15 +1515,7 @@ pub fn encode_indexed(
         trns[usize::from(t)] = 0;
         info.trns = Some(trns.into());
     }
-    if let Some((x, y)) = dpi
-        && x.is_finite()
-        && y.is_finite()
-        && x > 0.0
-        && y > 0.0
-    {
-        info.pixel_dims =
-            Some(png::PixelDimensions { xppu: (x / METERS_PER_INCH).round() as u32, yppu: (y / METERS_PER_INCH).round() as u32, unit: png::Unit::Meter });
-    }
+    info.pixel_dims = dpi.and_then(physical_dimensions);
     let mut out = Vec::new();
     {
         let encoder = png::Encoder::with_info(&mut out, info).map_err(|e| CodecError::encode(F, e))?;
@@ -1640,6 +1630,18 @@ mod stereo_tests {
 #[cfg(test)]
 mod indexed_tests {
     use super::*;
+
+    #[test]
+    fn indexed_and_continuous_axes_agree_in_whole_and_fractional_dpi() {
+        let dpi = (300., 101.6);
+        let bytes = encode_indexed(2, 1, &[0, 1], &[[1, 2, 3], [4, 5, 6]], None, Some(dpi), None).unwrap();
+        assert_eq!(nodalia_raster::png::pixels_per_metre(&bytes), Some((11811, 4000)));
+        assert_eq!(decode(&bytes, &Limits::default()).unwrap().meta.dpi, Some(dpi));
+        for v in [f32::NAN, f32::INFINITY, f32::MAX, 0.001, -1.] {
+            assert!(physical_dimensions((v, 72.)).is_none());
+            assert!(physical_dimensions((72., v)).is_none());
+        }
+    }
 
     #[test]
     fn png8_roundtrips_through_the_decoder() {
