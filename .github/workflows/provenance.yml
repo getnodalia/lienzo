@@ -14,6 +14,6 @@ concurrency:
 
 jobs:
   provenance:
-    uses: getnodalia/foundation/.github/workflows/provenance.yml@e429dcea9bfe3e39971cdc3acf86767ec0d1ba06
+    uses: getnodalia/foundation/.github/workflows/provenance.yml@de335d4c3fad643d61528f5612eaa16cfce99e1e
     with:
       app: lienzo

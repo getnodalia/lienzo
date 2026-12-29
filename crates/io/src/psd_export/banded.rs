@@ -6,14 +6,12 @@
 //! rows at a time. RLE rows pack independently (the row-count table is kept and written ahead of
 //! the packed rows) and raw rows join, so those channels are the bytes the whole-layer encoder
 //! writes. ZIP with prediction (32-bit) predicts per row and feeds one zlib stream: the same
-//! pixels, but not always the same bytes, as zlib packs input it is given in parts differently.
+//! bytes are emitted whether rows arrive together or in bands.
 //! With a stage each band's parts go to the scratch disk as they are made (see [`Parts`]).
 //!
 //! A banded layer is minutes of work on a large save, so it checks the save's interrupt before
 //! each band and each channel's part of it: once cancelled it stops there (and doesn't retry
 //! raw), leaving an incomplete model that the caller discards before the save's commit point.
-
-use std::io::Write as _;
 
 use lienzo_psd::compression::{PlaneLayout, encode_planes, predict};
 use lienzo_psd::{ChannelData, Compression, PsdError};
@@ -58,7 +56,7 @@ fn band_bytes() -> usize {
 struct Channel {
     id: i16,
     table: Vec<u8>,
-    zip: Option<flate2::write::ZlibEncoder<Vec<u8>>>,
+    zip: Option<nodalia_zlib::Encoder>,
     parts: Parts,
 }
 
@@ -87,7 +85,7 @@ impl Ex<'_> {
             .map(|k| Channel {
                 id: k as i16 - 1,
                 table: Vec::with_capacity(head),
-                zip: (compression == Compression::ZipPrediction).then(|| flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default())),
+                zip: (compression == Compression::ZipPrediction).then(|| nodalia_zlib::Encoder::new(6)),
                 parts: Parts::new(self.stage.clone(), head),
             })
             .collect();
@@ -127,9 +125,11 @@ impl Ex<'_> {
                     Compression::ZipPrediction => {
                         predict(&mut plane, &layout)?;
                         let zip = c.zip.as_mut().ok_or_else(|| PsdError::Invalid("banded ZIP channel without its stream".into()))?;
-                        zip.write_all(&plane).map_err(|e| PsdError::Invalid(format!("zlib: {e}")))?;
-                        let out = std::mem::take(zip.get_mut());
-                        c.parts.push(out);
+                        let mut out = Vec::new();
+                        zip.push(&mut out, &plane);
+                        if !out.is_empty() {
+                            c.parts.push(out);
+                        }
                     }
                     _ => c.parts.push(plane),
                 }
@@ -143,7 +143,9 @@ impl Ex<'_> {
             .into_iter()
             .map(|mut c| {
                 if let Some(zip) = c.zip.take() {
-                    c.parts.push(zip.finish().map_err(|e| PsdError::Invalid(format!("zlib: {e}")))?);
+                    let mut tail = Vec::new();
+                    zip.finish(&mut tail);
+                    c.parts.push(tail);
                 }
                 c.parts.finish(c.id, compression, &c.table)
             })

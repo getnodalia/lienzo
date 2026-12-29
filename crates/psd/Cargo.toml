@@ -19,7 +19,7 @@ testgen = []
 
 [dependencies]
 thiserror = { workspace = true }
-flate2 = { workspace = true }
+nodalia-zlib = { workspace = true }
 encoding_rs = { workspace = true }
 serde = { workspace = true, optional = true }
 

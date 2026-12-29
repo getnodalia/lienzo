@@ -4,7 +4,7 @@
 //! order: `planes × height × row_bytes` where `row_bytes` depends on depth
 //! (depth 1 packs 8 pixels per byte, MSB first).
 
-use std::io::{Read, Write};
+use std::io::Read;
 
 use crate::error::{PsdError, Result};
 use crate::header::{Version, row_bytes};
@@ -309,33 +309,29 @@ fn inflate_checked(data: &[u8], expected: u64, keep: bool) -> Result<Vec<u8>> {
     const OOM: PsdError = PsdError::OutOfMemory("not enough memory for the decoded channel data");
     #[cfg(test)]
     INFLATES.with(|n| n.set(n.get() + 1));
-    let mut decoder = flate2::Decompress::new(true);
+    let mut decoder = nodalia_zlib::ZlibDecoder::new(data);
+    let mut got = 0u64;
     let mut out = Vec::new();
     if keep {
         out.try_reserve_exact(expected.min(data.len().saturating_mul(1032) as u64) as usize).map_err(|_| OOM)?;
     }
     let mut buf = vec![0; expected.saturating_add(1).clamp(8192, 1 << 20) as usize];
     loop {
-        let before = (decoder.total_in(), decoder.total_out());
-        let input = data.get(before.0 as usize..).ok_or_else(|| PsdError::Decompress("zlib input overflow".into()))?;
-        let status = decoder.decompress(input, &mut buf, flate2::FlushDecompress::None).map_err(|e| PsdError::Decompress(e.to_string()))?;
-        let got = decoder.total_out();
+        let count = decoder.read(&mut buf).map_err(|e| PsdError::Decompress(e.to_string()))?;
+        got = got.saturating_add(count as u64);
         if got > expected.saturating_add(1 << 20) {
             return Err(PsdError::LimitExceeded("zlib output exceeds the declared size and padding allowance"));
         }
         if keep {
-            let n = (got - before.1).min(expected.saturating_sub(out.len() as u64)) as usize;
+            let n = (count as u64).min(expected.saturating_sub(out.len() as u64)) as usize;
             out.try_reserve(n).map_err(|_| OOM)?;
             out.extend_from_slice(buf.get(..n).ok_or_else(|| PsdError::Decompress("zlib output overflow".into()))?);
         }
-        if status == flate2::Status::StreamEnd {
+        if count == 0 {
             if got < expected {
                 return Err(PsdError::Decompress(format!("zlib stream produced {got} of {expected} bytes")));
             }
             return Ok(out);
-        }
-        if before == (decoder.total_in(), got) {
-            return Err(PsdError::Decompress("incomplete zlib stream".into()));
         }
     }
 }
@@ -439,10 +435,7 @@ fn for_each_chunk<T: Send>(threads: usize, items: Vec<T>, f: impl Fn(T) + Sync) 
 
 /// zlib-compresses `data` at the default level.
 pub fn zip_compress(data: &[u8]) -> Vec<u8> {
-    let mut e = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
-    // Writing into a Vec cannot fail.
-    let _ = e.write_all(data);
-    e.finish().unwrap_or_default()
+    nodalia_zlib::compress(data, 6)
 }
 
 /// Decompresses a zlib stream, requiring at least `expected` output bytes and
@@ -454,7 +447,7 @@ pub fn zip_compress(data: &[u8]) -> Vec<u8> {
 pub fn zip_decompress(data: &[u8], expected: usize) -> Result<Vec<u8>> {
     const OOM: PsdError = PsdError::OutOfMemory("not enough memory for the decoded channel data");
     const CHUNK: usize = 1 << 20;
-    let mut dec = flate2::read::ZlibDecoder::new(data).take(u64::try_from(expected).unwrap_or(u64::MAX));
+    let mut dec = nodalia_zlib::ZlibDecoder::new(data).take(u64::try_from(expected).unwrap_or(u64::MAX));
     let mut out = Vec::new();
     // Deflate expands at most ~1032:1, so this is the most a valid stream can need.
     out.try_reserve_exact(expected.min(data.len().saturating_mul(1032))).map_err(|_| OOM)?;

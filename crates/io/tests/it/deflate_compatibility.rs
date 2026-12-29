@@ -18,7 +18,7 @@ fn document(depth: SampleType, size: Size) -> Document {
     doc
 }
 
-/// Compare both decoders and generate a legacy stream without flate2 compression.
+/// Check native and legacy streams against two independent readers.
 fn old_and_new_inflate(bytes: &[u8]) -> (Vec<u8>, Vec<u8>) {
     let old = miniz_oxide::inflate::decompress_to_vec_zlib(bytes)
         .unwrap_or_else(|e| panic!("old decoder: {:?}, header {:?}", e.status, &bytes[..bytes.len().min(8)]));
@@ -27,6 +27,9 @@ fn old_and_new_inflate(bytes: &[u8]) -> (Vec<u8>, Vec<u8>) {
         let mut new = Vec::new();
         flate2::read::ZlibDecoder::new(stream).read_to_end(&mut new).unwrap();
         assert_eq!(new, old);
+        let mut native = Vec::new();
+        nodalia_zlib::ZlibDecoder::new(stream).read_to_end(&mut native).unwrap();
+        assert_eq!(native, old);
     }
     (old, legacy)
 }
@@ -59,7 +62,7 @@ fn check_png(bytes: &[u8], image: &Image) {
     assert_eq!(lienzo_codecs::decode(&legacy_png).unwrap().data(), image.data());
 }
 
-/// New zlib-rs streams and legacy-miniz streams preserve the same document samples.
+/// Current streams and legacy miniz streams preserve the same document samples.
 #[test]
 fn png_psd_and_pcraft_decode_identically() {
     for depth in [SampleType::U8, SampleType::U16, SampleType::F32] {
@@ -83,7 +86,7 @@ fn png_psd_and_pcraft_decode_identically() {
             let parsed = lienzo_psd::PsdFile::from_bytes(&bytes).unwrap();
             assert_eq!(parsed.image_data.compression, compression);
             let (inflated, legacy) = old_and_new_inflate(&parsed.image_data.data);
-            // The PSD streaming helper uses a different flate2 reader from plane decoding.
+            // Cover the prefix reader independently of the full-plane checksum checks.
             assert_eq!(lienzo_psd::compression::zip_decompress(&legacy, inflated.len()).unwrap(), inflated);
             file.image_data.data = legacy;
             for fixture in [bytes, file.to_bytes().unwrap()] {
