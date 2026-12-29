@@ -1777,9 +1777,9 @@ mod indexed_tests {
         let mut raw = Vec::new();
         flate2::read::ZlibDecoder::new(stream.as_slice()).read_to_end(&mut raw).unwrap();
         assert_eq!(raw.len(), pixels.len() + 512);
-        for (row, source) in raw.chunks_exact(4097).zip(pixels.chunks_exact(4096)) {
+        for (row, source) in raw.as_chunks::<4097>().0.iter().zip(pixels.as_chunks::<4096>().0) {
             assert_eq!(row[0], 0);
-            assert_eq!(&row[1..], source);
+            assert_eq!(&row[1..], source.as_slice());
         }
     }
 
