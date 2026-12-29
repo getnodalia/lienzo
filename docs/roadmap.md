@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Last reviewed:** 2026-10-11 · **Last updated:** 2026-12-29 · **Change:** minor (JPEG headers and PNG resolution, scores unchanged).
+> **Last reviewed:** 2026-10-11 · **Last updated:** 2026-12-29 · **Change:** minor (streaming PNG export, scores unchanged).
 > The Foundation readers check DNG tiles, Affinity entries, brush tips and native ZIP entries. PNG exports use independent DEFLATE bands and the text reader shares the input buffer. UI catalogs and fallback fonts use the same encoder at build time.
 > Foundation checks XCF tile checksums, Paint.NET chunk boundaries and the total size of SVGZ members. Bundled fonts and the English dictionary use the same decoder.
 > PSD and PSB channels, banded saves and PDF image streams use Foundation zlib. Channel validation checks the trailer even when discarding pixels.
@@ -120,6 +120,7 @@ Each milestone has a **definition of done (DoD)** and must leave `main` green on
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-29 | minor | Foundation filters parallel bands with the preceding row and streams Adam7 passes into one zlib stream. The filter oracle and interlaced round trips cover all PNG byte widths. |
 | 2026-12-29 | minor | Share JPEG marker scanning and PNG scale conversion with Foundation. Keep colour marker order and resolution precedence. Both indexed and continuous-tone PNGs reject unrepresentable axes. |
 | 2026-12-29 | minor | Foundation decodes gzip parts in the web fallback. The streaming test checks for output before EOF and rejects trailing data. The NodUI repository URL follows its rename at the same revision. |
 | 2026-10-11 | minor | Linked adaptive Unsharp Mask performance and quality evidence; milestones, alpha gate and estimates unchanged |
