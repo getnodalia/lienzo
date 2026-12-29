@@ -2,7 +2,7 @@
 //! via [`nodalia_jpeg`]), encode via
 //! `jpeg-encoder` (gray, RGB, CMYK). Metadata (APP0 JFIF density, APP1
 //! EXIF/XMP, APP2 multi-segment ICC, APP13 Photoshop resources, APP14 Adobe) is
-//! parsed by our own marker scanner so behaviour does not depend on decoder internals.
+//! parsed with Foundation’s borrowed header segments so behaviour does not depend on decoder internals.
 //!
 //! **Resolution** (#1691) can be recorded four times; like Photoshop the first usable one of
 //! these wins: the APP13 Photoshop ResolutionInfo, the XMP `tiff:` resolution, the EXIF IFD0
@@ -12,6 +12,7 @@
 //! images carry density in JFIF; CMYK omits JFIF APP0, which is invalid for four components, and
 //! carries an available density in EXIF instead.
 
+use nodalia_raster::jpeg::{segments, strip_jfif};
 use zune_core::bytestream::ZCursor;
 use zune_core::colorspace::ColorSpace;
 use zune_core::options::DecoderOptions;
@@ -49,40 +50,10 @@ pub(crate) fn scan_metadata(b: &[u8]) -> JpegMeta {
     // Photoshop splits a large resource block over consecutive APP13 segments.
     let mut photoshop: Vec<u8> = Vec::new();
     let mut jfif_dpi = None;
-    let mut i = 2;
-    while i + 4 <= b.len() {
-        if b[i] != 0xFF {
-            break;
-        }
-        let marker = b[i + 1];
-        if marker == 0xFF {
-            i += 1;
-            continue;
-        }
-        if marker == 0xD8 || (0xD0..=0xD7).contains(&marker) || marker == 0x01 {
-            i += 2;
-            continue;
-        }
-        if marker == 0xDA || marker == 0xD9 {
-            break;
-        }
-        let len = u16::from_be_bytes([b[i + 2], b[i + 3]]) as usize;
-        if len < 2 || i + 2 + len > b.len() {
-            break;
-        }
-        let seg = &b[i + 4..i + 2 + len];
+    for (marker, seg) in segments(b) {
         match marker {
-            0xE0 if seg.len() >= 12 && seg.starts_with(b"JFIF\0") => {
-                let unit = seg[7];
-                let x = u16::from_be_bytes([seg[8], seg[9]]) as f32;
-                let y = u16::from_be_bytes([seg[10], seg[11]]) as f32;
-                if x > 0.0 && y > 0.0 {
-                    jfif_dpi = match unit {
-                        1 => Some((x, y)),
-                        2 => Some((x * 2.54, y * 2.54)),
-                        _ => None,
-                    };
-                }
+            0xE0 if seg.starts_with(b"JFIF\0") => {
+                jfif_dpi = nodalia_raster::jpeg::jfif_dpi(seg).map(|(x, y)| (x as f32, y as f32));
             }
             0xE1 if seg.starts_with(EXIF_HEADER) && m.exif.is_none() => {
                 m.exif = Some(seg[EXIF_HEADER.len()..].to_vec());
@@ -106,7 +77,6 @@ pub(crate) fn scan_metadata(b: &[u8]) -> JpegMeta {
             }
             _ => {}
         }
-        i += 2 + len;
     }
     m.dpi = photoshop_resolution(&photoshop)
         .or_else(|| m.xmp.as_deref().and_then(xmp_resolution))
@@ -443,50 +413,9 @@ pub(crate) fn encode(src: &Image, plan: Plan, opts: &EncodeOptions) -> Result<Ve
     }
     enc.encode(img.data(), w16, h16, ct).map_err(e)?;
     if img.layout() == ChannelLayout::Cmyk {
-        strip_jfif_app0(&mut out);
+        strip_jfif(&mut out);
     }
     Ok(out)
-}
-
-/// JFIF APP0 requires one or three image components. A four-component CMYK JPEG must not carry
-/// that marker; keep Adobe APP14, which identifies the CMYK encoding instead.
-fn strip_jfif_app0(bytes: &mut Vec<u8>) {
-    if !bytes.starts_with(&[0xff, 0xd8]) {
-        return;
-    }
-    let mut i = 2usize;
-    loop {
-        if bytes.get(i) != Some(&0xff) {
-            return;
-        }
-        let Some(&marker) = bytes.get(i.saturating_add(1)) else { return };
-        if matches!(marker, 0xda | 0xd9) {
-            return;
-        }
-        if marker == 0xff {
-            i = i.saturating_add(1);
-            continue;
-        }
-        if marker == 0x01 || (0xd0..=0xd8).contains(&marker) {
-            i = i.saturating_add(2);
-            continue;
-        }
-        let Some(length_bytes) = i.checked_add(2).and_then(|at| bytes.get(at..at.checked_add(2)?)) else { return };
-        let Ok(length_bytes) = <[u8; 2]>::try_from(length_bytes) else { return };
-        let length = usize::from(u16::from_be_bytes(length_bytes));
-        if length < 2 {
-            return;
-        }
-        let Some(end) = i.checked_add(2).and_then(|at| at.checked_add(length)) else { return };
-        if end > bytes.len() {
-            return;
-        }
-        if marker == 0xe0 && bytes.get(i.saturating_add(4)..i.saturating_add(9)) == Some(b"JFIF\0") {
-            bytes.drain(i..end);
-        } else {
-            i = end;
-        }
-    }
 }
 
 /// Return whether both resolution values are finite and within the supported metadata range.
@@ -565,6 +494,46 @@ fn remove_element(xmp: &str, name: &str) -> String {
 mod tests {
     use super::*;
     use crate::{Format, Metadata};
+
+    #[test]
+    fn header_order_preserves_xmp_and_respects_the_first_scan() {
+        let jfif = b"\xff\xe0\x00\x10JFIF\0\x01\x01\x02\x00\x64\x00\x32\0\0";
+        let mut bytes = b"\xff\xd8\xff\xfe\x00\x05abc\xff".to_vec();
+        bytes.extend_from_slice(jfif);
+        assert_eq!(scan_metadata(&bytes).dpi, Some((254., 127.)));
+        let xmp = br#"<rdf:Description tiff:XResolution="300/1" tiff:YResolution="150/1" tiff:ResolutionUnit="2"/>"#;
+        let size = u16::try_from(2 + XMP_HEADER.len() + xmp.len()).unwrap();
+        bytes.extend_from_slice(b"\xff\xe1");
+        bytes.extend_from_slice(&size.to_be_bytes());
+        bytes.extend_from_slice(XMP_HEADER);
+        bytes.extend_from_slice(xmp);
+        bytes.extend_from_slice(b"\xff\xee\0\x0eAdobe\0\0\0\0\0\0\x02\xff\xda");
+        bytes.extend_from_slice(jfif);
+        let before = scan_metadata(&bytes);
+        assert_eq!(before.dpi, Some((300., 150.)));
+        assert_eq!(before.adobe_transform, Some(2));
+        let size = bytes.len();
+        strip_jfif(&mut bytes);
+        assert_eq!(bytes.len(), size - jfif.len());
+        assert!(bytes.ends_with(jfif));
+        let after = scan_metadata(&bytes);
+        assert_eq!(after.xmp, before.xmp);
+        assert_eq!(after.dpi, before.dpi);
+        assert_eq!(after.adobe_transform, before.adobe_transform);
+    }
+
+    #[test]
+    fn clipped_and_unrelated_app0_records_are_not_physical_density() {
+        let partial = b"\xff\xd8\xff\xe0\x00\x10JFIF\0\x01\x01\x01\x00\x48\x00\x60";
+        for end in 0..=partial.len() {
+            assert_eq!(scan_metadata(&partial[..end]).dpi, None);
+        }
+        let mut jfxx = b"\xff\xd8\xff\xe0\x00\x07JFXX\0\xff\xd9".to_vec();
+        let original = jfxx.clone();
+        strip_jfif(&mut jfxx);
+        assert_eq!(jfxx, original);
+        assert_eq!(scan_metadata(&jfxx).dpi, None);
+    }
 
     /// Build a little-endian TIFF with an empty IFD0 for metadata tests.
     fn empty_tiff() -> Vec<u8> {

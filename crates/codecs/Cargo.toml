@@ -28,6 +28,7 @@ half = "2"
 serde_json.workspace = true
 nodalia-deflate.workspace = true
 nodalia-inflate.workspace = true
+nodalia-raster.workspace = true
 nodalia-zlib.workspace = true
 image-webp = "0.2"
 zune-jpeg = "0.5"
