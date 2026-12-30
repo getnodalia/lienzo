@@ -1,6 +1,6 @@
 //! Formats delegated to the `image` crate (pure-Rust features only):
-//! GIF, BMP, TGA, ICO, QOI, Radiance HDR, and AVIF encode (feature `avif`). Targa is written by
-//! [`super::tga`] and only read here.
+//! GIF, ICO, QOI, Radiance HDR and AVIF encode (feature `avif`). BMP and Targa use
+//! this backend only for reading. Foundation writes BMP and [`super::tga`] writes Targa.
 
 use std::io::{Cursor, Read};
 
@@ -65,7 +65,6 @@ fn bmp_palette_len(bytes: &[u8]) -> Option<usize> {
 /// Writes an 8-bit palette BMP: `indices` row-major, `palette` RGB entries (1..=256). The
 /// counterpart of [`bmp_palette`], for Indexed Color documents.
 pub(crate) fn encode_bmp_indexed(width: u32, height: u32, indices: &[u8], palette: &[[u8; 3]]) -> Result<Vec<u8>, CodecError> {
-    let f = Format::Bmp;
     if width == 0 || height == 0 || u64::from(width) * u64::from(height) != indices.len() as u64 {
         return Err(CodecError::InvalidImage("index data does not match the size".into()));
     }
@@ -75,11 +74,11 @@ pub(crate) fn encode_bmp_indexed(width: u32, height: u32, indices: &[u8], palett
     if indices.iter().any(|&i| usize::from(i) >= palette.len()) {
         return Err(CodecError::InvalidImage("palette index out of range".into()));
     }
-    let mut out = Cursor::new(Vec::new());
-    image::codecs::bmp::BmpEncoder::new(&mut out)
-        .encode_with_palette(indices, width, height, image::ExtendedColorType::L8, Some(palette))
-        .map_err(|e| CodecError::encode(f, e))?;
-    Ok(out.into_inner())
+    nodalia_raster::bmp::indexed(width, height, indices, palette).map_err(bmp_error)
+}
+
+fn bmp_error(e: nodalia_raster::bmp::Error) -> CodecError {
+    CodecError::encode(Format::Bmp, format!("BMP output: {e:?}"))
 }
 
 /// The `image` decoder for `f` with our limits, its header read and its size checked.
@@ -354,6 +353,15 @@ pub(crate) fn encode(f: Format, src: &Image, plan: Plan, opts: &EncodeOptions) -
     if f == Format::Tga {
         return super::tga::encode(&img);
     }
+    if f == Format::Bmp {
+        use nodalia_raster::encode::Layout;
+        let layout = match (img.layout(), img.sample_type()) {
+            (ChannelLayout::Rgb, SampleType::U8) => Layout::Rgb,
+            (ChannelLayout::Rgba, SampleType::U8) => Layout::Rgba,
+            _ => return Err(CodecError::InvalidImage("BMP requires RGB8 or RGBA8 after conversion".into())),
+        };
+        return nodalia_raster::bmp::samples8(img.width(), img.height(), layout, img.data()).map_err(bmp_error);
+    }
     let dynimg = to_dynamic(&img)?;
     let mut cursor = Cursor::new(Vec::new());
     match f {
@@ -373,6 +381,25 @@ pub(crate) fn encode(f: Format, src: &Image, plan: Plan, opts: &EncodeOptions) -
 #[cfg(test)]
 mod indexed_tests {
     use super::*;
+
+    #[test]
+    fn bmp_rows_keep_hidden_rgb_and_match_the_reference_encoder() {
+        for (layout, color, channels) in [(ChannelLayout::Rgb, image::ExtendedColorType::Rgb8, 3), (ChannelLayout::Rgba, image::ExtendedColorType::Rgba8, 4)] {
+            for w in 1..=5 {
+                let mut data: Vec<_> = (0..w * 3 * channels).map(|i| (i * 43 + 17) as u8).collect();
+                if channels == 4 {
+                    data[3] = 0;
+                }
+                let img = Image::from_u8(w, 3, layout, data.clone()).unwrap();
+                let bytes = crate::encode(&img, Format::Bmp, &EncodeOptions::default()).unwrap();
+                let mut reference = Vec::new();
+                image::codecs::bmp::BmpEncoder::new(&mut reference).encode(&data, w, 3, color).unwrap();
+                assert_eq!(bytes, reference);
+                let read = decode(Format::Bmp, &bytes, &Limits::default()).unwrap();
+                assert_eq!(read.data(), data.as_slice());
+            }
+        }
+    }
 
     #[test]
     fn palette_bmp_roundtrips_its_table_and_pixels() {

@@ -300,7 +300,7 @@ fn every_save_dialog_leads_with_its_own_extension() {
     // The extension each save above should suggest, in order.
     let want = [
         "psd",                            // Save As untitled
-        "lienzo lienzo jpeg gif bmp psd", // Save As opened .lienzo .pcraft .jpeg .gif .bmp .dng
+        "lie lie jpeg gif bmp psd",       // Save As opened .lienzo .pcraft .jpeg .gif .bmp .dng
         "psd",                            // Save a Copy
         "png jpg webp tif tga",           // Export As
         "png jpg gif webp",               // Quick Export
@@ -320,7 +320,7 @@ fn every_save_dialog_leads_with_its_own_extension() {
 #[test]
 fn save_as_offers_only_writable_formats_including_ico() {
     // Layered formats, and PDF, are written by `lienzo-io`, not a codec.
-    let layered = ["psd", "psb", "lienzo", "ora", "pdf"];
+    let layered = ["psd", "psb", "lie", "ora", "pdf"];
     for (name, exts) in SAVE_FILTERS {
         for ext in exts.iter().filter(|e| !layered.contains(e)) {
             let format = lienzo_codecs::from_extension(ext).unwrap_or_else(|| panic!("{name}: .{ext} is no known format"));

@@ -1092,13 +1092,13 @@ fn arrow_document_is_backward_compatible() {
     assert_eq!(loaded, doc);
 }
 
-/// New documents are named `.lienzo`; `.pcraft`, the name before Lienzo had its own, is still
+/// New documents are named `.lie`; `.lienzo` and `.pcraft`, the earlier names, are still
 /// recognised as a native document. Neither name changes the bytes.
 #[test]
-fn native_extension_is_lienzo_and_pcraft_still_counts() {
-    assert_eq!(EXTENSION, "lienzo");
+fn native_extension_is_lie_and_older_names_still_count() {
+    assert_eq!(EXTENSION, "lie");
     assert_eq!(LEGACY_EXTENSION, "pcraft");
-    for ext in ["lienzo", "LIENZO", "pcraft", "PCraft"] {
+    for ext in ["lie", "LIE", "lienzo", "LIENZO", "pcraft", "PCraft"] {
         assert!(is_native_extension(ext), "{ext}");
     }
     for ext in ["psd", "lienz", "", "pcraft.png"] {

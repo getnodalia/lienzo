@@ -5073,7 +5073,7 @@ cameraRaw	White Balance: As Shot	Vitbalans: som tagen
 	Colour Palette	Färgpalett
 	Skip transform when placing	Hoppa över ombildning vid placering
 	Memory usage percent	Minnesanvändning i procent
-	Save Full-Size Composite in .lienzo Files	Spara sammansatt bild i full storlek i .lienzo-filer
+	Save Full-Size Composite in .lie Files	Spara sammansatt bild i full storlek i .lie-filer
 smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded source; format-specific features may change.	Innehåll från AI/PDF/EPS redigeras som SVG. Sparning ersätter den inbäddade källan. Formatspecifika funktioner kan ändras.
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Ogiltigt numeriskt värde. Ett heltal mellan {min} % och {max} % krävs. Föregående värde infogades.
 	Select Layer Under Cursor	Markera lagret under pekaren

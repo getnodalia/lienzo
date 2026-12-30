@@ -76,7 +76,7 @@ mod tests {
                 children: vec![
                     item("file.new", "New"),
                     Node::Separator,
-                    Node::Submenu { label: "Open Recent".into(), children: vec![item("file.recent.0", "a.lienzo")], role: None },
+                    Node::Submenu { label: "Open Recent".into(), children: vec![item("file.recent.0", "a.lie")], role: None },
                 ],
             }],
         };

@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Last reviewed:** 2026-10-11 · **Last updated:** 2026-12-30 · **Change:** minor (static PNG metadata, scores unchanged).
+> **Last reviewed:** 2026-10-11 · **Last updated:** 2026-12-30 · **Change:** minor (BMP export, scores unchanged).
 > The Foundation readers check DNG tiles, Affinity entries, brush tips and native ZIP entries. PNG exports use independent DEFLATE bands and the text reader shares the input buffer. UI catalogs and fallback fonts use the same encoder at build time.
 > Foundation checks XCF tile checksums, Paint.NET chunk boundaries and the total size of SVGZ members. Bundled fonts and the English dictionary use the same decoder.
 > PSD and PSB channels, banded saves and PDF image streams use Foundation zlib. Channel validation checks the trailer even when discarding pixels.
@@ -120,6 +120,7 @@ Each milestone has a **definition of done (DoD)** and must leave `main` green on
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-30 | minor | Foundation writes indexed, RGB and RGBA BMPs from borrowed rows. Tests compare all four padding lengths, alpha masks and hidden colour against an independent encoder. BMP decoding stays with the compatibility reader. |
 | 2026-12-30 | minor | Foundation reads static PNG headers, palettes, ICC, EXIF and physical size without opening a second pixel decoder. Tests cover metadata on both sides of the pixels, indexed transparency and a combined metadata limit. Animation and unusual extensions keep the compatibility reader. |
 | 2026-12-30 | minor | Foundation frames all PNG exports, including indexed, banded and Adam7 output. Independent reads check 16-bit samples, embedded profiles and multilingual text. Scratch and staged save data use the shared CRC-32, including reads crossing append boundaries. |
 | 2026-12-30 | minor | Foundation decodes complete static PNG frames directly into the image buffer. Resumable static reads share the same sample conversion and checksum checks. APNG keeps its animation reader. Tests compare all channel layouts and both sample depths with independent reads and check text and resolution across yields. |
