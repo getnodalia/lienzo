@@ -6,6 +6,8 @@ getnodalia/foundation) and this pull request (CI on Foundation's reusable workfl
 
 ## Current state
 
+2026-12-30 · `nodalia-raster` · Foundation reads static PNG headers, palettes, ICC, EXIF and physical size without opening a second pixel decoder. Tests cover metadata on both sides of the pixels, indexed transparency and a combined metadata limit. Animation and unusual extensions keep the compatibility reader.
+
 2026-12-30 · `nodalia-raster` · Foundation frames all PNG exports, including indexed, banded and Adam7 output. Independent reads check 16-bit samples, embedded profiles and multilingual text. Scratch and staged save data use the shared CRC-32, including reads crossing append boundaries.
 
 2026-12-30 · `nodalia-raster` · Foundation decodes complete static PNG frames directly into the image buffer. Resumable static reads share the same sample conversion and checksum checks. APNG keeps its animation reader. Tests compare all channel layouts and both sample depths with independent reads and check text and resolution across yields.
