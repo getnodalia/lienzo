@@ -14,13 +14,18 @@ use super::{TabStrip, pro_tab_title};
 
 /// A real app window with `docs` documents named "ch1-pNN.png".
 fn harness(docs: usize, theme: ThemeKind) -> Harness<'static, LienzoApp> {
+    harness_named(docs, theme, "ch1-p")
+}
+
+/// [`harness`] with the documents' names starting with `prefix`: how wide the tabs are.
+fn harness_named(docs: usize, theme: ThemeKind, prefix: &'static str) -> Harness<'static, LienzoApp> {
     let mut h = Harness::builder().with_size(vec2(1000.0, 700.0)).with_max_steps(64).build_eframe(move |cc| {
         LienzoApp::setup_context(&cc.egui_ctx, theme);
         let mut app = LienzoApp::new(lienzo_engine::Session::new(), crate::Services::default());
         // The theme is an interface preference, applied on the first frame: set the preference.
         app.run("prefs.set", json!({"values": {"interface.theme": theme.id()}})).unwrap();
         for n in 1..=docs {
-            app.run("file.new", json!({"width": 400, "height": 300, "name": format!("ch1-p{n:02}.png")})).unwrap();
+            app.run("file.new", json!({"width": 400, "height": 300, "name": format!("{prefix}{n:02}.png")})).unwrap();
         }
         app
     });
@@ -242,8 +247,8 @@ fn crowded_tabs_keep_their_whole_names_and_the_menu_lists_every_document() {
 #[test]
 fn the_overflow_button_is_pinned_to_the_right_end() {
     for theme in [ThemeKind::Pro, ThemeKind::Studio] {
-        let at = |docs: usize| {
-            let h = harness(docs, theme);
+        let at = |prefix| {
+            let h = harness_named(14, theme, prefix);
             let s = strip(&h);
             let button = h.get_by_label("More documents").rect();
             let last = s.tabs.iter().map(|(_, r)| r.right()).fold(f32::MIN, f32::max);
@@ -252,7 +257,7 @@ fn the_overflow_button_is_pinned_to_the_right_end() {
             assert!(button.right() <= s.rect.right() + 0.5 && button.right() >= s.rect.right() - 10.0, "{theme:?}: » at {button:?} in {:?}", s.rect);
             (button, last)
         };
-        let ((a, last_a), (b, last_b)) = (at(14), at(23));
+        let ((a, last_a), (b, last_b)) = (at("ch1-p"), at("chapter1-p"));
         assert!((last_a - last_b).abs() > 1.0, "{theme:?}: the fits must end at different places to tell");
         assert_eq!(a, b, "{theme:?}: the » button doesn't follow the last tab");
     }

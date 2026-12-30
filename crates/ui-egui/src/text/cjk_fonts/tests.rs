@@ -10,7 +10,7 @@ fn lazy_fallbacks_follow_ui_font_size_and_survive_size_changes() {
     ctx.run_ui(Default::default(), |_| {}).textures_delta.clear();
     crate::theme::set_ui_font_size(&ctx, UiFontSize::Large);
     let name = "test-lazy-fallback".to_string();
-    add_to_all_families(&ctx, name.clone(), FontData::from_static(lienzo_text::fonts::INTER_REGULAR.as_slice()));
+    add_to_all_families(&ctx, name.clone(), FontData::from_static(nodalia_arco::UI[0]));
     for (size, scale) in [(UiFontSize::Large, 16.0 / 12.0), (UiFontSize::Tiny, 10.0 / 12.0), (UiFontSize::Small, 1.0)] {
         crate::theme::set_ui_font_size(&ctx, size);
         for _ in 0..2 {
@@ -19,7 +19,7 @@ fn lazy_fallbacks_follow_ui_font_size_and_survive_size_changes() {
         let fonts = ctx.fonts(|f| f.definitions().clone());
         let fallback = fonts.font_data.get(&name).unwrap();
         assert_eq!(fallback.tweak.scale, scale);
-        assert_eq!(fallback.tweak.y_offset_factor, 0.0, "same face as Inter keeps its baseline");
+        assert_eq!(fallback.tweak.y_offset_factor, 0.0, "the interface face keeps its own baseline");
         for stack in fonts.families.values() {
             assert_eq!(stack.iter().filter(|n| *n == &name).count(), 1);
             assert_eq!(stack.last(), Some(&name), "fallback stays at the lowest priority");
@@ -62,7 +62,7 @@ fn discovered_faces_use_the_scale_of_the_definitions_they_were_laid_out_with() {
 
     // The scale of the configured Inter face (part of `FontDefinitions`) and of the face the
     // provider discovered for Thai.
-    let inter_scale = |ctx: &egui::Context| -> Option<f32> { ctx.fonts(|f| f.definitions().font_data.get("Inter").map(|data| data.tweak.scale)) };
+    let inter_scale = |ctx: &egui::Context| -> Option<f32> { ctx.fonts(|f| f.definitions().font_data.get("Arco").map(|data| data.tweak.scale)) };
     let thai_scale = |ctx: &egui::Context| -> Option<f32> {
         ctx.fonts(|f| f.discovered_fonts().iter().find(|insert| insert.name.starts_with("nodalia-system-")).map(|insert| insert.data.tweak.scale))
     };
@@ -529,6 +529,7 @@ fn script_sources() -> Sources {
             match s {
                 Script::Thai => vec![f("missing.ttf"), f("empty.ttf"), f("font.ttf"), f("thai.ttf")],
                 Script::Arabic => vec![f("arabic.ttf")],
+                Script::Tamil => vec![f("tamil.ttf")],
                 Script::Devanagari => vec![f("devanagari.ttf")],
                 _ => vec![],
             }
@@ -552,25 +553,26 @@ fn layer_names_in_other_scripts_load_a_covering_font_once() {
         assert!(render(&ctx, "Layer 1 – café"));
         ctx.with_plugin::<CjkFontPlugin, _>(|p| assert!(p.0.scripts_tried.is_empty(), "Latin text reads no font")).unwrap();
         assert!(fallback_files(&ctx).is_empty());
-        // A Thai type layer's name (#2275), Arabic (#1693) and Devanagari: no missing glyphs.
-        for text in ["สวัสดี", "ภาพถ่าย/วันหยุดพักผ่อน", "مرحبا بالعالم", "नमस्ते दुनिया"]
+        // A Thai type layer's name (#2275), Tamil and Devanagari: no missing glyphs. Nor in Arabic
+        // (#1693) and Hebrew, which Arco draws itself: they read no file.
+        for text in ["สวัสดี", "ภาพถ่าย/วันหยุดพักผ่อน", "مرحبا بالعالم", "שלום", "தமிழ்", "नमस्ते दुनिया"]
         {
             assert!(render(&ctx, text), "tofu in {text}");
         }
-        assert_eq!(fallback_files(&ctx), ["thai.ttf", "arabic.ttf", "devanagari.ttf"], "the first file that maps the character, never Inter");
-        // Hebrew has no font here: tried once, then left alone (no reload or repaint loop).
-        assert!(!render(&ctx, "שלום"));
-        assert!(!render(&ctx, "שלום"));
+        assert_eq!(fallback_files(&ctx), ["thai.ttf", "tamil.ttf", "devanagari.ttf"], "the first file that maps the character, never Inter");
+        // Bengali has no font here: tried once, then left alone (no reload or repaint loop).
+        assert!(!render(&ctx, "বাংলা"));
+        assert!(!render(&ctx, "বাংলা"));
         ctx.with_plugin::<CjkFontPlugin, _>(|p| {
-            assert!(p.0.scripts_tried.contains(&Script::Hebrew));
+            assert!(p.0.scripts_tried.contains(&Script::Bengali));
             assert_eq!(p.0.registered.len(), 3);
         })
         .unwrap();
         let fonts = ctx.fonts(|f| f.definitions().clone());
-        assert_eq!(fonts.families[&FontFamily::Proportional].first().map(String::as_str), Some("Inter"));
+        assert_eq!(fonts.families[&FontFamily::Proportional].first().map(String::as_str), Some("Arco"));
         for stack in fonts.families.values() {
             assert_eq!(stack.iter().filter(|n| n.starts_with(FONT_PREFIX)).count(), 3);
-            assert_eq!(stack.last().map(String::as_str), Some("system-cjk-2"), "appended last so Latin keeps Inter");
+            assert_eq!(stack.last().map(String::as_str), Some("system-cjk-2"), "appended last so Latin keeps Arco");
         }
     }
 }
@@ -661,7 +663,7 @@ fn lazy_registration_triggers_only_for_supported_scripts() {
     let name = format!("{FONT_PREFIX}-0");
     assert!(fonts.font_data.contains_key(&name));
     for (fam, stack) in &fonts.families {
-        assert_eq!(stack.last(), Some(&name), "{fam:?}: appended last so Latin keeps Inter");
+        assert_eq!(stack.last(), Some(&name), "{fam:?}: appended last so Latin keeps Arco");
     }
 }
 
@@ -813,7 +815,7 @@ fn nodalia_fonts_render_cjk_without_system_fonts() {
             expected.family
         );
         for (fam, stack) in &fonts.families {
-            assert_eq!(stack.last(), Some(&name), "{fam:?}: appended last so Latin keeps Inter");
+            assert_eq!(stack.last(), Some(&name), "{fam:?}: appended last so Latin keeps Arco");
             assert!(stack.first().is_some_and(|f| f != &name), "{fam:?}");
         }
     }
@@ -1799,14 +1801,19 @@ fn the_nodalia_provider_shapes_the_first_headless_frame_in_both_families() {
         eprintln!("skipping: the nodalia-fonts manifest has no Simplified Chinese face");
         return;
     };
-    let Some((korean_index, _)) = nodalia_fonts::NODALIA_FONTS.iter().enumerate().find(|(_, f)| f.family == "NanumGothic") else {
-        eprintln!("skipping: the nodalia-fonts manifest has no Korean face");
-        return;
-    };
-    let Some((arabic_index, _)) = nodalia_fonts::NODALIA_FONTS.iter().enumerate().find(|(_, f)| f.family == "Noto Sans Arabic") else {
-        eprintln!("skipping: the nodalia-fonts manifest has no Arabic face");
-        return;
-    };
+    // Arco draws Korean and Arabic itself: nothing is looked for.
+    for text in ["한", "مرحبا"] {
+        let ctx = egui::Context::default();
+        crate::theme::install_fonts_with(&ctx, eager_sources((|| Some("en_US".into())) as fn() -> Option<String>));
+        ctx.run_ui(Default::default(), |ui| {
+            ui.label(text);
+            ui.label(egui::RichText::new(text).monospace());
+        })
+        .textures_delta
+        .clear();
+        assert!(ctx.fonts_mut(|f| f.has_glyphs(&FontId::monospace(12.0), text)), "{text} is missing from Monospace");
+        assert!(ctx.fonts(|f| f.discovered_fonts().is_empty()), "{text}: Arco has it");
+    }
     let Some((devanagari_index, _)) = nodalia_fonts::NODALIA_FONTS.iter().enumerate().find(|(_, f)| f.family == "Noto Sans Devanagari") else {
         eprintln!("skipping: the nodalia-fonts manifest has no Devanagari face");
         return;
@@ -1820,8 +1827,6 @@ fn the_nodalia_provider_shapes_the_first_headless_frame_in_both_families() {
         ((|| Some("en_US".into())) as fn() -> Option<String>, "かな", baseline_kana_index),
         ((|| Some("en_US".into())) as fn() -> Option<String>, "日本", baseline_han_index),
         ((|| None) as fn() -> Option<String>, "日本", baseline_han_index),
-        ((|| Some("en_US".into())) as fn() -> Option<String>, "한", korean_index),
-        ((|| Some("en_US".into())) as fn() -> Option<String>, "مرحبا", arabic_index),
         ((|| Some("en_US".into())) as fn() -> Option<String>, "नमस्ते", devanagari_index),
         ((|| Some("zh-Hant-TW".into())) as fn() -> Option<String>, "かな", ui_index),
         ((|| Some("zh-Hant-TW".into())) as fn() -> Option<String>, "龍", sc_index),
