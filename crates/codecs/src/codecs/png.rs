@@ -318,7 +318,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
             return Ok(());
         }
         let limit = self.limits.alloc_usize() as u64;
-        let rows = match RasterRows::new(self.bytes.clone(), u64::from(self.width) * self.height as u64, limit) {
+        let rows = match RasterRows::progressive(self.bytes.clone(), u64::from(self.width) * self.height as u64, limit) {
             Ok(rows) => rows,
             Err(RasterError::Unsupported | RasterError::Invalid) => return Ok(()),
             Err(e) => return Err(raster_error(e)),
@@ -333,8 +333,17 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
     fn fill_row(&mut self, at: usize, end: usize) -> Result<(), CodecError> {
         let row = self.buf.get_mut(at..end).ok_or_else(|| err("the image data is longer than the image"))?;
         if let Some(rows) = &mut self.native_rows {
-            if !rows.read_row(row).map_err(raster_error)? {
-                return Err(err("the image data ended early"));
+            match rows.read_row(row) {
+                Ok(true) => {}
+                Ok(false) => return Err(err("the image data ended early")),
+                Err(error) => {
+                    // A broken stream may stop before its IDAT checksum.
+                    // On failure only, inspect the framing to give the same
+                    // diagnostic as a whole image. Never reinflate the data.
+                    let pixels = u64::from(self.width) * self.height as u64;
+                    let check = Frame::new(self.bytes.as_ref(), pixels, self.limits.alloc_usize() as u64);
+                    return Err(raster_error(check.err().unwrap_or(error)));
+                }
             }
         } else {
             self.reader.read_row(row).map_err(map_png_err)?.ok_or_else(|| err("the image data ended early"))?;
