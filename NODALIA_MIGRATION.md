@@ -6,6 +6,8 @@ getnodalia/foundation) and this pull request (CI on Foundation's reusable workfl
 
 ## Current state
 
+2026-12-30 · `nodalia-raster` · Foundation writes indexed, RGB and RGBA BMPs from borrowed rows. Tests compare all four padding lengths, alpha masks and hidden colour against an independent encoder. BMP decoding stays with the compatibility reader.
+
 2026-12-30 · `nodalia-raster` · Foundation reads static PNG headers, palettes, ICC, EXIF and physical size without opening a second pixel decoder. Tests cover metadata on both sides of the pixels, indexed transparency and a combined metadata limit. Animation and unusual extensions keep the compatibility reader.
 
 2026-12-30 · `nodalia-raster` · Foundation frames all PNG exports, including indexed, banded and Adam7 output. Independent reads check 16-bit samples, embedded profiles and multilingual text. Scratch and staged save data use the shared CRC-32, including reads crossing append boundaries.
