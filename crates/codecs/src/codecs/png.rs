@@ -1,4 +1,4 @@
-//! PNG with Foundation pixel compression and `png` framing and decoding: 8/16-bit, Adam7,
+//! PNG with Foundation compression and static frame decoding, and `png` framing and incremental reading: 8/16-bit, Adam7,
 //! iCCP, eXIf, tEXt/zTXt/iTXt (XMP in `XML:com.adobe.xmp`), pHYs.
 
 use std::io::{self, Cursor, Read, Write};
@@ -32,7 +32,11 @@ fn physical_dimensions((x, y): (f32, f32)) -> Option<png::PixelDimensions> {
 
 /// Decodes a whole PNG, by driving a [`PngDecodeRows`] to its end.
 pub(crate) fn decode(bytes: &[u8], limits: &Limits) -> Result<Image, CodecError> {
-    PngDecodeRows::new(bytes, limits)?.step(&mut || true)?.ok_or_else(|| err("the decoder stopped before the image ended"))
+    let mut rows = PngDecodeRows::new(bytes, limits)?;
+    if !rows.interlaced {
+        rows.static_frame()?;
+    }
+    rows.step(&mut || true)?.ok_or_else(|| err("the decoder stopped before the image ended"))
 }
 
 /// PNG bytes shared between the decoder and whoever else keeps them (a placed file's embedded
@@ -274,6 +278,40 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
         if self.done { 1.0 } else { self.rows as f32 / self.height.max(1) as f32 }
     }
 
+    // The synchronous reader and Adam7 already require the entire destination.
+    // Fill the reserved bytes once. The existing metadata pass still receives
+    // both sides of IDAT, including EXIF and text after the pixels.
+    fn static_frame(&mut self) -> Result<bool, CodecError> {
+        use nodalia_raster::png::decode::{Decoder, Error};
+        if self.reader.info().animation_control.is_some() {
+            return Ok(false);
+        }
+        let limit = self.limits.alloc_usize() as u64;
+        let problem = |error| match error {
+            Error::Limit => CodecError::LimitExceeded("PNG samples exceed the image budget".into()),
+            _ => err("invalid PNG image data"),
+        };
+        let frame = match Decoder::new(self.bytes.as_ref(), u64::from(self.width) * self.height as u64, limit) {
+            Ok(frame) => frame,
+            // Keep the existing policy for unsupported extensions and
+            // malformed ancillary tails. Never retry a failed pixel decode.
+            Err(Error::Unsupported | Error::Invalid) => return Ok(false),
+            Err(e) => return Err(problem(e)),
+        };
+        if frame.dimensions() != self.size() || frame.byte_len() != self.size || frame.is_16_bit() != (self.sample == SampleType::U16) {
+            return Err(err("inconsistent PNG output dimensions"));
+        }
+        self.buf.resize(self.size, 0);
+        frame.read_into(&mut self.buf).map_err(problem)?;
+        self.rows = self.height;
+        #[cfg(test)]
+        {
+            self.pixel_finalizations += 1;
+        }
+        self.begin_tail()?;
+        Ok(true)
+    }
+
     /// Decodes at least one row (the whole image if it is interlaced), then goes on while `more()`
     /// returns true. `Some` once the image is complete, after which the decoder is spent.
     pub fn step(&mut self, more: &mut dyn FnMut() -> bool) -> Result<Option<Image>, CodecError> {
@@ -283,6 +321,9 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
         // Once the pixels are complete and the tail is known, a step only reads metadata:
         // running the pixel reader again after `begin_tail` would decode an Adam7 frame twice
         // or finish the image data again on every metadata yield.
+        if !self.tail && self.interlaced {
+            self.static_frame()?;
+        }
         if !self.tail {
             if self.interlaced {
                 // An Adam7 frame is decoded in one go, over the whole output buffer.
@@ -2226,6 +2267,8 @@ mod rows_tests {
                     let opts = EncodeOptions { png_interlaced: interlaced, ..Default::default() };
                     let bytes = crate::encode(&img, Format::Png, &opts).unwrap();
                     let (w, h, pixels) = one_call(&bytes).unwrap();
+                    let whole = decode(&bytes, &Limits::default()).unwrap();
+                    assert_eq!(whole.data(), pixels.as_slice(), "whole {layout:?} {sample:?} interlaced={interlaced}");
                     for per_call in [1usize, 7, usize::MAX] {
                         let mut rows = PngDecodeRows::new(bytes.as_slice(), &Limits::default()).unwrap();
                         let mut left = per_call;
@@ -2246,6 +2289,34 @@ mod rows_tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn foundation_reads_the_frame_once_before_metadata_yields() {
+        for interlaced in [false, true] {
+            let text = "Nodalia".repeat(12_000);
+            let img = image(13, 9, ChannelLayout::Rgba, SampleType::U16).with_meta(Metadata {
+                dpi: Some((150.0, 300.0)),
+                text: vec![("Comment".into(), text.clone())],
+                ..Default::default()
+            });
+            let opts = EncodeOptions { png_interlaced: interlaced, ..Default::default() };
+            let bytes = crate::encode(&img, Format::Png, &opts).unwrap();
+            let mut rows = PngDecodeRows::new(bytes.as_slice(), &Limits::default()).unwrap();
+            assert!(rows.static_frame().unwrap());
+            let mut steps = 0;
+            let got = loop {
+                steps += 1;
+                assert!(steps < 10000);
+                if let Some(img) = rows.step(&mut || false).unwrap() {
+                    break img;
+                }
+            };
+            assert_eq!(rows.pixel_finalizations, 1);
+            assert_eq!(got.data(), img.data());
+            assert_eq!(got.meta.dpi, Some((150.0, 300.0)));
+            assert!(got.meta.text.iter().any(|(key, value)| key == "Comment" && value == &text));
         }
     }
 

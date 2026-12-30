@@ -6,6 +6,8 @@ getnodalia/foundation) and this pull request (CI on Foundation's reusable workfl
 
 ## Current state
 
+2026-12-30 · `nodalia-raster` · Foundation decodes complete static PNG frames directly into the image buffer. Incremental row reads and APNG keep their streaming reader. Tests compare all channel layouts and both sample depths with independent reads and check text and resolution across yields.
+
 2026-12-29 · `nodalia-raster` · Lienzo packs palette indices with Foundation filters at 1, 2, 4 or 8 bits per pixel and writes raw PNG rows in bounded IDAT chunks. Tests decode odd widths and check the full palette. The png crate still frames metadata and decodes files.
 
 2026-12-29 · `nodalia-raster` · Foundation filters parallel bands with the preceding row and streams Adam7 passes into one zlib stream. The filter oracle and interlaced round trips cover all PNG byte widths.
