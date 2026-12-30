@@ -1,6 +1,7 @@
 //! Formats delegated to the `image` crate (pure-Rust features only):
-//! GIF, ICO, QOI, Radiance HDR and AVIF encode (feature `avif`). BMP and Targa use
-//! this backend only for reading. Foundation writes BMP and [`super::tga`] writes Targa.
+//! GIF, ICO, Radiance HDR, AVIF encode (feature `avif`), Targa input and
+//! compatibility BMP reads. Foundation handles QOI and standard Windows BMP.
+//! [`super::tga`] writes Targa.
 
 use std::io::{Cursor, Read};
 
@@ -18,7 +19,6 @@ fn image_format(f: Format) -> Option<ImageFormat> {
         Format::Bmp => ImageFormat::Bmp,
         Format::Tga => ImageFormat::Tga,
         Format::Ico => ImageFormat::Ico,
-        Format::Qoi => ImageFormat::Qoi,
         Format::Hdr => ImageFormat::Hdr,
         Format::Avif => ImageFormat::Avif,
         _ => return None,
@@ -34,6 +34,9 @@ fn map_err(f: Format, e: image::ImageError) -> CodecError {
 }
 
 pub(crate) fn bmp_palette(bytes: &[u8]) -> Result<Option<Vec<[u8; 3]>>, CodecError> {
+    if let Some(reader) = native_bitmap(Format::Bmp, bytes)? {
+        return Ok(reader.palette());
+    }
     let decoder = image::codecs::bmp::BmpDecoder::new(Cursor::new(bytes)).map_err(|e| map_err(Format::Bmp, e))?;
     let mut palette = decoder.get_palette().map(|palette| palette.to_vec());
     // The decoder always hands back 256 entries (it pads a short table with black to survive
@@ -81,6 +84,41 @@ fn bmp_error(e: nodalia_raster::bmp::Error) -> CodecError {
     CodecError::encode(Format::Bmp, format!("BMP output: {e:?}"))
 }
 
+fn bitmap_error(f: Format, err: nodalia_raster::decode::Error) -> CodecError {
+    match err {
+        nodalia_raster::decode::Error::Limit => CodecError::LimitExceeded(format!("{f:?} image exceeds the allocation limit")),
+        _ => CodecError::malformed(f, "invalid header, palette or pixel data"),
+    }
+}
+
+// Unsupported BMP variants may need the compatibility decoder. A damaged
+// native stream must never reach a more permissive decoder on retry.
+fn native_bitmap(f: Format, bytes: &[u8]) -> Result<Option<nodalia_raster::decode::Decoder<'_>>, CodecError> {
+    use nodalia_raster::decode::{Decoder, Error};
+    let d = match f {
+        Format::Qoi => Decoder::qoi(bytes),
+        Format::Bmp => Decoder::bmp(bytes),
+        _ => return Ok(None),
+    };
+    match d {
+        Ok(reader) => Ok(Some(reader)),
+        Err(Error::Unsupported) => Ok(None),
+        Err(e) => Err(bitmap_error(f, e)),
+    }
+}
+
+fn checked_bitmap<'a>(f: Format, bytes: &'a [u8], limits: &Limits) -> Result<Option<nodalia_raster::decode::Decoder<'a>>, CodecError> {
+    let Some(reader) = native_bitmap(f, bytes)? else { return Ok(None) };
+    let (w, h) = reader.dimensions();
+    let bpp = reader.bytes_per_pixel();
+    limits.check_bytes(w, h, bpp)?;
+    // A one-byte run can describe 62 QOI pixels. A one-bit bitmap
+    // expands at most eight RGB pixels per byte of packed input.
+    let declared = (u64::from(w) * u64::from(h)).saturating_mul(bpp);
+    Limits::check_plausible(declared, bytes.len(), if f == Format::Qoi { 62 * 4 } else { 8 * 3 })?;
+    Ok(Some(reader))
+}
+
 /// The `image` decoder for `f` with our limits, its header read and its size checked.
 fn open<'a>(f: Format, bytes: &'a [u8], limits: &Limits) -> Result<impl ImageDecoder + 'a, CodecError> {
     let fmt = image_format(f).ok_or_else(|| CodecError::unsupported(f, "not handled by image backend"))?;
@@ -101,7 +139,7 @@ fn open<'a>(f: Format, bytes: &'a [u8], limits: &Limits) -> Result<impl ImageDec
     limits.check_bytes(w, h, bpp)?;
     // `DynamicImage::from_decoder` allocates the whole image before reading a pixel, so a
     // header-only file must not be able to ask for gigabytes (#8597). GIF's LZW tops out near
-    // 11000:1 of RGBA output and TGA's and QOI's runs far below; AVIF has already decoded by now.
+    // 11000:1 of RGBA output and TGA's runs far below; AVIF has already decoded by now.
     // Radiance HDR's old-style RLE repeat markers multiply their counts by 256 each in a row, so
     // no ratio bounds a valid file: only the allocation limit above applies to it.
     let declared = u64::from(w).saturating_mul(u64::from(h)).saturating_mul(bpp);
@@ -199,6 +237,12 @@ fn ico_png_profiles_fit(b: &[u8], limits: &Limits) -> Result<(), CodecError> {
 }
 
 pub(crate) fn decode(f: Format, bytes: &[u8], limits: &Limits) -> Result<Image, CodecError> {
+    if let Some(reader) = checked_bitmap(f, bytes, limits)? {
+        let (w, h) = reader.dimensions();
+        let layout = if reader.layout() == nodalia_raster::encode::Layout::Rgb { ChannelLayout::Rgb } else { ChannelLayout::Rgba };
+        let data = reader.samples8(limits.max_alloc).map_err(|e| bitmap_error(f, e))?;
+        return Image::from_u8(w, h, layout, data);
+    }
     let mut dec = open(f, bytes, limits)?;
     let icc = dec.icc_profile().ok().flatten();
     let exif = dec.exif_metadata().ok().flatten();
@@ -216,6 +260,10 @@ pub(crate) fn decode(f: Format, bytes: &[u8], limits: &Limits) -> Result<Image, 
 /// same reader, limits and size check, without decoding pixels. AVIF is refused: its decoder
 /// decodes the image as it opens.
 pub(crate) fn probe(f: Format, bytes: &[u8], limits: &Limits) -> Result<(u32, u32, Option<Vec<u8>>), CodecError> {
+    if let Some(reader) = checked_bitmap(f, bytes, limits)? {
+        let (w, h) = reader.dimensions();
+        return Ok((w, h, None));
+    }
     if f == Format::Avif {
         return Err(CodecError::unsupported(f, "no header-only size probe"));
     }
@@ -342,7 +390,6 @@ fn to_dynamic(img: &Image) -> Result<DynamicImage, CodecError> {
 }
 
 pub(crate) fn encode(f: Format, src: &Image, plan: Plan, opts: &EncodeOptions) -> Result<Vec<u8>, CodecError> {
-    let fmt = image_format(f).ok_or_else(|| CodecError::unsupported(f, "not handled by image backend"))?;
     if let Some((mw, mh)) = f.max_dimensions()
         && (src.width() > mw || src.height() > mh)
     {
@@ -353,15 +400,20 @@ pub(crate) fn encode(f: Format, src: &Image, plan: Plan, opts: &EncodeOptions) -
     if f == Format::Tga {
         return super::tga::encode(&img);
     }
-    if f == Format::Bmp {
+    if matches!(f, Format::Bmp | Format::Qoi) {
         use nodalia_raster::encode::Layout;
         let layout = match (img.layout(), img.sample_type()) {
             (ChannelLayout::Rgb, SampleType::U8) => Layout::Rgb,
             (ChannelLayout::Rgba, SampleType::U8) => Layout::Rgba,
-            _ => return Err(CodecError::InvalidImage("BMP requires RGB8 or RGBA8 after conversion".into())),
+            _ => return Err(CodecError::InvalidImage(format!("{f:?} requires RGB8 or RGBA8 after conversion"))),
         };
+        if f == Format::Qoi {
+            return nodalia_raster::qoi::samples8(img.width(), img.height(), layout, img.data())
+                .map_err(|e| CodecError::encode(f, format!("QOI output: {e:?}")));
+        }
         return nodalia_raster::bmp::samples8(img.width(), img.height(), layout, img.data()).map_err(bmp_error);
     }
+    let fmt = image_format(f).ok_or_else(|| CodecError::unsupported(f, "not handled by image backend"))?;
     let dynimg = to_dynamic(&img)?;
     let mut cursor = Cursor::new(Vec::new());
     match f {
@@ -381,6 +433,32 @@ pub(crate) fn encode(f: Format, src: &Image, plan: Plan, opts: &EncodeOptions) -
 #[cfg(test)]
 mod indexed_tests {
     use super::*;
+
+    #[test]
+    fn native_bitmap_probes_preserve_limits_without_reading_pixels() {
+        let rgb = [127, 80, 31, 1, 2, 3];
+        let img = Image::from_u8(2, 1, ChannelLayout::Rgb, rgb.to_vec()).unwrap();
+        for (f, header) in [(Format::Qoi, 14), (Format::Bmp, 54)] {
+            let data = crate::encode(&img, f, &EncodeOptions::default()).unwrap();
+            let mut limits = Limits { max_alloc: 6, ..Default::default() };
+            assert!(native_bitmap(f, &data).unwrap().is_some());
+            assert_eq!(probe(f, &data[..header], &limits).unwrap(), (2, 1, None));
+            assert!(decode(f, &data[..header], &limits).is_err());
+            assert_eq!(decode(f, &data, &limits).unwrap().data(), &rgb);
+            limits.max_alloc = 5;
+            assert!(matches!(probe(f, &data, &limits), Err(CodecError::LimitExceeded(_))));
+            assert!(matches!(decode(f, &data, &limits), Err(CodecError::LimitExceeded(_))));
+        }
+    }
+
+    #[test]
+    fn qoi_reads_wrapped_channels_and_rejects_excess_runs() {
+        let mut bytes = *b"qoif\0\0\0\x02\0\0\0\x01\x04\x00\x5b\xc0\0\0\0\0\0\0\0\x01";
+        let image = decode(Format::Qoi, &bytes, &Limits::default()).unwrap();
+        assert_eq!(image.data(), &[255, 0, 1, 255, 255, 0, 1, 255]);
+        bytes[15] = 0xc1;
+        assert!(matches!(decode(Format::Qoi, &bytes, &Limits::default()), Err(CodecError::Malformed { .. })));
+    }
 
     #[test]
     fn bmp_rows_keep_hidden_rgb_and_match_the_reference_encoder() {

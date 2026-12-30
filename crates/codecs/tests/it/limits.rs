@@ -499,7 +499,7 @@ fn image_crate_headers_declaring_gigabytes_need_a_plausible_file_size() {
     bmp[22..26].copy_from_slice(&(side as i32).to_le_bytes());
     refused_as_implausible(Format::Bmp, &bmp);
     let mut qoi = encoded(Format::Qoi);
-    // The qoi crate refuses more than 400 M pixels itself, so 20000 x 20000 (1.6 GB).
+    // A tiny QOI stream cannot describe 20000 x 20000 pixels (1.6 GB).
     qoi[4..8].copy_from_slice(&20000u32.to_be_bytes());
     qoi[8..12].copy_from_slice(&20000u32.to_be_bytes());
     refused_as_implausible(Format::Qoi, &qoi);
