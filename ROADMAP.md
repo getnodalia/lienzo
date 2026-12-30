@@ -128,7 +128,7 @@ Detail and the next releases: [docs/roadmap.md](docs/roadmap.md).
 
 | Date | Entry |
 |---|---|
-| 2026-12-30 | M11 · Foundation decodes complete static PNG frames directly into the image buffer. Incremental row reads and APNG keep their streaming reader. Tests compare all channel layouts and both sample depths with independent reads and check text and resolution across yields. |
+| 2026-12-30 | M11 · Foundation decodes complete static PNG frames directly into the image buffer. Resumable static reads share the same sample conversion and checksum checks. APNG keeps its animation reader. Tests compare all channel layouts and both sample depths with independent reads and check text and resolution across yields. |
 | 2026-12-29 | M11 · Lienzo packs palette indices with Foundation filters at 1, 2, 4 or 8 bits per pixel and writes raw PNG rows in bounded IDAT chunks. Tests decode odd widths and check the full palette. |
 | 2026-12-29 | M11 · Foundation filters parallel bands with the preceding row and streams Adam7 passes into one zlib stream. The filter oracle and interlaced round trips cover all PNG byte widths. |
 | 2026-12-29 | M11 · JPEG colour headers and PNG scale conversion share Foundation code. No new file formats or score changes. |
@@ -150,7 +150,7 @@ Detail and the next releases: [docs/roadmap.md](docs/roadmap.md).
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-30 | minor | Foundation decodes complete static PNG frames directly into the image buffer. Incremental row reads and APNG keep their streaming reader. Tests compare all channel layouts and both sample depths with independent reads and check text and resolution across yields. |
+| 2026-12-30 | minor | Foundation decodes complete static PNG frames directly into the image buffer. Resumable static reads share the same sample conversion and checksum checks. APNG keeps its animation reader. Tests compare all channel layouts and both sample depths with independent reads and check text and resolution across yields. |
 | 2026-12-29 | minor | Share JPEG marker scanning and PNG scale conversion with Foundation. Keep colour marker order and resolution precedence. Both indexed and continuous-tone PNGs reject unrepresentable axes. |
 | 2026-12-29 | minor | Foundation decodes gzip parts in the web fallback. The streaming test checks for output before EOF and rejects trailing data. The NodUI repository URL follows its rename at the same revision. |
 | 2026-10-22 | minor | Print: Japanese paper sizes (はがき, 往復はがき, JIS B5/B4, A6, L判, 2L判, KG判, 六切, 四切) in the Print dialog, `file.print` and the PDF output |

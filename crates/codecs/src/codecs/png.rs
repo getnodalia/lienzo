@@ -1,7 +1,9 @@
-//! PNG with Foundation compression and static frame decoding, and `png` framing and incremental reading: 8/16-bit, Adam7,
+//! PNG with Foundation compression, static frames and scanlines, and `png` metadata and animation: 8/16-bit, Adam7,
 //! iCCP, eXIf, tEXt/zTXt/iTXt (XMP in `XML:com.adobe.xmp`), pHYs.
 
 use std::io::{self, Cursor, Read, Write};
+
+use nodalia_raster::png::decode::{Decoder as Frame, Error as RasterError, Rows as RasterRows};
 
 use crate::Format;
 use crate::error::CodecError;
@@ -115,6 +117,7 @@ impl<B: AsRef<[u8]>> AsRef<[u8]> for SharedInput<B> {
 /// over the image, so no row is final before the last pass.
 pub struct PngDecodeRows<B: AsRef<[u8]>> {
     reader: png::Reader<Tracked<SharedInput<B>>>,
+    native_rows: Option<Box<RasterRows<SharedInput<B>>>>,
     at: std::sync::Arc<std::sync::atomic::AtomicU64>,
     bytes: SharedInput<B>,
     limits: Limits,
@@ -214,6 +217,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
         let interlaced = info.interlaced;
         Ok(Self {
             reader,
+            native_rows: None,
             at,
             bytes,
             limits: *limits,
@@ -282,27 +286,22 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
     // Fill the reserved bytes once. The existing metadata pass still receives
     // both sides of IDAT, including EXIF and text after the pixels.
     fn static_frame(&mut self) -> Result<bool, CodecError> {
-        use nodalia_raster::png::decode::{Decoder, Error};
         if self.reader.info().animation_control.is_some() {
             return Ok(false);
         }
         let limit = self.limits.alloc_usize() as u64;
-        let problem = |error| match error {
-            Error::Limit => CodecError::LimitExceeded("PNG samples exceed the image budget".into()),
-            _ => err("invalid PNG image data"),
-        };
-        let frame = match Decoder::new(self.bytes.as_ref(), u64::from(self.width) * self.height as u64, limit) {
+        let frame = match Frame::new(self.bytes.as_ref(), u64::from(self.width) * self.height as u64, limit) {
             Ok(frame) => frame,
             // Keep the existing policy for unsupported extensions and
             // malformed ancillary tails. Never retry a failed pixel decode.
-            Err(Error::Unsupported | Error::Invalid) => return Ok(false),
-            Err(e) => return Err(problem(e)),
+            Err(RasterError::Unsupported | RasterError::Invalid) => return Ok(false),
+            Err(e) => return Err(raster_error(e)),
         };
         if frame.dimensions() != self.size() || frame.byte_len() != self.size || frame.is_16_bit() != (self.sample == SampleType::U16) {
             return Err(err("inconsistent PNG output dimensions"));
         }
         self.buf.resize(self.size, 0);
-        frame.read_into(&mut self.buf).map_err(problem)?;
+        frame.read_into(&mut self.buf).map_err(raster_error)?;
         self.rows = self.height;
         #[cfg(test)]
         {
@@ -310,6 +309,49 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
         }
         self.begin_tail()?;
         Ok(true)
+    }
+
+    // Start only once, after the caller has agreed to consume rows. The
+    // animation reader and the compatibility cases mirror static_frame.
+    fn start_rows(&mut self) -> Result<(), CodecError> {
+        if self.rows != 0 || self.interlaced || self.reader.info().animation_control.is_some() {
+            return Ok(());
+        }
+        let limit = self.limits.alloc_usize() as u64;
+        let rows = match RasterRows::new(self.bytes.clone(), u64::from(self.width) * self.height as u64, limit) {
+            Ok(rows) => rows,
+            Err(RasterError::Unsupported | RasterError::Invalid) => return Ok(()),
+            Err(e) => return Err(raster_error(e)),
+        };
+        if rows.dimensions() != self.size() || rows.row_bytes() != self.line || rows.is_16_bit() != (self.sample == SampleType::U16) {
+            return Err(err("inconsistent PNG output dimensions"));
+        }
+        self.native_rows = Some(Box::new(rows));
+        Ok(())
+    }
+
+    fn fill_row(&mut self, at: usize, end: usize) -> Result<(), CodecError> {
+        let row = self.buf.get_mut(at..end).ok_or_else(|| err("the image data is longer than the image"))?;
+        if let Some(rows) = &mut self.native_rows {
+            if !rows.read_row(row).map_err(raster_error)? {
+                return Err(err("the image data ended early"));
+            }
+        } else {
+            self.reader.read_row(row).map_err(map_png_err)?.ok_or_else(|| err("the image data ended early"))?;
+            if self.sample == SampleType::U16 {
+                to_native_endian(row);
+            }
+        }
+        self.rows += 1;
+        Ok(())
+    }
+
+    fn end_rows(&mut self) -> Result<(), CodecError> {
+        // Foundation verifies the exact end of the stream with the last row.
+        if self.native_rows.take().is_none() && self.reader.read_row(&mut []).map_err(map_png_err)?.is_some() {
+            return Err(err("the image has more rows than its header declares"));
+        }
+        Ok(())
     }
 
     /// Decodes at least one row (the whole image if it is interlaced), then goes on while `more()`
@@ -335,6 +377,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
                     to_native_endian(&mut self.buf);
                 }
             }
+            self.start_rows()?;
             while self.rows < self.height {
                 let at = self.rows.checked_mul(self.line).ok_or_else(|| err("image too large"))?;
                 let end = at.checked_add(self.line).ok_or_else(|| err("image too large"))?;
@@ -343,12 +386,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
                 if self.buf.len() < end {
                     self.buf.resize(end, 0);
                 }
-                let row = self.buf.get_mut(at..end).ok_or_else(|| err("the image data is longer than the image"))?;
-                self.reader.read_row(row).map_err(map_png_err)?.ok_or_else(|| err("the image data ended early"))?;
-                if self.sample == SampleType::U16 {
-                    to_native_endian(row);
-                }
-                self.rows += 1;
+                self.fill_row(at, end)?;
                 if self.rows < self.height && !more() {
                     return Ok(None);
                 }
@@ -358,10 +396,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
                 {
                     self.pixel_finalizations += 1;
                 }
-                // No row is left: this reads on to the end of the image data.
-                if self.reader.read_row(&mut []).map_err(map_png_err)?.is_some() {
-                    return Err(err("the image has more rows than its header declares"));
-                }
+                self.end_rows()?;
                 self.buf.truncate(self.line.saturating_mul(self.height));
             }
             // The chunks after the pixels, one bounded batch at a time: a large text chunk never
@@ -397,6 +432,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
         }
         let group = usize::try_from(group.max(1)).unwrap_or(usize::MAX);
         if !self.tail {
+            self.start_rows()?;
             while self.rows < self.height {
                 let held = self.rows - self.group_start;
                 let at = held.checked_mul(self.line).ok_or_else(|| err("image too large"))?;
@@ -405,14 +441,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
                     self.buf.try_reserve_exact(end - self.buf.len()).map_err(|_| CodecError::LimitExceeded("cannot allocate a group of rows".into()))?;
                     self.buf.resize(end, 0);
                 }
-                let row = self.buf.get_mut(at..end).ok_or_else(|| err("invalid PNG row group"))?;
-                if self.reader.read_row(row).map_err(map_png_err)?.is_none() {
-                    return Err(err("the image data ends before the last row").into());
-                }
-                if self.sample == SampleType::U16 {
-                    to_native_endian(row);
-                }
-                self.rows += 1;
+                self.fill_row(at, end)?;
                 if self.rows - self.group_start == group || self.rows == self.height {
                     let data = self.buf.get(..end).ok_or_else(|| err("invalid PNG row group"))?;
                     sink(u32::try_from(self.group_start).map_err(|_| err("image too large"))?, data)?;
@@ -422,10 +451,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
                     return Ok(None);
                 }
             }
-            // Past the last row: trailing damage fails the same way it does in `decode`.
-            if self.reader.read_row(&mut []).map_err(map_png_err)?.is_some() {
-                return Err(err("the image has more rows than its header declares").into());
-            }
+            self.end_rows()?;
             self.begin_tail()?;
         }
         while !self.text.done {
@@ -785,6 +811,14 @@ pub fn stereo(bytes: &[u8]) -> Option<PngStereo> {
         return PngStereo::from_mode(data[0]);
     }
     None
+}
+
+fn raster_error(error: RasterError) -> CodecError {
+    match error {
+        RasterError::Limit => CodecError::LimitExceeded("PNG samples exceed the image budget".into()),
+        RasterError::Checksum => err("invalid PNG chunk checksum"),
+        _ => err("invalid PNG image data"),
+    }
 }
 
 fn map_png_err(e: png::DecodingError) -> CodecError {
@@ -2290,6 +2324,37 @@ mod rows_tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn foundation_rows_resume_and_report_the_same_damaged_chunk() {
+        let img = image(23, 9, ChannelLayout::Rgba, SampleType::U16);
+        let mut bytes = crate::encode(&img, Format::Png, &EncodeOptions::default()).unwrap();
+        let limits = Limits::default();
+        {
+            let mut rows = PngDecodeRows::new_streaming(bytes.as_slice(), &limits).unwrap();
+            let mut pixels = Vec::new();
+            while rows
+                .step_stream::<CodecError>(2, &mut || false, &mut |_, data| {
+                    pixels.extend_from_slice(data);
+                    Ok(())
+                })
+                .unwrap()
+                .is_none()
+            {
+                if rows.rows < 9 {
+                    assert!(rows.native_rows.is_some());
+                }
+                assert!(rows.buf.len() <= 2 * rows.line);
+            }
+            assert_eq!(pixels, img.data());
+        }
+        let data = bytes.windows(4).position(|w| w == b"IDAT").unwrap() + 4;
+        bytes[data] ^= 1;
+        let whole = decode(&bytes, &limits).err().unwrap().to_string();
+        let streamed = decode_rows::<CodecError>(&bytes, &limits, 2, &mut |_| Ok(true), &mut |_, _| Ok(())).err().unwrap().to_string();
+        assert_eq!(whole, streamed);
+        assert!(whole.contains("checksum"));
     }
 
     #[test]
