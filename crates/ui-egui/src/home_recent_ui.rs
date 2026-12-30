@@ -281,7 +281,7 @@ fn load_thumbnail_image_bounded(path: &str, file_len: u64) -> Option<ColorImage>
         ..Default::default()
     };
 
-    // 2. If a native document (.lienzo, or the older .pcraft), read the embedded thumbnail PNG
+    // 2. If a native document (.lie, or the older .pcraft), read the embedded thumbnail PNG
     if lienzo_format::is_native_extension(ext) {
         if std_path.is_dir() {
             let thumb_path = std_path.join("thumb.png");

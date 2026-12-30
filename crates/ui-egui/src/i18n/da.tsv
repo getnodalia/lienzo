@@ -5058,7 +5058,7 @@ cameraRaw	White Balance: As Shot	Hvidbalance: Som fotograferet
 	Website	Websted
 	Skip transform when placing	Spring transformering over ved placering
 	Memory usage percent	Hukommelsesbrug i procent
-	Save Full-Size Composite in .lienzo Files	Gem sammensat billede i fuld størrelse i .lienzo-filer
+	Save Full-Size Composite in .lie Files	Gem sammensat billede i fuld størrelse i .lie-filer
 smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded source; format-specific features may change.	Indhold fra AI/PDF/EPS redigeres som SVG. Ved lagring erstattes den indlejrede kilde; formatspecifikke funktioner kan ændre sig.
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Ugyldig talindtastning. Der kræves et heltal mellem {min}% og {max}%. Den forrige værdi blev indsat.
 	Select Layer Under Cursor	Markér lag under markøren

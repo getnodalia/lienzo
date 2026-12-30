@@ -433,7 +433,7 @@ pub struct ExportOptions {
     /// [`PsdExportOptions::read_linked_files`]). On by default; automation turns it off.
     pub read_linked_files: bool,
     /// `.pcraft`: request the flattened document at its canvas size as `composite/full.png`
-    /// (Preferences › File Handling › Save Full-Size Composite in .lienzo Files). The save may
+    /// (Preferences › File Handling › Save Full-Size Composite in .lie Files). The save may
     /// omit it; check the manifest's `full_composite` member ([`lienzo_format::read_full_composite`]
     /// reads it). Off by default.
     pub pcraft_full_composite: bool,
@@ -1182,18 +1182,16 @@ fn export_stages_with_renderer(
 ) -> Result<EncodedExport, IoError> {
     let ext = extension(name_or_ext);
     if ext == "pdn" {
-        return Err(IoError::Unsupported("PDN is import-only; save as .lienzo to preserve all layers and blend modes".into()));
+        return Err(IoError::Unsupported("PDN is import-only; save as .lie to preserve all layers and blend modes".into()));
     }
     if affinity::EXTENSIONS.contains(&ext.as_str()) {
-        return Err(IoError::Unsupported("Affinity export is not implemented; save a new PSD, PNG or .lienzo copy".into()));
+        return Err(IoError::Unsupported("Affinity export is not implemented; save a new PSD, PNG or .lie copy".into()));
     }
     if kra::EXTENSIONS.contains(&ext.as_str()) {
-        return Err(IoError::Unsupported("Krita files are import-only; save as .ora to open the layers in Krita, or .lienzo to keep everything".into()));
+        return Err(IoError::Unsupported("Krita files are import-only; save as .ora to open the layers in Krita, or .lie to keep everything".into()));
     }
     if ext == "xcf" {
-        return Err(IoError::Unsupported(
-            "XCF is GIMP's own format and Lienzo only opens it; save as .lienzo to keep the layers, or export a flat image".into(),
-        ));
+        return Err(IoError::Unsupported("XCF is GIMP's own format and Lienzo only opens it; save as .lie to keep the layers, or export a flat image".into()));
     }
     if ext == "ora" {
         let mut res = ora::export(doc)?;

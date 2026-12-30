@@ -4748,7 +4748,7 @@ navigator	Zoom	תקריב
 	Skip transform when placing	דלג על הטרנספורמציה בעת הצבה
 	Drag a crop box · drag inside to move · edges resize ({ratio} ratio, {centre} center) · Space moves while drawing · arrows nudge · X swaps orientation · {commit} commits · Esc cancels	גרור תיבת חיתוך · גרור פנימה כדי להזיז · הקצוות משנים גודל (יחס {ratio}, מרכז {centre}) · רווח מזיז בזמן ציור · החיצים מזיזים מעט · X מחליף כיוון · {commit} מאשר · Esc מבטל
 	Memory usage percent	אחוז שימוש בזיכרון
-	Save Full-Size Composite in .lienzo Files	שמור הרכבה בגודל מלא בקובצי .lienzo
+	Save Full-Size Composite in .lie Files	שמור הרכבה בגודל מלא בקובצי .lie
 	Scratch Size Limit (MB, 0 = No Limit)	מגבלת גודל דיסק זמני (MB, 0 = ללא הגבלה)
 	How the camera's color filter mosaic is filled in. It is applied when the file opens; the preview shows the method it was opened with.	האופן שבו מושלם מוזאיקת מסנן הצבע של המצלמה. הוא מוחל בעת פתיחת הקובץ; התצוגה המקדימה מציגה את השיטה שבה הקובץ נפתח.
 	Hirakawa–Parks: the cleanest edges and the least color fringing, the slowest.	Hirakawa–Parks: הקצוות הנקיים ביותר והכי פחות שוליים צבעוניים, האיטי ביותר.

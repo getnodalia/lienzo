@@ -4791,7 +4791,7 @@ navigator	Zoom	Zoom
 	Skip transform when placing	Omitere transformare la plasare
 	Drag a crop box · drag inside to move · edges resize ({ratio} ratio, {centre} center) · Space moves while drawing · arrows nudge · X swaps orientation · {commit} commits · Esc cancels	Trageți o casetă de decupare · trageți în interior pentru a muta · marginile redimensionează (raport {ratio}, centru {centre}) · Space mută în timpul desenării · săgețile deplasează ușor · X schimbă orientarea · {commit} confirmă · Esc anulează
 	Memory usage percent	Procent utilizare memorie
-	Save Full-Size Composite in .lienzo Files	Salvare compoziție la dimensiune completă în fișierele .lienzo
+	Save Full-Size Composite in .lie Files	Salvare compoziție la dimensiune completă în fișierele .lie
 	Scratch Size Limit (MB, 0 = No Limit)	Limită dimensiune disc de lucru (MB, 0 = fără limită)
 	How the camera's color filter mosaic is filled in. It is applied when the file opens; the preview shows the method it was opened with.	Modul în care se completează mozaicul filtrului de culoare al camerei. Se aplică la deschiderea fișierului; previzualizarea arată metoda cu care a fost deschis.
 	Hirakawa–Parks: the cleanest edges and the least color fringing, the slowest.	Hirakawa–Parks: cele mai curate margini și cele mai puține franjuri de culoare, cea mai lentă.

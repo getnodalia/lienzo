@@ -33,31 +33,33 @@ fn pdn_save_requests_a_native_copy_without_overwriting_the_source() {
     let ctx = egui::Context::default();
     menus::invoke(&mut app, &ctx, "file.save", json!({})).unwrap();
     app.poll_file_dialog(&ctx, None);
-    assert!(matches!(open.borrow().as_slice(), [(FileDialogRequest::Save { suggested }, _)] if suggested == "/pics/layers.lienzo"));
-    answer(&open, Some(FileDialogAnswer::SaveTo("/pics/layers.lienzo".into())));
+    assert!(matches!(open.borrow().as_slice(), [(FileDialogRequest::Save { suggested }, _)] if suggested == "/pics/layers.lie"));
+    answer(&open, Some(FileDialogAnswer::SaveTo("/pics/layers.lie".into())));
     app.poll_file_dialog(&ctx, None);
-    assert_eq!(*written.borrow(), ["/pics/layers.lienzo"]);
-    assert_eq!(app.session.active().unwrap().path.as_deref(), Some("/pics/layers.lienzo"));
+    assert_eq!(*written.borrow(), ["/pics/layers.lie"]);
+    assert_eq!(app.session.active().unwrap().path.as_deref(), Some("/pics/layers.lie"));
 }
 
-/// A document saved before Lienzo had its own extension: File › Save writes it back where it
-/// is, under its old name, and Save As offers it as `.lienzo`.
+/// A document saved under an earlier extension: File › Save writes it back where it is, under
+/// its old name, and Save As offers it as `.lie`.
 #[test]
-fn a_pcraft_document_saves_in_place_and_save_as_offers_lienzo() {
-    let (mut app, open, written) = app();
-    app.session.active_mut().unwrap().path = Some("/pics/old.pcraft".into());
-    let ctx = egui::Context::default();
-    menus::invoke(&mut app, &ctx, "file.save", json!({})).unwrap();
-    app.poll_file_dialog(&ctx, None);
-    assert!(open.borrow().is_empty(), "File › Save asks nothing");
-    assert_eq!(*written.borrow(), ["/pics/old.pcraft"]);
-    menus::invoke(&mut app, &ctx, "file.saveAs", json!({})).unwrap();
-    app.poll_file_dialog(&ctx, None);
-    assert!(
-        matches!(open.borrow().as_slice(), [(FileDialogRequest::Save { suggested }, _)] if suggested == "/pics/old.lienzo"),
-        "{:?}",
-        open.borrow().first().map(|(r, _)| r.clone())
-    );
+fn an_older_document_saves_in_place_and_save_as_offers_lie() {
+    for old in ["/pics/old.pcraft", "/pics/old.lienzo"] {
+        let (mut app, open, written) = app();
+        app.session.active_mut().unwrap().path = Some(old.into());
+        let ctx = egui::Context::default();
+        menus::invoke(&mut app, &ctx, "file.save", json!({})).unwrap();
+        app.poll_file_dialog(&ctx, None);
+        assert!(open.borrow().is_empty(), "File › Save asks nothing");
+        assert_eq!(*written.borrow(), [old]);
+        menus::invoke(&mut app, &ctx, "file.saveAs", json!({})).unwrap();
+        app.poll_file_dialog(&ctx, None);
+        assert!(
+            matches!(open.borrow().as_slice(), [(FileDialogRequest::Save { suggested }, _)] if suggested == "/pics/old.lie"),
+            "{:?}",
+            open.borrow().first().map(|(r, _)| r.clone())
+        );
+    }
 }
 
 /// A real flat JPEG import, optionally edited to contain another layer. A filename without a
@@ -114,7 +116,7 @@ fn save_dialog_preserves_flat_and_existing_layered_format_defaults() {
         ("/pics/My image.JPEG", false),
         ("/pics/My image.PSD", true),
         ("/pics/My image.psb", true),
-        ("/pics/My image.Lienzo", true),
+        ("/pics/My image.Lie", true),
         ("/pics/My image.TIF", true),
         ("/pics/My image.tiff", true),
     ] {
@@ -1065,13 +1067,13 @@ fn export_contents_suggests_the_contents_file_name() {
     menus::invoke(&mut app, &ctx, "layer.smartObjects.exportContents", json!({})).unwrap();
     app.poll_file_dialog(&ctx, None);
     assert!(
-        matches!(open.borrow().as_slice(), [(FileDialogRequest::Save { suggested }, _)] if suggested == "Layer 1.lienzo"),
+        matches!(open.borrow().as_slice(), [(FileDialogRequest::Save { suggested }, _)] if suggested == "Layer 1.lie"),
         "{:?}",
         open.borrow().first().map(|(r, _)| r.clone())
     );
-    answer(&open, Some(FileDialogAnswer::SaveTo("/out/contents.lienzo".into())));
+    answer(&open, Some(FileDialogAnswer::SaveTo("/out/contents.lie".into())));
     app.poll_file_dialog(&ctx, None);
-    assert_eq!(*written.borrow(), ["/out/contents.lienzo"]);
+    assert_eq!(*written.borrow(), ["/out/contents.lie"]);
 }
 
 #[test]
