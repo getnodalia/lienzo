@@ -3483,7 +3483,6 @@ dependencies = [
  "moxcms 0.8.1",
  "num-traits",
  "png 0.18.1",
- "qoi",
  "ravif",
  "rgb",
  "tiff",
@@ -5093,7 +5092,7 @@ dependencies = [
 [[package]]
 name = "nodalia-deflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=2b5146b49fceed905df6507beba9a8e64c93270b#2b5146b49fceed905df6507beba9a8e64c93270b"
+source = "git+https://github.com/getnodalia/foundation?rev=881be8fb90d30f13c67ff5964799579d5218f477#881be8fb90d30f13c67ff5964799579d5218f477"
 
 [[package]]
 name = "nodalia-docpath"
@@ -5139,7 +5138,7 @@ dependencies = [
 [[package]]
 name = "nodalia-inflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=2b5146b49fceed905df6507beba9a8e64c93270b#2b5146b49fceed905df6507beba9a8e64c93270b"
+source = "git+https://github.com/getnodalia/foundation?rev=881be8fb90d30f13c67ff5964799579d5218f477#881be8fb90d30f13c67ff5964799579d5218f477"
 
 [[package]]
 name = "nodalia-jpeg"
@@ -5188,7 +5187,7 @@ dependencies = [
 [[package]]
 name = "nodalia-raster"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=2b5146b49fceed905df6507beba9a8e64c93270b#2b5146b49fceed905df6507beba9a8e64c93270b"
+source = "git+https://github.com/getnodalia/foundation?rev=881be8fb90d30f13c67ff5964799579d5218f477#881be8fb90d30f13c67ff5964799579d5218f477"
 dependencies = [
  "nodalia-inflate",
  "nodalia-zlib",
@@ -5272,7 +5271,7 @@ dependencies = [
 [[package]]
 name = "nodalia-zlib"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=2b5146b49fceed905df6507beba9a8e64c93270b#2b5146b49fceed905df6507beba9a8e64c93270b"
+source = "git+https://github.com/getnodalia/foundation?rev=881be8fb90d30f13c67ff5964799579d5218f477#881be8fb90d30f13c67ff5964799579d5218f477"
 dependencies = [
  "nodalia-deflate",
  "nodalia-inflate",
@@ -6468,15 +6467,6 @@ name = "pxfm"
 version = "0.1.30"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
-
-[[package]]
-name = "qoi"
-version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f6d64c71eb498fe9eae14ce4ec935c555749aef511cca85b5568910d6e48001"
-dependencies = [
- "bytemuck",
-]
 
 [[package]]
 name = "quick-error"
