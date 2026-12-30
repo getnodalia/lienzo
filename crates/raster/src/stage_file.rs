@@ -35,7 +35,7 @@ struct Extent {
     crc32: u32,
     /// Where the current read pass continues (`None` once it skipped or jumped: not checked).
     next: Option<u64>,
-    hasher: crc32fast::Hasher,
+    running_crc: u32,
 }
 
 impl std::fmt::Debug for StageFile {
@@ -68,8 +68,13 @@ impl StageFile {
             *end = offset.checked_add(data.len() as u64).ok_or_else(|| std::io::Error::other("stage file too large"))?;
             offset
         };
+        // Empty appends own no extent and can share their offset
+        // with a concurrent non-empty append.
+        if data.is_empty() {
+            return Ok(offset);
+        }
         write_all_at(&self.file, data, offset)?;
-        let extent = Extent { len: data.len() as u64, crc32: crc32fast::hash(data), next: Some(offset), hasher: crc32fast::Hasher::new() };
+        let extent = Extent { len: data.len() as u64, crc32: nodalia_inflate::crc32(data), next: Some(offset), running_crc: 0 };
         self.extents.lock().unwrap_or_else(PoisonError::into_inner).insert(offset, extent);
         Ok(offset)
     }
@@ -81,26 +86,31 @@ impl StageFile {
             return Err(std::io::ErrorKind::UnexpectedEof.into());
         };
         read_exact_at(&self.file, buf, offset)?;
-        let mut extents = self.extents.lock().unwrap_or_else(PoisonError::into_inner);
-        let Some((&start, extent)) = extents.range_mut(..=offset).next_back() else { return Ok(()) };
-        let extent_end = start + extent.len;
-        if end > extent_end {
-            return Ok(()); // spans appends (no save reads this way): not checked
-        }
-        if offset == start {
-            extent.hasher = crc32fast::Hasher::new();
-            extent.next = Some(start);
-        }
-        if extent.next != Some(offset) {
-            extent.next = None;
+        if buf.is_empty() {
             return Ok(());
         }
-        extent.hasher.update(buf);
-        extent.next = Some(end);
-        if end == extent_end {
-            let crc32 = std::mem::take(&mut extent.hasher).finalize();
-            extent.next = None;
-            if crc32 != extent.crc32 {
+        let mut extents = self.extents.lock().unwrap_or_else(PoisonError::into_inner);
+        // A single read can end one pass, cover several whole appends and
+        // begin the next. Account for each overlap exactly once.
+        let first = extents.range(..=offset).next_back().map_or(offset, |(&at, _)| at);
+        for (&start, extent) in extents.range_mut(first..end) {
+            let extent_end = start + extent.len;
+            let from = offset.max(start);
+            let to = end.min(extent_end);
+            if from >= to {
+                continue;
+            }
+            if from == start {
+                extent.running_crc = 0;
+            } else if extent.next != Some(from) {
+                extent.next = None;
+                continue;
+            }
+            // Both bounds lie inside this read, so the differences fit usize.
+            let bytes = buf.get((from - offset) as usize..(to - offset) as usize).ok_or(std::io::ErrorKind::UnexpectedEof)?;
+            extent.running_crc = nodalia_inflate::extend_crc32(extent.running_crc, bytes);
+            extent.next = (to != extent_end).then_some(to);
+            if to == extent_end && extent.running_crc != extent.crc32 {
                 return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "staged save data changed on the scratch disk (checksum mismatch)"));
             }
         }
@@ -154,6 +164,29 @@ mod tests {
     }
 
     /// Bytes that change on the disk fail the pass that copies them, whole or in parts.
+    #[test]
+    fn one_read_checks_all_covered_appends_and_starts_the_next_pass() {
+        let dir = std::env::temp_dir().join(format!("pc-stage-span-{}", std::process::id()));
+        let stage = StageFile::create(&dir).unwrap();
+        stage.append(&[1; 17]).unwrap();
+        let second = stage.append(&[2; 32]).unwrap();
+        stage.append(&[]).unwrap();
+        let third = stage.append(&[3; 19]).unwrap();
+        stage.read_exact_at(&mut [0; 68], 0).unwrap();
+        write_all_at(&stage.file, &[9], second + 3).unwrap();
+        let check = stage.read_exact_at(&mut [0; 60], 4);
+        assert_eq!(check.unwrap_err().kind(), std::io::ErrorKind::InvalidData);
+        write_all_at(&stage.file, &[2], second + 3).unwrap();
+        write_all_at(&stage.file, &[9], third + 1).unwrap();
+        stage.read_exact_at(&mut [0; 9], 0).unwrap();
+        stage.read_exact_at(&mut [0; 44], 9).unwrap();
+        stage.read_exact_at(&mut [], third).unwrap();
+        let check = stage.read_exact_at(&mut [0; 15], 53);
+        assert_eq!(check.unwrap_err().kind(), std::io::ErrorKind::InvalidData);
+        drop(stage);
+        let _ = std::fs::remove_dir(&dir);
+    }
+
     #[test]
     fn a_changed_append_fails_its_read_pass() {
         let dir = std::env::temp_dir().join(format!("pc-stage-crc-{}", std::process::id()));
