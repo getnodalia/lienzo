@@ -11,7 +11,7 @@ workspace = true
 lienzo-geom = { workspace = true }
 lienzo-color = { workspace = true }
 serde = { workspace = true }
-crc32fast = "1"
+nodalia-inflate.workspace = true
 lz4_flex = { version = "0.14", default-features = false, features = ["std", "safe-encode", "safe-decode"] }
 
 # Native only: converting a region's tiles is independent per tile, so it runs on all cores;

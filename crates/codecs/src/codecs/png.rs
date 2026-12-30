@@ -1,9 +1,10 @@
-//! PNG with Foundation compression, static frames and scanlines, and `png` metadata and animation: 8/16-bit, Adam7,
+//! PNG with Foundation framing for export, compression, static frames and scanlines, and `png` metadata reads and animation: 8/16-bit, Adam7,
 //! iCCP, eXIf, tEXt/zTXt/iTXt (XMP in `XML:com.adobe.xmp`), pHYs.
 
 use std::io::{self, Cursor, Read, Write};
 
 use nodalia_raster::png::decode::{Decoder as Frame, Error as RasterError, Rows as RasterRows};
+use nodalia_raster::png::write::{Format as WireFormat, Metadata as WireMetadata, Writer as PngWriter};
 
 use crate::Format;
 use crate::error::CodecError;
@@ -27,9 +28,9 @@ pub(crate) fn dpi_of_ppm(ppm: u32) -> f32 {
 
 // Both indexed and continuous-tone writers must agree. Neither axis may
 // round to zero, be non-finite or exceed the metric wire format.
-fn physical_dimensions((x, y): (f32, f32)) -> Option<png::PixelDimensions> {
+fn physical_dimensions((x, y): (f32, f32)) -> Option<(u32, u32)> {
     let metric = |v| nodalia_raster::resolution::to_ppm(f64::from(v));
-    Some(png::PixelDimensions { xppu: metric(x)?, yppu: metric(y)?, unit: png::Unit::Meter })
+    Some((metric(x)?, metric(y)?))
 }
 
 /// Decodes a whole PNG, by driving a [`PngDecodeRows`] to its end.
@@ -1158,62 +1159,39 @@ fn start<W: Write>(
     icc: Option<&Vec<u8>>,
     meta: &Metadata,
     opts: &EncodeOptions,
-) -> Result<png::Writer<W>, CodecError> {
-    let color = match layout {
-        ChannelLayout::Gray => png::ColorType::Grayscale,
-        ChannelLayout::GrayA => png::ColorType::GrayscaleAlpha,
-        ChannelLayout::Rgb => png::ColorType::Rgb,
-        ChannelLayout::Rgba => png::ColorType::Rgba,
+) -> Result<PngWriter<W>, CodecError> {
+    use nodalia_raster::encode::Layout;
+    let layout = match layout {
+        ChannelLayout::Gray => Layout::Gray,
+        ChannelLayout::GrayA => Layout::GrayAlpha,
+        ChannelLayout::Rgb => Layout::Rgb,
+        ChannelLayout::Rgba => Layout::Rgba,
         l => return Err(CodecError::encode(F, format!("unsupported layout {l:?}"))),
     };
-    let depth = match sample {
-        SampleType::U8 => png::BitDepth::Eight,
-        SampleType::U16 => png::BitDepth::Sixteen,
+    let deep = match sample {
+        SampleType::U8 => false,
+        SampleType::U16 => true,
         s => return Err(CodecError::encode(F, format!("unsupported sample {s:?}"))),
     };
-    let mut info = png::Info::with_size(w, h);
-    info.color_type = color;
-    info.bit_depth = depth;
-    info.interlaced = opts.png_interlaced;
-    if opts.embed_icc
-        && let Some(icc) = icc
-    {
-        info.icc_profile = Some(icc.clone().into());
-    }
-    if opts.embed_metadata {
-        if let Some(exif) = &meta.exif {
-            // The pixels are written as they are shown: never let a viewer rotate them again.
-            info.exif_metadata = Some(crate::resolution::export_exif(exif, meta.dpi).into_owned().into());
-        }
-        info.pixel_dims = meta.dpi.and_then(physical_dimensions);
-    }
-    let mut encoder = png::Encoder::with_info(out, info).map_err(|e| CodecError::encode(F, e))?;
-    encoder.set_compression(match opts.png_compression {
-        PngCompression::None => png::Compression::NoCompression,
-        PngCompression::Fast => png::Compression::Fast,
-        PngCompression::Default => png::Compression::Balanced,
-        PngCompression::Best => png::Compression::High,
-    });
+    // The pixels are in display order. Normalize orientation and resolution
+    // while continuing to borrow unchanged metadata and the original profile.
+    let exif = meta.exif.as_ref().filter(|_| opts.embed_metadata).map(|bytes| crate::resolution::export_exif(bytes, meta.dpi));
+    let fields = WireMetadata {
+        icc: icc.filter(|_| opts.embed_icc).map(Vec::as_slice),
+        exif: exif.as_deref(),
+        density: meta.dpi.filter(|_| opts.embed_metadata).and_then(physical_dimensions),
+        stereo: opts.png_stereo.map(PngStereo::mode),
+    };
+    let mut writer = PngWriter::new(out, w, h, WireFormat::Direct { layout, deep }, opts.png_interlaced, fields).map_err(|e| CodecError::encode(F, e))?;
     if opts.embed_metadata {
         for (k, v) in &meta.text {
-            let latin1_text = v.chars().all(|c| (c as u32) < 256);
-            let res = if is_latin1_keyword(k) && latin1_text {
-                encoder.add_text_chunk(k.clone(), v.clone())
-            } else if is_latin1_keyword(k) {
-                encoder.add_itxt_chunk(k.clone(), v.clone())
-            } else {
-                continue;
-            };
-            res.map_err(|e| CodecError::encode(F, e))?;
+            if is_latin1_keyword(k) {
+                writer.text(k, v, false).map_err(|e| CodecError::encode(F, e))?;
+            }
         }
         if let Some(xmp) = &meta.xmp {
-            encoder.add_itxt_chunk(XMP_KEYWORD.into(), crate::resolution::export_xmp(xmp, meta.dpi).into_owned()).map_err(|e| CodecError::encode(F, e))?;
+            writer.text(XMP_KEYWORD, &crate::resolution::export_xmp(xmp, meta.dpi), true).map_err(|e| CodecError::encode(F, e))?;
         }
-    }
-    let mut writer = encoder.write_header().map_err(|e| CodecError::encode(F, e))?;
-    if let Some(stereo) = opts.png_stereo {
-        // Ancillary chunk before IDAT, as the spec recommends for `sTER`.
-        writer.write_chunk(png::chunk::ChunkType(*b"sTER"), &[stereo.mode()]).map_err(|e| CodecError::encode(F, e))?;
     }
     Ok(writer)
 }
@@ -1223,11 +1201,8 @@ fn start<W: Write>(
 const MAX_IDAT: usize = 1 << 30;
 
 /// `zlib` as IDAT chunks of at most `max` bytes.
-fn write_idat<W: Write>(writer: &mut png::Writer<W>, zlib: &[u8], max: usize) -> Result<(), CodecError> {
-    for part in zlib.chunks(max.max(1)) {
-        writer.write_chunk(png::chunk::IDAT, part).map_err(|e| CodecError::encode(F, e))?;
-    }
-    Ok(())
+fn write_idat<W: Write>(writer: &mut PngWriter<W>, zlib: &[u8], max: usize) -> Result<(), CodecError> {
+    writer.image_data(zlib, max).map_err(|e| CodecError::encode(F, e))
 }
 
 /// A PNG encoded a band of rows at a time, for images too large to hold whole (a multi-gigapixel
@@ -1236,7 +1211,7 @@ fn write_idat<W: Write>(writer: &mut png::Writer<W>, zlib: &[u8], max: usize) ->
 /// [`parallel_idat`]'s, so the zlib stream is the one [`crate::encode`] writes for a large image.
 /// Never interlaced (Adam7 needs the whole image).
 pub struct PngRows<W: Write> {
-    writer: png::Writer<W>,
+    writer: PngWriter<W>,
     plan: Plan,
     width: u32,
     height: u32,
@@ -1603,7 +1578,7 @@ fn adler32_combine(a1: u32, a2: u32, len2: usize) -> u32 {
 /// palette, pack one index per source byte into the filter's zeroed row.
 /// One zlib stream spans every IDAT. Stride and distance refer to the source.
 fn serial_idat<W: Write>(
-    writer: &mut png::Writer<W>,
+    writer: &mut PngWriter<W>,
     bytes: &[u8],
     stride: usize,
     distance: usize,
@@ -1671,31 +1646,18 @@ pub fn encode_indexed(
     if palette.is_empty() || palette.len() > 256 || indices.iter().any(|&i| usize::from(i) >= palette.len()) {
         return Err(CodecError::InvalidImage("palette must have 1..=256 entries covering every index".into()));
     }
-    let mut info = png::Info::with_size(width, height);
-    info.color_type = png::ColorType::Indexed;
-    // Include unused entries so the full colour table survives a round trip.
-    let (depth, bits) = match palette.len() {
-        1..=2 => (png::BitDepth::One, 1),
-        3..=4 => (png::BitDepth::Two, 2),
-        5..=16 => (png::BitDepth::Four, 4),
-        _ => (png::BitDepth::Eight, 8),
+    let bits = match palette.len() {
+        1..=2 => 1,
+        3..=4 => 2,
+        5..=16 => 4,
+        _ => 8,
     };
-    info.bit_depth = depth;
-    info.palette = Some(palette.iter().flatten().copied().collect::<Vec<u8>>().into());
-    if let Some(t) = transparent.filter(|&t| usize::from(t) < palette.len()) {
-        let mut trns = vec![255u8; usize::from(t) + 1];
-        trns[usize::from(t)] = 0;
-        info.trns = Some(trns.into());
-    }
-    info.pixel_dims = dpi.and_then(physical_dimensions);
+    let format = WireFormat::Indexed { bits, palette, transparent: transparent.filter(|&t| usize::from(t) < palette.len()) };
+    let fields = WireMetadata { density: dpi.and_then(physical_dimensions), stereo: stereo.map(PngStereo::mode), ..Default::default() };
     let mut out = Vec::new();
     {
-        let encoder = png::Encoder::with_info(FallibleOutput(&mut out), info).map_err(|e| CodecError::encode(F, e))?;
-        let mut writer = encoder.write_header().map_err(|e| CodecError::encode(F, e))?;
-        if let Some(stereo) = stereo {
-            writer.write_chunk(png::chunk::ChunkType(*b"sTER"), &[stereo.mode()]).map_err(|e| CodecError::encode(F, e))?;
-        }
-        serial_idat(&mut writer, indices, width as usize, 1, bits, PngCompression::Default)?;
+        let mut writer = PngWriter::new(FallibleOutput(&mut out), width, height, format, false, fields).map_err(|e| CodecError::encode(F, e))?;
+        serial_idat(&mut writer, indices, width as usize, 1, usize::from(bits), PngCompression::Default)?;
         writer.finish().map_err(|e| CodecError::encode(F, e))?;
     }
     Ok(out)
@@ -2364,6 +2326,28 @@ mod rows_tests {
         let streamed = decode_rows::<CodecError>(&bytes, &limits, 2, &mut |_| Ok(true), &mut |_, _| Ok(())).err().unwrap().to_string();
         assert_eq!(whole, streamed);
         assert!(whole.contains("checksum"));
+    }
+
+    #[test]
+    fn independent_reader_checks_exported_profile_text_and_sample_bytes() {
+        let icc: Vec<u8> = (0..=255).collect();
+        let img = image(7, 5, ChannelLayout::Rgba, SampleType::U16).with_icc(Some(icc.clone())).with_meta(Metadata {
+            dpi: Some((150., 300.)),
+            text: vec![("Título".into(), "café".into()), ("Note".into(), "図面".into())],
+            ..Default::default()
+        });
+        for interlaced in [false, true] {
+            let opts = EncodeOptions { embed_icc: true, embed_metadata: true, png_interlaced: interlaced, ..Default::default() };
+            let bytes = crate::encode(&img, Format::Png, &opts).unwrap();
+            let reader = png::Decoder::new(Cursor::new(&bytes)).read_info().unwrap();
+            let info = reader.info();
+            assert_eq!(info.icc_profile.as_deref(), Some(icc.as_slice()));
+            assert_eq!(info.uncompressed_latin1_text[0].keyword, "Título");
+            assert_eq!(info.uncompressed_latin1_text[0].text, "café");
+            assert_eq!(info.utf8_text[0].get_text().unwrap(), "図面");
+            assert_eq!(info.interlaced, interlaced);
+            assert_eq!(one_call(&bytes).unwrap().2, img.data());
+        }
     }
 
     #[test]

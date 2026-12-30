@@ -155,7 +155,7 @@ impl ScratchFile {
             self.free(extent);
             return Err(e);
         }
-        extent.crc32 = crc32fast::hash(data);
+        extent.crc32 = nodalia_inflate::crc32(data);
         Ok(extent)
     }
 
@@ -163,7 +163,7 @@ impl ScratchFile {
     pub fn read_into(&self, extent: Extent, buf: &mut Vec<u8>) -> std::io::Result<()> {
         buf.resize(extent.len as usize, 0);
         read_exact_at(self.reader(), buf, extent.offset)?;
-        if crc32fast::hash(buf) != extent.crc32 {
+        if nodalia_inflate::crc32(buf) != extent.crc32 {
             return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, format!("scratch CRC mismatch at offset {}", extent.offset)));
         }
         Ok(())
