@@ -1,9 +1,10 @@
-//! PNG with Foundation framing for export, compression, static frames and scanlines, and `png` metadata reads and animation: 8/16-bit, Adam7,
+//! PNG with Foundation metadata, framing, compression, static frames and scanlines. The compatibility reader handles animation and extensions. 8/16-bit, Adam7,
 //! iCCP, eXIf, tEXt/zTXt/iTXt (XMP in `XML:com.adobe.xmp`), pHYs.
 
 use std::io::{self, Cursor, Read, Write};
 
-use nodalia_raster::png::decode::{Decoder as Frame, Error as RasterError, Rows as RasterRows};
+use nodalia_raster::png::decode::{Decoder as Frame, Error as RasterError, Rows as RasterRows, prefix};
+use nodalia_raster::png::metadata::{self, Metadata as StaticMetadata};
 use nodalia_raster::png::write::{Format as WireFormat, Metadata as WireMetadata, Writer as PngWriter};
 
 use crate::Format;
@@ -109,6 +110,39 @@ impl<B: AsRef<[u8]>> AsRef<[u8]> for SharedInput<B> {
     }
 }
 
+type CompatibilityReader<B> = png::Reader<Tracked<SharedInput<B>>>;
+
+// A static image only retains the metadata it will return. Keep png's
+// streaming state and tracked file position for compatibility cases only.
+enum Reader<B: AsRef<[u8]>> {
+    Static(StaticMetadata),
+    Compatibility { decoder: Box<CompatibilityReader<B>>, at: std::sync::Arc<std::sync::atomic::AtomicU64> },
+}
+
+impl<B: AsRef<[u8]>> Reader<B> {
+    fn animated(&self) -> bool {
+        matches!(self, Self::Compatibility { decoder, .. } if decoder.info().animation_control.is_some())
+    }
+    fn compatibility(&mut self) -> Result<&mut CompatibilityReader<B>, CodecError> {
+        match self {
+            Self::Compatibility { decoder, .. } => Ok(decoder),
+            Self::Static(_) => Err(err("missing PNG compatibility decoder")),
+        }
+    }
+}
+
+#[derive(PartialEq, Eq)]
+struct Shape {
+    width: u32,
+    height: usize,
+    line: usize,
+    size: usize,
+    layout: ChannelLayout,
+    sample: SampleType,
+    interlaced: bool,
+    images: u64,
+}
+
 /// A PNG decoded in resumable steps, for a caller that must not block for the whole image (the
 /// web build, which has no threads): [`PngDecodeRows::step`] decodes rows until the caller says to
 /// stop, and returns the [`Image`] once the last row and the chunks after it are read. [`decode`]
@@ -117,9 +151,8 @@ impl<B: AsRef<[u8]>> AsRef<[u8]> for SharedInput<B> {
 /// An interlaced (Adam7) PNG decodes in a single step: its passes land at stride positions all
 /// over the image, so no row is final before the last pass.
 pub struct PngDecodeRows<B: AsRef<[u8]>> {
-    reader: png::Reader<Tracked<SharedInput<B>>>,
+    reader: Reader<B>,
     native_rows: Option<Box<RasterRows<SharedInput<B>>>>,
-    at: std::sync::Arc<std::sync::atomic::AtomicU64>,
     bytes: SharedInput<B>,
     limits: Limits,
     buf: Vec<u8>,
@@ -160,8 +193,75 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
     /// [`PngDecodeRows::new`], optionally without reserving the whole image: a caller that hands
     /// the rows on as they come ([`decode_rows`]) never holds them all.
     fn open(bytes: B, limits: &Limits, reserve: bool) -> Result<Self, CodecError> {
-        let at = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0));
         let bytes = SharedInput(std::sync::Arc::new(bytes));
+        let (reader, shape) = match Self::static_input(bytes.as_ref(), limits)? {
+            Some(parts) => parts,
+            None => Self::compatibility_input(&bytes, limits)?,
+        };
+        let Shape { width, height, line, size, layout, sample, interlaced, images } = shape;
+        // Reserve without touching: each row is zero-filled as it is decoded, so the first slice
+        // doesn't zero-fill the whole image (a stall on the web build).
+        let mut buf = Vec::new();
+        if reserve {
+            buf.try_reserve_exact(size).map_err(|_| CodecError::LimitExceeded(format!("cannot allocate {size} bytes for the image")))?;
+        }
+        Ok(Self {
+            reader,
+            native_rows: None,
+            bytes,
+            limits: *limits,
+            buf,
+            layout,
+            sample,
+            width,
+            height,
+            line,
+            size,
+            rows: 0,
+            group_start: 0,
+            interlaced,
+            images,
+            text_at: 8,
+            text_end: 0,
+            text: TextScan::default(),
+            text_pending: None,
+            tail: false,
+            done: false,
+            #[cfg(test)]
+            pixel_finalizations: 0,
+        })
+    }
+
+    fn static_input(bytes: &[u8], limits: &Limits) -> Result<Option<(Reader<B>, Shape)>, CodecError> {
+        use nodalia_raster::encode::Layout;
+        let Ok(pre) = prefix(bytes) else { return Ok(None) };
+        let h = pre.header;
+        limits.check_size(h.width, h.height)?;
+        let stored = (u64::from(h.width) * u64::from(h.height)).saturating_mul(u64::from(pre.stored_bits)).div_ceil(8);
+        Limits::check_plausible(stored, bytes.len(), 1100)?;
+        let layout = match h.layout {
+            Layout::Gray => ChannelLayout::Gray,
+            Layout::GrayAlpha => ChannelLayout::GrayA,
+            Layout::Rgb => ChannelLayout::Rgb,
+            Layout::Rgba => ChannelLayout::Rgba,
+        };
+        let sample = if h.deep { SampleType::U16 } else { SampleType::U8 };
+        limits.check(h.width, h.height, layout, sample)?;
+        let height = h.height as usize;
+        let line = (h.width as usize).checked_mul(layout.channels() * sample.bytes()).ok_or_else(|| err("image too large"))?;
+        let size = line.checked_mul(height).ok_or_else(|| err("image too large"))?;
+        let meta = match metadata::inspect(bytes, limits.alloc_usize()) {
+            Ok((_, meta)) => meta,
+            Err(RasterError::Limit) => return Err(CodecError::LimitExceeded("PNG profiles and EXIF exceed max_alloc".into())),
+            // Retain the old policy on malformed ancillary chunks and tails.
+            Err(_) => return Ok(None),
+        };
+        let shape = Shape { width: h.width, height, line, size, layout, sample, interlaced: h.interlaced, images: 1 };
+        Ok(Some((Reader::Static(meta), shape)))
+    }
+
+    fn compatibility_input(bytes: &SharedInput<B>, limits: &Limits) -> Result<(Reader<B>, Shape), CodecError> {
+        let at = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0));
         let input = Tracked { cursor: Cursor::new(bytes.clone()), at: at.clone() };
         let mut decoder = png::Decoder::new_with_limits(input, png::Limits { bytes: limits.alloc_usize() });
         decoder.set_transformations(png::Transformations::EXPAND);
@@ -209,39 +309,31 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
         if line.checked_mul(height).is_none_or(|needed| needed > size) {
             return Err(err("image too large"));
         }
-        // Reserve without touching: each row is zero-filled as it is decoded, so the first slice
-        // doesn't zero-fill the whole image (a stall on the web build).
-        let mut buf = Vec::new();
-        if reserve {
-            buf.try_reserve_exact(size).map_err(|_| CodecError::LimitExceeded(format!("cannot allocate {size} bytes for the image")))?;
+        let shape = Shape { width, height, line, size, layout, sample, interlaced: info.interlaced, images };
+        Ok((Reader::Compatibility { decoder: Box::new(reader), at }, shape))
+    }
+
+    // Only structural errors before the first pixel can reach this path.
+    // Never retry failed inflation, checksums or allocation errors.
+    fn need_compatibility(&mut self) -> Result<(), CodecError> {
+        if matches!(self.reader, Reader::Static(_)) {
+            let (reader, shape) = Self::compatibility_input(&self.bytes, &self.limits)?;
+            let expected = Shape {
+                width: self.width,
+                height: self.height,
+                line: self.line,
+                size: self.size,
+                layout: self.layout,
+                sample: self.sample,
+                interlaced: self.interlaced,
+                images: self.images,
+            };
+            if shape != expected || reader.animated() {
+                return Err(err("inconsistent PNG frame description"));
+            }
+            self.reader = reader;
         }
-        let interlaced = info.interlaced;
-        Ok(Self {
-            reader,
-            native_rows: None,
-            at,
-            bytes,
-            limits: *limits,
-            buf,
-            layout,
-            sample,
-            width,
-            height,
-            line,
-            size,
-            rows: 0,
-            group_start: 0,
-            interlaced,
-            images,
-            text_at: 8,
-            text_end: 0,
-            text: TextScan::default(),
-            text_pending: None,
-            tail: false,
-            done: false,
-            #[cfg(test)]
-            pixel_finalizations: 0,
-        })
+        Ok(())
     }
 
     /// [`PngDecodeRows::new`] without reserving the whole image, for a caller that streams the rows
@@ -263,9 +355,12 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
     /// whose `eXIf` before the image data asks for another orientation. (An `eXIf` after the image
     /// data shows only in [`PngExtras::orientation`] at the end.)
     pub fn streamable(&self) -> bool {
-        let info = self.reader.info();
-        let upright = info.exif_metadata.as_deref().is_none_or(|e| crate::orientation::exif_orientation(e) == 1);
-        !self.interlaced && info.animation_control.is_none() && upright
+        let exif = match &self.reader {
+            Reader::Static(m) if m.late_exif => None,
+            Reader::Static(m) => m.exif.as_deref(),
+            Reader::Compatibility { decoder, .. } => decoder.info().exif_metadata.as_deref(),
+        };
+        !self.interlaced && !self.reader.animated() && exif.is_none_or(|e| crate::orientation::exif_orientation(e) == 1)
     }
 
     /// The size and pixel format the rows of [`PngDecodeRows::step_stream`] come in.
@@ -287,7 +382,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
     // Fill the reserved bytes once. The existing metadata pass still receives
     // both sides of IDAT, including EXIF and text after the pixels.
     fn static_frame(&mut self) -> Result<bool, CodecError> {
-        if self.reader.info().animation_control.is_some() {
+        if self.reader.animated() {
             return Ok(false);
         }
         let limit = self.limits.alloc_usize() as u64;
@@ -295,7 +390,10 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
             Ok(frame) => frame,
             // Keep the existing policy for unsupported extensions and
             // malformed ancillary tails. Never retry a failed pixel decode.
-            Err(RasterError::Unsupported | RasterError::Invalid) => return Ok(false),
+            Err(RasterError::Unsupported | RasterError::Invalid) => {
+                self.need_compatibility()?;
+                return Ok(false);
+            }
             Err(e) => return Err(raster_error(e)),
         };
         if frame.dimensions() != self.size() || frame.byte_len() != self.size || frame.is_16_bit() != (self.sample == SampleType::U16) {
@@ -315,13 +413,13 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
     // Start only once, after the caller has agreed to consume rows. The
     // animation reader and the compatibility cases mirror static_frame.
     fn start_rows(&mut self) -> Result<(), CodecError> {
-        if self.rows != 0 || self.interlaced || self.reader.info().animation_control.is_some() {
+        if self.rows != 0 || self.interlaced || self.reader.animated() {
             return Ok(());
         }
         let limit = self.limits.alloc_usize() as u64;
         let rows = match RasterRows::progressive(self.bytes.clone(), u64::from(self.width) * self.height as u64, limit) {
             Ok(rows) => rows,
-            Err(RasterError::Unsupported | RasterError::Invalid) => return Ok(()),
+            Err(RasterError::Unsupported | RasterError::Invalid) => return self.need_compatibility(),
             Err(e) => return Err(raster_error(e)),
         };
         if rows.dimensions() != self.size() || rows.row_bytes() != self.line || rows.is_16_bit() != (self.sample == SampleType::U16) {
@@ -347,7 +445,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
                 }
             }
         } else {
-            self.reader.read_row(row).map_err(map_png_err)?.ok_or_else(|| err("the image data ended early"))?;
+            self.reader.compatibility()?.read_row(row).map_err(map_png_err)?.ok_or_else(|| err("the image data ended early"))?;
             if self.sample == SampleType::U16 {
                 to_native_endian(row);
             }
@@ -358,7 +456,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
 
     fn end_rows(&mut self) -> Result<(), CodecError> {
         // Foundation verifies the exact end of the stream with the last row.
-        if self.native_rows.take().is_none() && self.reader.read_row(&mut []).map_err(map_png_err)?.is_some() {
+        if self.native_rows.take().is_none() && self.reader.compatibility()?.read_row(&mut []).map_err(map_png_err)?.is_some() {
             return Err(err("the image has more rows than its header declares"));
         }
         Ok(())
@@ -380,7 +478,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
             if self.interlaced {
                 // An Adam7 frame is decoded in one go, over the whole output buffer.
                 self.buf.resize(self.size, 0);
-                let out = self.reader.next_frame(&mut self.buf).map_err(map_png_err)?;
+                let out = self.reader.compatibility()?.next_frame(&mut self.buf).map_err(map_png_err)?;
                 self.buf.truncate(out.buffer_size());
                 self.rows = self.height;
                 if self.sample == SampleType::U16 {
@@ -482,10 +580,15 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
     /// Finishes the pixel reader and fixes where the metadata scan ends. Tolerate malformed
     /// tails once pixels are complete, but never swallow an allocation-limit failure.
     fn begin_tail(&mut self) -> Result<(), CodecError> {
-        if let Err(e @ png::DecodingError::LimitsExceeded) = self.reader.finish() {
-            return Err(map_png_err(e));
-        }
-        self.text_end = usize::try_from(self.at.load(std::sync::atomic::Ordering::Relaxed)).map_err(|_| err("invalid PNG reader position"))?;
+        self.text_end = match &mut self.reader {
+            Reader::Static(_) => self.bytes.as_ref().len(),
+            Reader::Compatibility { decoder, at } => {
+                if let Err(e @ png::DecodingError::LimitsExceeded) = decoder.finish() {
+                    return Err(map_png_err(e));
+                }
+                usize::try_from(at.load(std::sync::atomic::Ordering::Relaxed)).map_err(|_| err("invalid PNG reader position"))?
+            }
+        };
         self.text.remaining = self.limits.alloc_usize();
         self.tail = true;
         Ok(())
@@ -663,16 +766,16 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
 
     /// What the file holds besides its pixels, with what the metadata scan accepted.
     fn extras(&mut self) -> PngExtras {
-        let info = self.reader.info();
-        let icc = info.icc_profile.as_ref().map(|c| c.to_vec());
-        let mut meta = Metadata { exif: info.exif_metadata.as_ref().map(|c| c.to_vec()), ..Default::default() };
-        if let Some(d) = info.pixel_dims
-            && d.unit == png::Unit::Meter
-            && d.xppu > 0
-            && d.yppu > 0
-        {
-            meta.dpi = Some((dpi_of_ppm(d.xppu), dpi_of_ppm(d.yppu)));
-        }
+        let (icc, exif, density) = match &mut self.reader {
+            Reader::Static(m) => (m.icc.take(), m.exif.take(), m.density),
+            Reader::Compatibility { decoder, .. } => {
+                let info = decoder.info();
+                let density = info.pixel_dims.filter(|d| d.unit == png::Unit::Meter && d.xppu > 0 && d.yppu > 0).map(|d| (d.xppu, d.yppu));
+                (info.icc_profile.as_deref().map(<[u8]>::to_vec), info.exif_metadata.as_deref().map(<[u8]>::to_vec), density)
+            }
+        };
+        let dpi = density.map(|(x, y)| (dpi_of_ppm(x), dpi_of_ppm(y)));
+        let mut meta = Metadata { exif, dpi, ..Default::default() };
         meta.text = std::mem::take(&mut self.text.plain);
         meta.text.extend(std::mem::take(&mut self.text.compressed));
         meta.text.extend(std::mem::take(&mut self.text.international));
@@ -717,6 +820,9 @@ pub struct PngExtras {
 
 /// Inspect APNG's declared images, including a separate default image, without decoding pixels.
 pub(crate) fn has_additional_images(bytes: &[u8]) -> Result<bool, CodecError> {
+    if prefix(bytes).is_ok() {
+        return Ok(false);
+    }
     let limits = Limits::default();
     let mut decoder = png::Decoder::new_with_limits(Cursor::new(bytes), png::Limits { bytes: limits.alloc_usize() });
     decoder.set_ignore_text_chunk(true);
@@ -773,6 +879,9 @@ pub struct PngPalette {
 /// pixels. `None` for other colour types, and for a `tRNS` with partial alpha or several
 /// transparent entries: an Indexed Color document holds one transparent entry.
 pub fn palette(bytes: &[u8]) -> Result<Option<PngPalette>, CodecError> {
+    if let Ok(pre) = prefix(bytes) {
+        return Ok(pre.palette.and_then(|table| indexed_palette(table.colors, table.alpha)));
+    }
     let mut decoder = png::Decoder::new_with_limits(Cursor::new(bytes), png::Limits::default());
     decoder.set_ignore_text_chunk(true);
     let reader = decoder.read_info().map_err(map_png_err)?;
@@ -781,16 +890,19 @@ pub fn palette(bytes: &[u8]) -> Result<Option<PngPalette>, CodecError> {
         return Ok(None);
     }
     let Some(plte) = info.palette.as_deref() else { return Ok(None) };
-    let colors = plte.as_chunks::<3>().0.to_vec();
+    Ok(indexed_palette(plte.as_chunks::<3>().0, info.trns.as_deref().unwrap_or_default()))
+}
+
+fn indexed_palette(colors: &[[u8; 3]], alpha: &[u8]) -> Option<PngPalette> {
     let mut transparent = None;
-    for (i, &a) in info.trns.as_deref().unwrap_or_default().iter().enumerate() {
+    for (i, &a) in alpha.iter().enumerate() {
         match a {
             255 => {}
             0 if transparent.is_none() && i < colors.len() => transparent = u8::try_from(i).ok(),
-            _ => return Ok(None),
+            _ => return None,
         }
     }
-    Ok(Some(PngPalette { colors, transparent }))
+    Some(PngPalette { colors: colors.to_vec(), transparent })
 }
 
 /// The stereo pairing a PNG declares in its `sTER` chunk (PNG Extensions 1.4.0, §3.6), read
@@ -2348,6 +2460,65 @@ mod rows_tests {
             assert_eq!(info.interlaced, interlaced);
             assert_eq!(one_call(&bytes).unwrap().2, img.data());
         }
+    }
+
+    #[test]
+    fn static_reader_retains_profile_and_orientation_on_both_sides_of_idat() {
+        use nodalia_raster::encode::{Color, rgba8};
+        let exif = [b'I', b'I', 42, 0, 8, 0, 0, 0, 1, 0, 0x12, 1, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0];
+        let icc = b"fixture-profile";
+        for late in [false, true] {
+            let mut bytes = rgba8(1, 1, &[3, 4, 5, 6], Color::Profile { icc, cicp: [12, 13, 0, 1] }).unwrap();
+            let at = if late { bytes.len() - 12 } else { bytes.windows(4).position(|w| w == b"IDAT").unwrap() - 4 };
+            let mut chunk = (exif.len() as u32).to_be_bytes().to_vec();
+            chunk.extend_from_slice(b"eXIf");
+            chunk.extend_from_slice(&exif);
+            chunk.extend_from_slice(&nodalia_inflate::crc32(&chunk[4..]).to_be_bytes());
+            bytes.splice(at..at, chunk);
+            let mut limits = Limits { max_alloc: (exif.len() + icc.len()) as u64, ..Limits::default() };
+            let mut rows = PngDecodeRows::new_streaming(bytes.as_slice(), &limits).unwrap();
+            assert!(matches!(rows.reader, Reader::Static(_)));
+            assert_eq!(rows.streamable(), late);
+            if late {
+                let extras = rows
+                    .step_stream::<CodecError>(1, &mut || true, &mut |_, row| {
+                        assert_eq!(row, [3, 4, 5, 6]);
+                        Ok(())
+                    })
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(extras.orientation, 6);
+                assert_eq!(extras.icc.as_deref(), Some(icc.as_slice()));
+                assert_eq!(extras.meta.exif.as_deref(), Some(exif.as_slice()));
+            }
+            let image = decode(&bytes, &limits).unwrap();
+            assert_eq!(image.meta.exif.as_deref(), Some(exif.as_slice()));
+            assert_eq!(image.icc.as_deref(), Some(icc.as_slice()));
+            limits.max_alloc -= 1;
+            assert!(matches!(decode(&bytes, &limits), Err(CodecError::LimitExceeded(_))));
+        }
+    }
+
+    #[test]
+    fn apng_keeps_its_frame_reader_and_warning() {
+        let mut bytes = Vec::new();
+        {
+            let mut encoder = png::Encoder::new(&mut bytes, 1, 1);
+            encoder.set_color(png::ColorType::Rgba);
+            encoder.set_depth(png::BitDepth::Eight);
+            encoder.set_animated(2, 0).unwrap();
+            let mut writer = encoder.write_header().unwrap();
+            writer.write_image_data(&[3, 4, 5, 255]).unwrap();
+            writer.write_image_data(&[6, 7, 8, 255]).unwrap();
+            writer.finish().unwrap();
+        }
+        let limits = Limits::default();
+        let rows = PngDecodeRows::new_streaming(bytes.as_slice(), &limits).unwrap();
+        assert!(rows.reader.animated());
+        assert!(!rows.streamable());
+        assert!(has_additional_images(&bytes).unwrap());
+        let img = decode(&bytes, &limits).unwrap();
+        assert!(matches!(img.warnings.as_slice(), [DecodeWarning::MoreFrames { total: Some(2) }]));
     }
 
     #[test]
