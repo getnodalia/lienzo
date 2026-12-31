@@ -115,7 +115,11 @@ fn checked_bitmap<'a>(f: Format, bytes: &'a [u8], limits: &Limits) -> Result<Opt
     // A one-byte run can describe 62 QOI pixels. A one-bit bitmap
     // expands at most eight RGB pixels per byte of packed input.
     let declared = (u64::from(w) * u64::from(h)).saturating_mul(bpp);
-    Limits::check_plausible(declared, bytes.len(), if f == Format::Qoi { 62 * 4 } else { 8 * 3 })?;
+    match f {
+        Format::Qoi => Limits::check_plausible(declared, bytes.len(), 62 * 4)?,
+        Format::Bmp if bmp_is_rle(bytes) => rle_plausible(declared, bytes.len())?,
+        _ => Limits::check_plausible(declared, bytes.len(), 8 * 3)?,
+    }
     Ok(Some(reader))
 }
 
@@ -146,13 +150,16 @@ fn open<'a>(f: Format, bytes: &'a [u8], limits: &Limits) -> Result<impl ImageDec
     match f {
         Format::Avif | Format::Hdr => {}
         Format::Gif => gif_plausible(bytes, w, h, bpp)?,
-        // A BMP's RLE escapes (end of line, end of bitmap, delta) leave pixels unwritten, so no
-        // ratio bounds a valid file either. The decoder still allocates and clears the whole
-        // canvas, so like a GIF's screen only `UNBACKED_CANVAS` of it is free of data.
-        Format::Bmp if bmp_is_rle(bytes) => Limits::check_plausible(declared.saturating_sub(UNBACKED_CANVAS), bytes.len(), 1 << 14)?,
+        Format::Bmp if bmp_is_rle(bytes) => rle_plausible(declared, bytes.len())?,
         _ => Limits::check_plausible(declared, bytes.len(), 1 << 14)?,
     }
     Ok(dec)
+}
+
+// RLE escapes can leave entire rows blank. Use the same sparse canvas
+// allowance for a native probe, a full decode and the compatibility reader.
+fn rle_plausible(declared: u64, len: usize) -> Result<(), CodecError> {
+    Limits::check_plausible(declared.saturating_sub(UNBACKED_CANVAS), len, 1 << 14)
 }
 
 /// Canvas bytes a GIF's logical screen or a sparse RLE BMP may declare without data behind
@@ -449,6 +456,24 @@ mod indexed_tests {
             assert!(matches!(probe(f, &data, &limits), Err(CodecError::LimitExceeded(_))));
             assert!(matches!(decode(f, &data, &limits), Err(CodecError::LimitExceeded(_))));
         }
+    }
+
+    #[test]
+    fn rle_bitmap_keeps_palette_and_sparse_canvas_limits() {
+        let pal = [[7, 9, 10], [2, 4, 6]];
+        let mut b = encode_bmp_indexed(3, 1, &[1, 1, 0], &pal).unwrap();
+        b[30] = 1;
+        b[62..].copy_from_slice(&[2, 1, 0, 1]);
+        let limits = Limits { max_alloc: 9, ..Default::default() };
+        assert!(native_bitmap(Format::Bmp, &b).unwrap().is_some());
+        assert_eq!(bmp_palette(&b).unwrap().as_deref(), Some(&pal[..]));
+        assert_eq!(probe(Format::Bmp, &b[..62], &limits).unwrap(), (3, 1, None));
+        assert_eq!(decode(Format::Bmp, &b, &limits).unwrap().data(), &[2, 4, 6, 2, 4, 6, 0, 0, 0]);
+        b[62] = 4;
+        assert!(matches!(decode(Format::Bmp, &b, &limits), Err(CodecError::Malformed { .. })));
+        b[18..22].copy_from_slice(&4000u32.to_le_bytes());
+        b[22..26].copy_from_slice(&4000u32.to_le_bytes());
+        assert_eq!(probe(Format::Bmp, &b[..62], &Limits::default()).unwrap(), (4000, 4000, None));
     }
 
     #[test]
