@@ -549,6 +549,19 @@ fn bundles_without_the_full_composite_still_open() {
 }
 
 #[test]
+fn native_manifest_counts_bytes_but_ignores_structure_in_escaped_names() {
+    let mut doc = rich_doc(ColorMode::Rgb, SampleType::U16);
+    doc.name = format!("Capa ñ \\\"{}\n", "[{,".repeat(4096));
+    let bytes = save_to_bytes(&doc, &SaveOptions::default()).unwrap();
+    let raw = zip::ZipReader::new(&bytes).unwrap().read_by_name("manifest.json", usize::MAX).unwrap();
+    let mut opts = LoadOptions { max_manifest_bytes: raw.len(), ..Default::default() };
+    assert_eq!(read_manifest(&bytes).unwrap().document.name, doc.name);
+    assert_eq!(load_from_bytes_with(&bytes, &opts).unwrap(), doc);
+    opts.max_manifest_bytes -= 1;
+    assert!(matches!(load_from_bytes_with(&bytes, &opts), Err(FormatError::LimitExceeded(_))));
+}
+
+#[test]
 fn manifest_is_human_readable_json() {
     let doc = rich_doc(ColorMode::Rgb, SampleType::U8);
     let bytes = save_to_bytes(&doc, &SaveOptions::default()).unwrap();
