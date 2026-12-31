@@ -28,11 +28,16 @@ for w in fidelity_warnings(&img, Format::Jpeg) {         // e.g. "16-bit will be
 let out = encode(&img, Format::Tiff, &EncodeOptions::default())?;
 ```
 
+`encode_png_samples(width, height, layout, sample, data, icc)` writes packed grayscale or RGB rows
+with optional straight alpha and an optional ICC profile. Supply native-endian U8 or U16 data.
+The encoder borrows U8 bytes directly and swaps U16 bytes on little-endian hosts. Use `encode`
+when the image needs conversion or carries other metadata.
+
 ## Capability matrix (default build)
 
 | Format | Read | Write | Depths (native) | Layouts (native) | Alpha | ICC | EXIF | XMP | DPI | Text | Lossy write | Backend |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| PNG | yes | yes | U8, U16 | Gray, GrayA, RGB, RGBA | yes | yes (iCCP) | yes (eXIf) | yes (iTXt `XML:com.adobe.xmp`) | yes (pHYs) | yes (tEXt/zTXt/iTXt) | no | `png` |
+| PNG | yes | yes | U8, U16 | Gray, GrayA, RGB, RGBA | yes | yes (iCCP) | yes (eXIf) | yes (iTXt `XML:com.adobe.xmp`) | yes (pHYs) | yes (tEXt/zTXt/iTXt) | no | `nodalia-raster` (static PNG and writing), `png` (compatibility reader) |
 | JPEG | yes | yes | U8 | Gray, RGB, CMYK | no | yes (multi-segment APP2) | yes (APP1) | yes (APP1) | yes (JFIF) | no | yes | `zune-jpeg` / `jpeg-encoder` |
 | TIFF | yes | yes | U8, U16, F32 | all six (CMYK, CMYK+A included) | yes | yes (tag 34675) | no | yes (tag 700) | yes | yes (Description, Make, Model, Software, DateTime, Artist, Copyright) | no | `tiff` |
 | WebP | yes | yes | U8 | RGB, RGBA | yes | yes | yes | yes | no | no | yes (VP8, when `webp_lossless` is off) | `image-webp` / built-in VP8 |

@@ -6,7 +6,7 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use lienzo_codecs::{ChannelLayout, EncodeOptions, Image};
+use lienzo_codecs::{ChannelLayout, SampleType};
 use lienzo_doc::Document;
 use lienzo_ui_egui::i18n;
 use lienzo_ui_egui::served_fonts;
@@ -517,8 +517,7 @@ fn services(inbox: Inbox, place_inbox: PlaceInbox, cursor_pos: lienzo_ui_egui::C
         // A download may be cancelled and never reports back: it doesn't save the document.
         write_unconfirmed: true,
         encode_png: Some(Box::new(|w, h, rgba| {
-            let img = Image::from_u8(w, h, ChannelLayout::Rgba, rgba.to_vec()).map_err(|e| e.to_string())?;
-            lienzo_codecs::encode(&img, lienzo_codecs::Format::Png, &EncodeOptions::default()).map_err(|e| e.to_string())
+            lienzo_codecs::encode_png_samples(w, h, ChannelLayout::Rgba, SampleType::U8, rgba, None).map_err(|e| e.to_string())
         })),
         inbox: Some(inbox),
         place_inbox: Some(place_inbox),

@@ -1,6 +1,6 @@
 //! Native platform services: file dialogs (rfd), filesystem, codecs.
 
-use lienzo_codecs::{ChannelLayout, EncodeOptions, Image};
+use lienzo_codecs::{ChannelLayout, SampleType};
 use lienzo_doc::Document;
 use lienzo_format::RecoveryStore;
 use lienzo_ui_egui::{FileDialogAnswer, FileDialogReply, FileDialogRequest, Recoverable, Services};
@@ -754,8 +754,7 @@ pub fn native(automation: Option<lienzo_automation::AuthorizedWorkspace>) -> Ser
         automation_command,
         automation_authorize,
         encode_png: Some(Box::new(|w, h, rgba| {
-            let img = Image::from_u8(w, h, ChannelLayout::Rgba, rgba.to_vec()).map_err(|e| e.to_string())?;
-            lienzo_codecs::encode(&img, lienzo_codecs::Format::Png, &EncodeOptions::default()).map_err(|e| e.to_string())
+            lienzo_codecs::encode_png_samples(w, h, ChannelLayout::Rgba, SampleType::U8, rgba, None).map_err(|e| e.to_string())
         })),
         inbox: None,
         open_url: Some(Box::new(|url: &str| open::that(url).map_err(|e| e.to_string()))),
