@@ -5092,7 +5092,7 @@ dependencies = [
 [[package]]
 name = "nodalia-deflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=881be8fb90d30f13c67ff5964799579d5218f477#881be8fb90d30f13c67ff5964799579d5218f477"
+source = "git+https://github.com/getnodalia/foundation?rev=6fe47a20f52f52c328a2e44bb7bf63c383d7b407#6fe47a20f52f52c328a2e44bb7bf63c383d7b407"
 
 [[package]]
 name = "nodalia-docpath"
@@ -5138,7 +5138,7 @@ dependencies = [
 [[package]]
 name = "nodalia-inflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=881be8fb90d30f13c67ff5964799579d5218f477#881be8fb90d30f13c67ff5964799579d5218f477"
+source = "git+https://github.com/getnodalia/foundation?rev=6fe47a20f52f52c328a2e44bb7bf63c383d7b407#6fe47a20f52f52c328a2e44bb7bf63c383d7b407"
 
 [[package]]
 name = "nodalia-jpeg"
@@ -5187,7 +5187,7 @@ dependencies = [
 [[package]]
 name = "nodalia-raster"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=881be8fb90d30f13c67ff5964799579d5218f477#881be8fb90d30f13c67ff5964799579d5218f477"
+source = "git+https://github.com/getnodalia/foundation?rev=6fe47a20f52f52c328a2e44bb7bf63c383d7b407#6fe47a20f52f52c328a2e44bb7bf63c383d7b407"
 dependencies = [
  "nodalia-inflate",
  "nodalia-zlib",
@@ -5271,7 +5271,7 @@ dependencies = [
 [[package]]
 name = "nodalia-zlib"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=881be8fb90d30f13c67ff5964799579d5218f477#881be8fb90d30f13c67ff5964799579d5218f477"
+source = "git+https://github.com/getnodalia/foundation?rev=6fe47a20f52f52c328a2e44bb7bf63c383d7b407#6fe47a20f52f52c328a2e44bb7bf63c383d7b407"
 dependencies = [
  "nodalia-deflate",
  "nodalia-inflate",
