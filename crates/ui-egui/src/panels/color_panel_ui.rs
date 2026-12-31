@@ -316,8 +316,15 @@ fn hex_pair(ui: &mut egui::Ui, id: egui::Id, value: &mut f32) -> bool {
     let mut text = typing.unwrap_or_else(|| format!("{byte:02X}"));
     let inner = rect.shrink2(vec2(5.0, 2.0));
     let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::left_to_right(egui::Align::Center)));
-    let resp = child
-        .add(egui::TextEdit::singleline(&mut text).id(id).char_limit(2).desired_width(inner.width()).frame(egui::Frame::NONE).font(crate::theme::mono(12.0)));
+    let resp = child.add(
+        egui::TextEdit::singleline(&mut text)
+            .id(id)
+            .char_limit(2)
+            .desired_width(inner.width())
+            .align(egui::Align2::LEFT_CENTER)
+            .frame(egui::Frame::NONE)
+            .font(crate::theme::mono(12.0)),
+    );
     if resp.has_focus() {
         ui.data_mut(|d| d.insert_temp(id, text.clone()));
     } else {

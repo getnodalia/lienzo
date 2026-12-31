@@ -1074,14 +1074,14 @@ fn nodalia_tokens(kind: ThemeKind, mode: nodalia_theme::Mode) -> Tokens {
 /// `component.window.close`: coral under the pointer, in every mode.
 const WINDOW_CLOSE: nodalia_theme::Rgba = nodalia_theme::Rgba::new(0xff, 0x5c, 0x4d, 0xff);
 
-/// Register Inter (UI) and JetBrains Mono (numbers) plus named weights.
+/// Register Nodalia Arco (UI) and Arco Mono (numbers) plus named weights.
 pub fn install_fonts(ctx: &egui::Context) {
     install_fonts_with(ctx, crate::cjk_fonts::Sources::system());
 }
 
 /// [`install_fonts`] with the CJK and other-script fallback fonts taken from `cjk` (tests swap the sources).
 pub fn install_fonts_with(ctx: &egui::Context, cjk: crate::cjk_fonts::Sources) {
-    // egui's default fonts stay last in the stack, for symbols and emoji Inter lacks.
+    // egui's default fonts stay last in the stack, for symbols and emoji Arco and Inter lack.
     let mut fonts = crate::egui_fonts::definitions();
     // The bundled fonts are inflated on first use (lienzo_text::fonts). Should one ever fail
     // to inflate (empty bytes), it is left out and egui's default fonts draw that text.
@@ -1093,15 +1093,16 @@ pub fn install_fonts_with(ctx: &egui::Context, cjk: crate::cjk_fonts::Sources) {
         fonts.font_data.insert(name.to_owned(), Arc::new(FontData::from_static(bytes)));
         Some(name.to_owned())
     };
+    let [regular, medium, semibold, bold] = nodalia_arco::UI;
+    let arco = add(&mut fonts, "Arco", regular);
+    let medium = add(&mut fonts, "Arco-Medium", medium);
+    let semibold = add(&mut fonts, "Arco-SemiBold", semibold);
+    let bold = add(&mut fonts, "Arco-Bold", bold);
+    let mono = add(&mut fonts, "Arco-Mono", nodalia_arco::MONO);
+    // Inter, which documents use too, stays behind Arco for the few signs it lacks.
     let inter = add(&mut fonts, "Inter", lienzo_text::fonts::INTER_REGULAR.as_slice());
-    let medium = add(&mut fonts, "Inter-Medium", lienzo_text::fonts::INTER_MEDIUM.as_slice());
-    let semibold = add(&mut fonts, "Inter-SemiBold", lienzo_text::fonts::INTER_SEMIBOLD.as_slice());
-    let mono = add(&mut fonts, "JetBrainsMono", lienzo_text::fonts::JETBRAINS_MONO_REGULAR.as_slice());
-    let bold = add(&mut fonts, "Inter-Bold", lienzo_text::fonts::INTER_BOLD.as_slice());
     let display = add(&mut fonts, "Sora-ExtraBold", lienzo_text::fonts::SORA_EXTRABOLD.as_slice());
-    if let Some(inter) = inter {
-        fonts.families.entry(FontFamily::Proportional).or_default().insert(0, inter);
-    }
+    fonts.families.entry(FontFamily::Proportional).or_default().splice(0..0, arco.into_iter().chain(inter));
     if let Some(mono) = mono {
         fonts.families.entry(FontFamily::Monospace).or_default().insert(0, mono);
     }
@@ -1125,6 +1126,8 @@ pub fn install_fonts_with(ctx: &egui::Context, cjk: crate::cjk_fonts::Sources) {
         stack.extend(fallback.iter().cloned());
         fonts.families.insert(FontFamily::Name(fam.into()), stack);
     }
+    // Korean, Arabic and Armenian in Arco's own drawing, right behind it.
+    nodalia_arco::scripts!(egui, fonts);
     let size = ui_font_size(ctx);
     for (name, data) in &mut fonts.font_data {
         size_ui_font(ctx, name, Arc::make_mut(data));

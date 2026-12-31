@@ -80,7 +80,7 @@ dependencies = [
  "futures-lite",
  "futures-util",
  "serde",
- "zbus 5.19.0",
+ "zbus 5.19.2",
 ]
 
 [[package]]
@@ -356,7 +356,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "parking_lot",
  "percent-encoding",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
  "wl-clipboard-rs",
  "x11rb 0.13.2",
 ]
@@ -421,7 +421,7 @@ dependencies = [
  "pipewire",
  "serde",
  "serde_repr",
- "zbus 6.6.0",
+ "zbus 6.10.0",
 ]
 
 [[package]]
@@ -580,7 +580,7 @@ dependencies = [
  "enumflags2",
  "serde",
  "static_assertions",
- "zbus 5.19.0",
+ "zbus 5.19.2",
  "zbus-lockstep",
  "zbus-lockstep-macros",
  "zbus_names",
@@ -595,7 +595,7 @@ checksum = "2230e48787ed3eb4088996eab66a32ca20c0b67bbd4fd6cdfe79f04f1f04c9fc"
 dependencies = [
  "atspi-common",
  "serde",
- "zbus 5.19.0",
+ "zbus 5.19.2",
 ]
 
 [[package]]
@@ -1132,7 +1132,7 @@ dependencies = [
  "num-traits",
  "serde",
  "wasm-bindgen",
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -1858,7 +1858,7 @@ dependencies = [
 [[package]]
 name = "ecolor"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "bytemuck",
  "emath",
@@ -1868,7 +1868,7 @@ dependencies = [
 [[package]]
 name = "eframe"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1905,7 +1905,7 @@ dependencies = [
 [[package]]
 name = "egui"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "accesskit",
  "ahash",
@@ -1926,7 +1926,7 @@ dependencies = [
 [[package]]
 name = "egui-wgpu"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1945,7 +1945,7 @@ dependencies = [
 [[package]]
 name = "egui-winit"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "accesskit_winit",
  "arboard",
@@ -1971,7 +1971,7 @@ dependencies = [
 [[package]]
 name = "egui_extras"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "ahash",
  "egui",
@@ -1985,7 +1985,7 @@ dependencies = [
 [[package]]
 name = "egui_glow"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "bytemuck",
  "egui",
@@ -1998,7 +1998,7 @@ dependencies = [
 [[package]]
 name = "egui_kittest"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "dify",
  "eframe",
@@ -2024,11 +2024,23 @@ checksum = "252afb9ae5eaa683babdc6a068b3f5726eb19e05070c731f9b2a23a7c3e8ed34"
 [[package]]
 name = "emath"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "bytemuck",
  "serde",
 ]
+
+[[package]]
+name = "embedded-io"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ef1a6892d9eef45c8fa6b9e0086428a2cca8491aca8f787c534a3d6d0bcb3ced"
+
+[[package]]
+name = "embedded-io"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
 
 [[package]]
 name = "encoding_rs"
@@ -2105,7 +2117,7 @@ dependencies = [
 [[package]]
 name = "epaint"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -2132,7 +2144,7 @@ dependencies = [
 [[package]]
 name = "epaint_default_fonts"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 
 [[package]]
 name = "equator"
@@ -2167,7 +2179,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2639,7 +2651,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1bd49230192a3797a9a4d6abe9b3eed6f7fa4c8a8a4947977c6f80025f92cbd8"
 dependencies = [
  "rustix 1.1.6",
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -3311,9 +3323,6 @@ dependencies = [
  "icu_properties",
  "icu_provider",
  "smallvec",
- "utf16_iter",
- "utf8_iter",
- "write16",
  "zerovec",
 ]
 
@@ -3474,7 +3483,6 @@ dependencies = [
  "moxcms 0.8.1",
  "num-traits",
  "png 0.18.1",
- "qoi",
  "ravif",
  "rgb",
  "tiff",
@@ -3688,7 +3696,7 @@ dependencies = [
  "simd_cesu8",
  "thiserror 2.0.21",
  "walkdir",
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -4059,7 +4067,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55"
 dependencies = [
  "cfg-if",
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -4130,7 +4138,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "arboard",
  "async-io",
@@ -4185,22 +4193,23 @@ dependencies = [
  "wl-clipboard-rs",
  "x11rb 0.14.0",
  "xcap",
- "zbus 6.6.0",
+ "zbus 6.10.0",
 ]
 
 [[package]]
 name = "lienzo-affinity"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "crc32fast",
- "flate2",
+ "nodalia-inflate",
+ "nodalia-zlib",
  "proptest",
  "ruzstd",
 ]
 
 [[package]]
 name = "lienzo-agent"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "lienzo-codecs",
  "lienzo-compose",
@@ -4213,7 +4222,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-algo"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "criterion",
  "lienzo-color",
@@ -4228,7 +4237,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-automation"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "base64 0.23.1",
  "cap-std",
@@ -4259,7 +4268,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-cli"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "clap",
  "clap_complete",
@@ -4285,7 +4294,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-cms"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "moxcms 0.9.2",
  "rayon",
@@ -4293,7 +4302,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-codecs"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "exr",
  "flate2",
@@ -4303,7 +4312,11 @@ dependencies = [
  "jpeg-encoder",
  "jxl-oxide",
  "lienzo-heif",
+ "nodalia-deflate",
+ "nodalia-inflate",
  "nodalia-jpeg",
+ "nodalia-raster",
+ "nodalia-zlib",
  "png 0.18.1",
  "proptest",
  "rayon",
@@ -4317,7 +4330,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-color"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "lienzo-cms",
  "serde",
@@ -4325,7 +4338,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-compose"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "criterion",
  "lienzo-cms",
@@ -4341,7 +4354,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-doc"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "lienzo-color",
  "lienzo-geom",
@@ -4352,7 +4365,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-engine"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "base64 0.23.1",
  "blake3",
@@ -4380,6 +4393,7 @@ dependencies = [
  "lienzo-text",
  "lienzo-vector",
  "nodalia-print",
+ "nodalia-zlib",
  "rayon",
  "roxmltree 0.21.1",
  "same-file",
@@ -4395,10 +4409,9 @@ dependencies = [
 
 [[package]]
 name = "lienzo-format"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "blake3",
- "crc32fast",
  "exacl",
  "flate2",
  "libc",
@@ -4407,6 +4420,7 @@ dependencies = [
  "lienzo-doc",
  "lienzo-geom",
  "lienzo-raster",
+ "nodalia-inflate",
  "nodalia-lienzo-format",
  "proptest",
  "rustix 1.1.6",
@@ -4419,14 +4433,14 @@ dependencies = [
 
 [[package]]
 name = "lienzo-geom"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "lienzo-gpu"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "bytemuck",
  "half",
@@ -4447,14 +4461,14 @@ dependencies = [
 
 [[package]]
 name = "lienzo-heif"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "heic-rs",
 ]
 
 [[package]]
 name = "lienzo-io"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "blake3",
  "crc32fast",
@@ -4480,7 +4494,9 @@ dependencies = [
  "lopdf",
  "miniz_oxide 0.9.1",
  "nodalia-docpath",
+ "nodalia-inflate",
  "nodalia-pdf",
+ "nodalia-zlib",
  "proptest",
  "resvg 0.50.0",
  "roxmltree 0.21.1",
@@ -4494,18 +4510,18 @@ dependencies = [
 
 [[package]]
 name = "lienzo-ipp"
-version = "0.10.0"
+version = "0.11.0"
 
 [[package]]
 name = "lienzo-ops"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "lienzo-doc",
 ]
 
 [[package]]
 name = "lienzo-paint"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "lienzo-cms",
  "lienzo-color",
@@ -4519,7 +4535,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-plugins"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "lienzo-color",
  "lienzo-geom",
@@ -4535,11 +4551,11 @@ dependencies = [
 
 [[package]]
 name = "lienzo-psd"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "encoding_rs",
- "flate2",
  "lienzo-psd",
+ "nodalia-zlib",
  "proptest",
  "serde",
  "thiserror 2.0.21",
@@ -4547,12 +4563,12 @@ dependencies = [
 
 [[package]]
 name = "lienzo-raster"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
- "crc32fast",
  "lienzo-color",
  "lienzo-geom",
  "lz4_flex",
+ "nodalia-inflate",
  "proptest",
  "rayon",
  "rustix 1.1.6",
@@ -4563,12 +4579,13 @@ dependencies = [
 
 [[package]]
 name = "lienzo-raw"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "flate2",
  "image",
  "jxl-oxide",
  "lienzo-raw",
+ "nodalia-zlib",
  "png 0.18.1",
  "rayon",
  "zune-core",
@@ -4578,7 +4595,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-testkit"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "memory-stats",
  "serde_json",
@@ -4586,14 +4603,15 @@ dependencies = [
 
 [[package]]
 name = "lienzo-text"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
- "flate2",
  "lienzo-color",
  "lienzo-doc",
  "lienzo-geom",
  "lienzo-psd",
  "lienzo-raster",
+ "nodalia-deflate",
+ "nodalia-inflate",
  "parley",
  "rayon",
  "skrifa 0.47.0",
@@ -4601,7 +4619,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-ui-egui"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -4610,7 +4628,6 @@ dependencies = [
  "egui_extras",
  "egui_kittest",
  "epaint_default_fonts",
- "flate2",
  "icu_casemap",
  "icu_locale_core",
  "lienzo-agent",
@@ -4635,8 +4652,11 @@ dependencies = [
  "lienzo-vector",
  "log",
  "nodalia-app-icon",
+ "nodalia-arco",
  "nodalia-assistant",
  "nodalia-caption",
+ "nodalia-deflate",
+ "nodalia-inflate",
  "nodalia-print",
  "nodalia-theme",
  "nodalia-ui",
@@ -4653,7 +4673,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-vector"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "lienzo-color",
  "lienzo-doc",
@@ -4664,7 +4684,7 @@ dependencies = [
 
 [[package]]
 name = "lienzo-web"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "eframe",
  "egui",
@@ -4687,10 +4707,11 @@ dependencies = [
 
 [[package]]
 name = "lienzo-web-boot"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "flate2",
  "js-sys",
+ "nodalia-inflate",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
@@ -5041,6 +5062,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-arco"
+version = "1.320.0"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=9b0cbafc101ee15a931d1e24282c58ba44459e0b#9b0cbafc101ee15a931d1e24282c58ba44459e0b"
+
+[[package]]
 name = "nodalia-assistant"
 version = "0.1.0-alpha.1"
 source = "git+https://github.com/getnodalia/nodalia-design?rev=011120c7b1f10d776bd5383918013b0120861979#011120c7b1f10d776bd5383918013b0120861979"
@@ -5064,14 +5090,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-deflate"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=881be8fb90d30f13c67ff5964799579d5218f477#881be8fb90d30f13c67ff5964799579d5218f477"
+
+[[package]]
 name = "nodalia-docpath"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6db9b8e114917c0f9c046e431efa0f9f7eb9beb1#6db9b8e114917c0f9c046e431efa0f9f7eb9beb1"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 
 [[package]]
 name = "nodalia-fonts-build"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6db9b8e114917c0f9c046e431efa0f9f7eb9beb1#6db9b8e114917c0f9c046e431efa0f9f7eb9beb1"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 
 [[package]]
 name = "nodalia-global-menu"
@@ -5079,13 +5110,13 @@ version = "0.1.0-alpha.1"
 source = "git+https://github.com/getnodalia/nodalia-design?rev=a1b8db9bbabdfea3767387c6e4f9fe5b8b1d16c9#a1b8db9bbabdfea3767387c6e4f9fe5b8b1d16c9"
 dependencies = [
  "serde",
- "zbus 5.19.0",
+ "zbus 5.19.2",
 ]
 
 [[package]]
 name = "nodalia-i18n"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6db9b8e114917c0f9c046e431efa0f9f7eb9beb1#6db9b8e114917c0f9c046e431efa0f9f7eb9beb1"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 dependencies = [
  "fixed_decimal",
  "icu_decimal",
@@ -5098,12 +5129,16 @@ dependencies = [
  "icu_provider_adapters",
  "icu_provider_blob",
  "log",
+ "memchr",
  "objc2-foundation 0.3.2",
  "sys-locale",
- "unicode-bidi",
  "windows-registry",
- "writeable",
 ]
+
+[[package]]
+name = "nodalia-inflate"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=881be8fb90d30f13c67ff5964799579d5218f477#881be8fb90d30f13c67ff5964799579d5218f477"
 
 [[package]]
 name = "nodalia-jpeg"
@@ -5147,6 +5182,15 @@ dependencies = [
  "tempfile",
  "winprint",
  "winsafe",
+]
+
+[[package]]
+name = "nodalia-raster"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=881be8fb90d30f13c67ff5964799579d5218f477#881be8fb90d30f13c67ff5964799579d5218f477"
+dependencies = [
+ "nodalia-inflate",
+ "nodalia-zlib",
 ]
 
 [[package]]
@@ -5222,6 +5266,15 @@ version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=e6b9c3cb65bf6d11a75b0ee2c17b41aae14a6b7d#e6b9c3cb65bf6d11a75b0ee2c17b41aae14a6b7d"
 dependencies = [
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "nodalia-zlib"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=881be8fb90d30f13c67ff5964799579d5218f477#881be8fb90d30f13c67ff5964799579d5218f477"
+dependencies = [
+ "nodalia-deflate",
+ "nodalia-inflate",
 ]
 
 [[package]]
@@ -5852,7 +5905,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7d8fae84b431384b68627d0f9b3b1245fcf9f46f6c0e3dc902e9dce64edd1967"
 dependencies = [
  "libc",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -5891,7 +5944,7 @@ dependencies = [
  "libc",
  "redox_syscall 0.5.18",
  "smallvec",
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -6259,6 +6312,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6764c3b5dd454e283a30e6dfe78e9b31096d9e32036b5d1eaac7a6119ccb9a24"
 dependencies = [
  "cobs",
+ "embedded-io 0.4.0",
+ "embedded-io 0.6.1",
  "serde",
 ]
 
@@ -6414,15 +6469,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
 
 [[package]]
-name = "qoi"
-version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f6d64c71eb498fe9eae14ce4ec935c555749aef511cca85b5568910d6e48001"
-dependencies = [
- "bytemuck",
-]
-
-[[package]]
 name = "quick-error"
 version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6506,7 +6552,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7102,7 +7148,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7171,7 +7217,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7313,7 +7359,7 @@ dependencies = [
  "once_cell",
  "serde",
  "sha2 0.11.3",
- "zbus 5.19.0",
+ "zbus 5.19.2",
 ]
 
 [[package]]
@@ -8138,7 +8184,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -8761,12 +8807,6 @@ dependencies = [
  "unicode-vo",
  "xmlwriter",
 ]
-
-[[package]]
-name = "utf16_iter"
-version = "1.0.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c8232dd3cdaed5356e0f716d285e4b40b932ac434100fe9b7e0e8e935b9e6246"
 
 [[package]]
 name = "utf8-zero"
@@ -9492,7 +9532,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -9530,7 +9570,7 @@ checksum = "b8e83a14d34d0623b51dce9581199302a221863196a1dde71a7663a4c2be9deb"
 dependencies = [
  "windows-implement",
  "windows-interface",
- "windows-link",
+ "windows-link 0.2.1",
  "windows-result",
  "windows-strings",
 ]
@@ -9542,7 +9582,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e1d6f90251fe18a279739e78025bd6ddc52a7e22f921070ccdc67dde84c605cb"
 dependencies = [
  "windows-core",
- "windows-link",
+ "windows-link 0.2.1",
  "windows-threading",
 ]
 
@@ -9575,6 +9615,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
 
 [[package]]
+name = "windows-link"
+version = "0.101.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4"
+
+[[package]]
 name = "windows-native-keyring-store"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9594,7 +9640,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6e2e40844ac143cdb44aead537bbf727de9b044e107a0f1220392177d15b0f26"
 dependencies = [
  "windows-core",
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -9603,7 +9649,7 @@ version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "02752bf7fbdcce7f2a27a742f798510f3e5ad88dbe84871e5168e2120c3d5720"
 dependencies = [
- "windows-link",
+ "windows-link 0.2.1",
  "windows-result",
  "windows-strings",
 ]
@@ -9614,7 +9660,7 @@ version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7781fa89eaf60850ac3d2da7af8e5242a5ea78d1a11c49bf2910bb5a73853eb5"
 dependencies = [
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -9623,7 +9669,7 @@ version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7837d08f69c77cf6b07689544538e017c1bfcf57e34b4c0ff58e6c2cd3b37091"
 dependencies = [
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -9650,7 +9696,16 @@ version = "0.61.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
 dependencies = [
- "windows-link",
+ "windows-link 0.2.1",
+]
+
+[[package]]
+name = "windows-sys"
+version = "0.101.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c"
+dependencies = [
+ "windows-link 0.101.0",
 ]
 
 [[package]]
@@ -9675,7 +9730,7 @@ version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3949bd5b99cafdf1c7ca86b43ca564028dfe27d66958f2470940f73d86d75b37"
 dependencies = [
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -9729,7 +9784,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 dependencies = [
  "ahash",
  "android-activity",
@@ -9877,12 +9932,6 @@ dependencies = [
  "wayland-protocols",
  "wayland-protocols-wlr",
 ]
-
-[[package]]
-name = "write16"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d1890f4022759daae28ed4fe62859b1236caebfc61ede2f63ed4e695f3f6d936"
 
 [[package]]
 name = "writeable"
@@ -10065,7 +10114,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 
 [[package]]
 name = "xtask"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "chrono",
  "serde",
@@ -10116,9 +10165,9 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "5.19.0"
+version = "5.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5db4be7c075cb421e4b7ee645541604239bd243ba7c357511f4ff3a74b555907"
+checksum = "ab2f4ff70bd33dde7eeb4f4cc8d227d919fdbb45227c26ea72e4e343fb9ffd7b"
 dependencies = [
  "async-broadcast",
  "async-executor",
@@ -10144,16 +10193,16 @@ dependencies = [
  "uuid",
  "windows-sys 0.61.2",
  "winnow",
- "zbus_macros 5.19.0",
+ "zbus_macros 5.19.2",
  "zbus_names",
  "zvariant",
 ]
 
 [[package]]
 name = "zbus"
-version = "6.6.0"
+version = "6.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e0ea2f1a9da0558d47969ca08a4bb5397aa0a2d1e700e599c72f2064b2c0abe"
+checksum = "864b30029321e952c93213b115aa6d5f66380f0ae60d2b754acabcf5917cec74"
 dependencies = [
  "async-trait",
  "bitflags 2.13.2",
@@ -10162,19 +10211,19 @@ dependencies = [
  "hex",
  "libc",
  "ordered-stream",
- "rustix 1.1.6",
  "serde",
  "serde_repr",
- "socket2",
  "tokio",
  "tracing",
  "uds_windows",
  "uuid",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
  "winnow",
- "zbus_macros 6.6.0",
+ "zbus_macros 6.11.1",
  "zbus_utils",
  "zcheapstr",
+ "zocket 0.2.3",
+ "zoter",
  "zruntime",
 ]
 
@@ -10210,14 +10259,14 @@ checksum = "74801d001b9e7729adb4f1825b67b398185fed424749aa3d8bacf70417137d9a"
 dependencies = [
  "keyring-core",
  "secret-service",
- "zbus 5.19.0",
+ "zbus 5.19.2",
 ]
 
 [[package]]
 name = "zbus_macros"
-version = "5.19.0"
+version = "5.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2990635d09ade6df1868f72f8cac69a876a90981e8bd3c40b1be413f8dc88f40"
+checksum = "c7c03dd632319a517712c52b4839b3ea69b4fe702dc4d695886db808dc5307bd"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -10230,9 +10279,9 @@ dependencies = [
 
 [[package]]
 name = "zbus_macros"
-version = "6.6.0"
+version = "6.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f6101224e3a5ff01f23f19510837e30aae926060869781b79f7b230203420c26"
+checksum = "681247bdd0bae41f81cf1de7e53b4560b9d561fc9e40864ddab890b4f2cf1ba4"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -10253,9 +10302,9 @@ dependencies = [
 
 [[package]]
 name = "zbus_utils"
-version = "6.2.0"
+version = "6.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7b180774785a9d3ae6695dbf0d0baac91eb4facef62f7be0007d3e3965d86fc6"
+checksum = "c5b2310dfa134c532b09cb7449ff9ffa9eae99b4bbfb405dc65d8a9e1dce0e9b"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -10396,17 +10445,48 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[package]]
-name = "zruntime"
-version = "0.2.4"
+name = "zocket"
+version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac67096b97c00742108c4674db6bb6178adb78c4b66a506b0e4a7a9593aa5d9e"
+checksum = "23027b21d353bf1a7f8cad440bd361e40c1c408d240053e94aafb6fc44a45102"
+dependencies = [
+ "libc",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "zocket"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "be8eafa6d56f6eb4297814ce6df32f8a08a4f48a045e6afcc64704ef7c5cb291"
+dependencies = [
+ "libc",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "zoter"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b726c9307cab4f40398255f35c4fcab7388ab2a842a1833cef0c33d25c7e35b8"
+dependencies = [
+ "libc",
+ "tracing",
+ "zocket 0.3.0",
+]
+
+[[package]]
+name = "zruntime"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e2cd8a3fd6e3ebdf7f59450972a15f22d86fb97c6e6b07b574f9c7391ec20e4f"
 dependencies = [
  "futures-core",
  "futures-io",
- "rustix 1.1.6",
- "socket2",
+ "libc",
  "tracing",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
+ "zocket 0.3.0",
 ]
 
 [[package]]
@@ -10444,9 +10524,9 @@ dependencies = [
 
 [[package]]
 name = "zvariant"
-version = "5.15.0"
+version = "5.15.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c1d34c27cc6cdd1f458427519dd6b8612f7b7e3f7b9a0b2355d041dda9869147"
+checksum = "e00fd8728c81d48b67a05acc60dae50faeefd3e22affd54593d1012f6d766346"
 dependencies = [
  "endi",
  "enumflags2",
@@ -10472,9 +10552,9 @@ dependencies = [
 
 [[package]]
 name = "zvariant_utils"
-version = "4.2.0"
+version = "4.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bad0294361a320b694a328460dc73add56c306150f5cb6bfafc44446120008a3"
+checksum = "4ffb822eb6f6c1e6270fb5b36ed350e44ac6ae864ac333f9e055d72007b507da"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -10486,14 +10566,14 @@ dependencies = [
 [[patch.unused]]
 name = "egui_demo_lib"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 
 [[patch.unused]]
 name = "egui_inspection"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
 
 [[patch.unused]]
 name = "egui_system_font_provider"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"
+source = "git+https://github.com/getnodalia/nodui?rev=13949251df1cbee85bc35f0b79ed975c2b29ece0#13949251df1cbee85bc35f0b79ed975c2b29ece0"

@@ -5,7 +5,6 @@
 
 use std::borrow::Cow;
 use std::collections::HashMap;
-use std::io::Read;
 
 use crate::FormatError;
 
@@ -15,7 +14,7 @@ const EOCD_SIG: u32 = 0x0605_4b50;
 
 /// CRC-32 (IEEE), as stored in ZIP headers.
 pub fn crc32(data: &[u8]) -> u32 {
-    crc32fast::hash(data)
+    nodalia_inflate::crc32(data)
 }
 
 /// Streaming writer for STORE entries.
@@ -245,31 +244,25 @@ impl<'a> ZipReader<'a> {
             .checked_add(e.compressed)
             .and_then(|end| self.bytes.get(e.data_offset..end))
             .ok_or_else(|| FormatError::corrupt(format!("zip entry `{}` out of range", e.name)))?;
-        let data = match e.method {
-            0 => raw.to_vec(),
-            8 => {
-                // The uncompressed length comes from an untrusted ZIP header: a
-                // small forged archive must not reserve gigabytes up front, so the
-                // preallocation is capped (DEFLATE expands at most ~1032x).
-                let mut out = Vec::with_capacity(e.uncompressed.min(raw.len().saturating_mul(1032)).min(64 << 20));
-                // One surplus byte proves a false size without expanding to the caller's larger budget.
-                flate2::bufread::DeflateDecoder::new(raw)
-                    .take((e.uncompressed as u64).saturating_add(1))
-                    .read_to_end(&mut out)
-                    .map_err(|err| FormatError::corrupt(format!("zip entry `{}`: {err}", e.name)))?;
-                out
+        let wrong_size = || FormatError::corrupt(format!("zip entry `{}` has wrong size", e.name));
+        let bad_crc = || FormatError::corrupt(format!("zip entry `{}` failed its CRC check", e.name));
+        match e.method {
+            0 => {
+                if raw.len() != e.uncompressed {
+                    return Err(wrong_size());
+                }
+                if crc32(raw) != e.crc {
+                    return Err(bad_crc());
+                }
+                Ok(raw.to_vec())
             }
-            m => {
-                return Err(FormatError::Unsupported(format!("zip compression method {m} for `{}`", e.name)));
-            }
-        };
-        if data.len() != e.uncompressed || data.len() > max {
-            return Err(FormatError::corrupt(format!("zip entry `{}` has wrong size", e.name)));
+            8 => nodalia_inflate::read_zip_member(raw, e.uncompressed as u64, max as u64, e.crc).map_err(|err| match err {
+                nodalia_inflate::Error::Limit | nodalia_inflate::Error::Size => wrong_size(),
+                nodalia_inflate::Error::Checksum => bad_crc(),
+                other => FormatError::corrupt(format!("zip entry `{}`: {other}", e.name)),
+            }),
+            m => Err(FormatError::Unsupported(format!("zip compression method {m} for `{}`", e.name))),
         }
-        if crc32(&data) != e.crc {
-            return Err(FormatError::corrupt(format!("zip entry `{}` failed its CRC check", e.name)));
-        }
-        Ok(data)
     }
 
     pub fn read_by_name(&self, name: &str, max: usize) -> Result<Vec<u8>, FormatError> {
@@ -473,7 +466,7 @@ mod tests {
 
     #[test]
     fn slice_deflate_matches_buffered_reader_and_preserves_checks() {
-        use std::io::Write as _;
+        use std::io::{Read as _, Write as _};
 
         let content = b"Lienzo ZIP payload".repeat(5000);
         let mut encoder = flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::none());

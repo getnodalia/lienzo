@@ -296,7 +296,15 @@ fn hex_edit(ui: &mut egui::Ui, id: egui::Id, color: &mut [f32; 4]) -> bool {
     // Room for a pasted "#rrggbb"; the parse trims it, and the field shows plain digits otherwise.
     // `Frame::NONE`: the themed surface above is this field's frame.
     let resp = child
-        .add(egui::TextEdit::singleline(&mut text).id(id).char_limit(7).desired_width(field.width()).frame(egui::Frame::NONE).font(theme::mono(12.0)))
+        .add(
+            egui::TextEdit::singleline(&mut text)
+                .id(id)
+                .char_limit(7)
+                .desired_width(field.width())
+                .align(egui::Align2::LEFT_CENTER)
+                .frame(egui::Frame::NONE)
+                .font(theme::mono(12.0)),
+        )
         .accessible_name(tl!("Color"));
     if resp.has_focus() {
         ui.data_mut(|d| d.insert_temp(id, text.clone()));

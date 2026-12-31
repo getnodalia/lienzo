@@ -463,3 +463,26 @@ fn zip_bomb_is_bounded() {
 fn zip_garbage_errors() {
     assert!(zip_decompress(&[1, 2, 3, 4], 4).is_err());
 }
+
+#[test]
+fn predicted_psb_bands_form_one_verified_channel() {
+    let (width, height) = (1031, 157);
+    let whole = layout(1, width, height, 32, Version::Psb);
+    let pixels: Vec<u8> = (0..width * height * 4).map(|i| (i * 13 + i / 37) as u8).collect();
+    let mut stream = nodalia_zlib::Encoder::new(6);
+    let mut encoded = Vec::new();
+    for band in pixels.chunks(width * 4 * 13) {
+        let mut rows = band.to_vec();
+        predict(&mut rows, &layout(1, width, band.len() / (width * 4), 32, Version::Psb)).unwrap();
+        let mut part = Vec::new();
+        stream.push(&mut part, &rows);
+        encoded.extend(part);
+    }
+    stream.finish(&mut encoded);
+    assert!(encoded == encode_planes(Compression::ZipPrediction, &pixels, &whole).unwrap());
+    assert!(decode_planes(Compression::ZipPrediction, &encoded, &whole).unwrap() == pixels);
+    validate_planes(Compression::ZipPrediction, &encoded, &whole).unwrap();
+    *encoded.last_mut().unwrap() ^= 1;
+    assert!(validate_planes(Compression::ZipPrediction, &encoded, &whole).is_err());
+    assert!(decode_planes(Compression::ZipPrediction, &encoded, &whole).is_err());
+}

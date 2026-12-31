@@ -102,15 +102,12 @@ fn pixels(reader: &mut Reader<'_>, length: usize, ctl: &Interrupt<'_>) -> Result
         let end = start.checked_add(chunk_size.min(length.saturating_sub(start))).ok_or_else(|| invalid("pixel offset overflow"))?;
         let dst = data.get_mut(start..end).ok_or_else(|| invalid("invalid pixel chunk range"))?;
         if version == 0 {
-            let mut decoder = flate2::bufread::GzDecoder::new(raw);
+            let mut decoder = nodalia_inflate::GzDecoder::new(raw);
             for band in dst.chunks_mut(1 << 20) {
                 ctl.check().map_err(|_| IoError::Cancelled)?;
                 decoder.read_exact(band).map_err(|e| invalid(format!("invalid gzip pixel chunk: {e}")))?;
             }
-            let mut extra = [0];
-            if decoder.read(&mut extra).map_err(|e| invalid(format!("invalid gzip pixel checksum: {e}")))? != 0 || !decoder.into_inner().is_empty() {
-                return Err(invalid("pixel chunk has excess data"));
-            }
+            decoder.finish_exact().map_err(|e| invalid(format!("invalid gzip pixel chunk boundary: {e}")))?;
         } else {
             if raw.len() != dst.len() {
                 return Err(invalid("incorrect uncompressed pixel chunk size"));

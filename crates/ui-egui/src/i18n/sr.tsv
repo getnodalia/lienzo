@@ -4420,7 +4420,7 @@ shape	Appearance	Изглед
 	Chisel Soft	Меко клесање
 	Open color-less EXR as ACEScg	Отвори EXR без податка о бојама као ACEScg
 	Do not append "copy" to filename when saving a copy	Не додаји „цопи“ у име фајла при чувању копије
-	Save Full-Size Composite in .lienzo Files	Чувај сложену слику у пуној величини у .lienzo фајловима
+	Save Full-Size Composite in .lie Files	Чувај сложену слику у пуној величини у .lie фајловима
 	Show home recent files	Прикажи недавне датотеке на почетном екрану
 	Edit Selected Guides	Уреди изабране водиље
 	Clear Selected Guides	Уклони изабране водиље

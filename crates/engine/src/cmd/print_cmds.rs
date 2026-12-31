@@ -18,8 +18,6 @@
 //! PostScript file (`m`/`L`/`C` path construction, `n`/`N` unpainted closed/open paths, `*u`/`*U`
 //! compound paths), following the public PostScript Language Reference and the AI3 format notes.
 
-use std::io::Write as _;
-
 mod windows_marks;
 
 use lienzo_color::ColorMode;
@@ -661,12 +659,7 @@ fn pdf_string(s: &str) -> String {
 }
 
 fn deflate(data: &[u8]) -> Vec<u8> {
-    // Fast: print PDFs are transient and large. Level 3, not 1: zlib-rs level 1 writes static
-    // Huffman blocks only (13-30% bigger on photos); level 3 is the lowest that is never bigger
-    // than miniz's level 1 was, at about twice its time.
-    let mut e = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::new(3));
-    let _ = e.write_all(data);
-    e.finish().unwrap_or_default()
+    nodalia_zlib::compress(data, 3)
 }
 
 /// Vector marks around `(x, y, w, h)`.
@@ -1451,10 +1444,10 @@ fn package(s: &mut Session, p: &Value) -> Result<Value> {
     // The native format keeps external links; our PSD writer has no `lnkE` (external linked
     // file) support yet, so a PSD package would embed or flatten them.
     let ext = match p.get("format").and_then(Value::as_str) {
-        Some(f @ ("psd" | "psb" | "lienzo")) => f.to_string(),
+        Some(f @ ("psd" | "psb" | "lie" | "lienzo")) => f.to_string(),
         // The older name of the native format still asks for it, written under its own name now.
         Some("pcraft") | None => lienzo_format::EXTENSION.into(),
-        Some(f) => return Err(bad(cmd, format!("unknown package format `{f}` (lienzo|psd|psb)"))),
+        Some(f) => return Err(bad(cmd, format!("unknown package format `{f}` (lie|psd|psb)"))),
     };
     let folder = join(&dir, &crate::file_cmds::sanitize(&name));
     let links_dir = join(&folder, "Links");
@@ -1667,7 +1660,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Package…",
             &["File"],
             None,
-            r##"{"dir":folder,"format":"lienzo|psd|psb"="lienzo"} → {folder, document, links, missing} (copies the document and its linked files into <dir>/<name>/, relinked to Links/)"##,
+            r##"{"dir":folder,"format":"lie|psd|psb"="lie"} → {folder, document, links, missing} (copies the document and its linked files into <dir>/<name>/, relinked to Links/)"##,
             native_doc,
             package
         ),

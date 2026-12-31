@@ -4831,7 +4831,7 @@ navigator	Zoom	التكبير
 	vector mask	قناع متجه
 	ZigZag	متعرج
 	Memory usage percent	نسبة استخدام الذاكرة
-	Save Full-Size Composite in .lienzo Files	حفظ المركّب بالحجم الكامل في ملفات .lienzo
+	Save Full-Size Composite in .lie Files	حفظ المركّب بالحجم الكامل في ملفات .lie
 smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded source; format-specific features may change.	ستُحرَّر محتويات AI/PDF/EPS بصيغة SVG. يستبدل الحفظ المصدر المضمّن؛ وقد تتغير الميزات الخاصة بالتنسيق.
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	إدخال رقمي غير صالح. مطلوب عدد صحيح بين {min}% و{max}%. تم إدراج القيمة السابقة.
 	Select Layer Under Cursor	تحديد الطبقة تحت المؤشر

@@ -348,7 +348,6 @@ impl DngSpec {
     /// A deflated strip of `r` rows from row `y`, optionally with the horizontal-differencing
     /// predictor applied.
     fn deflate_strip(&self, y: usize, r: usize, predictor: u16) -> Vec<u8> {
-        use std::io::Write;
         let n = self.width * self.samples;
         let mut v: Vec<u16> = self.data[y * n..(y + r) * n].to_vec();
         if predictor == 2 {
@@ -367,9 +366,7 @@ impl DngSpec {
             16 => v.iter().flat_map(|&x| if self.big_endian { x.to_be_bytes() } else { x.to_le_bytes() }).collect(),
             _ => v.iter().flat_map(|x| x.to_le_bytes()).collect(),
         };
-        let mut e = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
-        e.write_all(&bytes).expect("zlib");
-        e.finish().expect("zlib")
+        nodalia_zlib::compress(&bytes, 6)
     }
 
     /// The pre-encoded JPEG XL segments as blobs.

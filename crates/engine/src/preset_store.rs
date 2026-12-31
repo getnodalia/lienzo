@@ -253,17 +253,14 @@ fn tip_hash(t: &GrayTile) -> String {
 
 /// `PCTIP1`, bits (8|16), width, height (u32 LE), then the zlib-deflated samples.
 pub fn encode_tip(t: &GrayTile) -> Vec<u8> {
-    use std::io::Write;
     let eight = t.data.iter().all(|v| v % 257 == 0);
     let mut out = Vec::with_capacity(TIP_HEADER + t.data.len() / 4);
     out.extend_from_slice(TIP_MAGIC);
     out.push(if eight { 8 } else { 16 });
     out.extend_from_slice(&t.width.to_le_bytes());
     out.extend_from_slice(&t.height.to_le_bytes());
-    // Level 3: zlib-rs level 1 writes static Huffman blocks only, 13-30% bigger than miniz's level 1.
-    let mut z = flate2::write::ZlibEncoder::new(out, flate2::Compression::new(3));
+    let mut z = nodalia_zlib::Encoder::new(3);
     let mut buf = Vec::with_capacity(8192);
-    let mut ok = true;
     for chunk in t.data.chunks(4096) {
         buf.clear();
         if eight {
@@ -273,12 +270,10 @@ pub fn encode_tip(t: &GrayTile) -> Vec<u8> {
                 buf.extend_from_slice(&v.to_le_bytes());
             }
         }
-        ok &= z.write_all(&buf).is_ok();
+        z.push(&mut out, &buf);
     }
-    match z.finish() {
-        Ok(v) if ok => v,
-        _ => Vec::new(),
-    }
+    z.finish(&mut out);
+    out
 }
 
 /// Inverse of [`encode_tip`]; any malformed, truncated or oversized input is an error.
@@ -307,12 +302,9 @@ fn decode_tip_max(bytes: &[u8], max_side: u32) -> Result<GrayTile, String> {
         16 => 2,
         b => return Err(format!("unsupported tip depth {b}")),
     };
-    let want = n * bytes_per;
-    let mut raw = Vec::with_capacity(want as usize);
-    flate2::read::ZlibDecoder::new(&bytes[TIP_HEADER..]).take(want + 1).read_to_end(&mut raw).map_err(|e| format!("tip data: {e}"))?;
-    if raw.len() as u64 != want {
-        return Err(format!("tip data has {} bytes, expected {want}", raw.len()));
-    }
+    let want = usize::try_from(n * bytes_per).map_err(|_| "tip data is too large")?;
+    let payload = bytes.get(TIP_HEADER..).ok_or("truncated tip header")?;
+    let raw = nodalia_zlib::read_zlib_member(payload, want, want).map_err(|e| format!("tip data: {e}"))?;
     let data: Vec<u16> =
         if bits == 8 { raw.iter().map(|&v| u16::from(v) * 257).collect() } else { raw.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c)).collect() };
     Ok(GrayTile { width: w, height: h, data: data.into() })

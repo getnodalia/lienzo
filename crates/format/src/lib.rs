@@ -53,16 +53,19 @@ pub use store::{ByteSource, DEFAULT_REVERIFY_BUDGET, PcraftWriter, SaveStats, re
 /// File extension Lienzo saves its native documents with.
 ///
 /// The bytes are the shared `.pcraft` bundle, unchanged: only the name on disk is Lienzo's own.
-pub const EXTENSION: &str = "lienzo";
+pub const EXTENSION: &str = "lie";
 
 /// The extension native documents had before Lienzo had one of its own (upstream's). Such files
 /// still open, by name and by content; nothing new is saved with it.
 pub const LEGACY_EXTENSION: &str = nodalia_lienzo_format::EXTENSION;
 
+/// Every earlier extension of native documents: Lienzo's first one and upstream's.
+pub const OLDER_EXTENSIONS: [&str; 2] = ["lienzo", LEGACY_EXTENSION];
+
 /// `true` for an extension (without the dot, any case) that names a native document: Lienzo's
-/// own or the older one.
+/// own or an older one.
 pub fn is_native_extension(ext: &str) -> bool {
-    ext.eq_ignore_ascii_case(EXTENSION) || ext.eq_ignore_ascii_case(LEGACY_EXTENSION)
+    std::iter::once(EXTENSION).chain(OLDER_EXTENSIONS).any(|native| ext.eq_ignore_ascii_case(native))
 }
 
 /// `true` when a file name or path ends in a native document's extension.

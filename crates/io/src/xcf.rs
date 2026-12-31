@@ -18,7 +18,6 @@
 mod tests;
 
 use std::collections::HashMap;
-use std::io::Read;
 use std::sync::Arc;
 
 use lienzo_codecs::f16;
@@ -75,13 +74,10 @@ pub(crate) fn is_gzipped_xcf(name: &str, bytes: &[u8]) -> bool {
 
 /// Inflates a gzipped XCF, bounded.
 pub(crate) fn gunzip(bytes: &[u8]) -> Result<Vec<u8>> {
-    let mut out = Vec::new();
-    let mut dec = flate2::read::GzDecoder::new(bytes).take(MAX_INFLATED as u64 + 1);
-    dec.read_to_end(&mut out).map_err(|e| invalid(format!("gzip: {e}")))?;
-    if out.len() > MAX_INFLATED {
-        return Err(invalid("the compressed file inflates past the 1 GiB limit"));
-    }
-    Ok(out)
+    nodalia_inflate::read_gzip_members(bytes, MAX_INFLATED as u64).map_err(|error| match error {
+        nodalia_inflate::Error::Limit => invalid("the compressed file inflates past the 1 GiB limit"),
+        other => invalid(format!("gzip: {other}")),
+    })
 }
 
 /// How samples are stored: bytes per sample, whether they are floats, and whether the values are
@@ -335,13 +331,10 @@ fn decode_tile(c: &Cursor<'_>, at: usize, end: usize, compression: Compression, 
     let input = c.b.get(at..end.min(c.b.len())).ok_or_else(|| invalid("a tile pointer is outside the file"))?;
     match compression {
         Compression::None => input.get(..expected).map(<[u8]>::to_vec).ok_or_else(|| invalid("an uncompressed tile is cut short")),
+        // A final tile's available range can include the next layer or channel.
+        // Consume one verified zlib record, leaving those later sections untouched.
         Compression::Zlib => {
-            let mut out = Vec::with_capacity(expected);
-            flate2::read::ZlibDecoder::new(input).take(expected as u64).read_to_end(&mut out).map_err(|e| invalid(format!("zlib tile: {e}")))?;
-            if out.len() != expected {
-                return Err(invalid("a zlib tile is cut short"));
-            }
-            Ok(out)
+            nodalia_inflate::read_zlib_record(input, expected, expected).map(|(bytes, _)| bytes).map_err(|error| invalid(format!("zlib tile: {error}")))
         }
         Compression::Rle => rle_decode(input, bpp, pixels),
     }

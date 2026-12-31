@@ -72,7 +72,7 @@ pub fn preview(bytes: &[u8]) -> Result<Preview<'_>, Error> {
         let chunk_size = length.checked_add(12).ok_or(Error::Malformed("PNG chunk overflow"))?;
         let chunk = bytes_at(png, pos, chunk_size)?;
         let checksum_input = bytes_at(chunk, 4, chunk_size - 8)?;
-        if crc32fast::hash(checksum_input) != be32(chunk, chunk_size - 4)? {
+        if nodalia_inflate::crc32(checksum_input) != be32(chunk, chunk_size - 4)? {
             return Err(Error::Malformed("PNG chunk checksum"));
         }
         let kind = bytes_at(chunk, 4, 4)?;

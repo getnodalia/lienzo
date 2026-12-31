@@ -187,7 +187,7 @@ fn decompress(compression: Compression, packed: &[u8], expected: usize, what: &s
             // `read_to_end`, whose doubling reserves past `expected`. Once `expected` bytes are
             // in, a one-byte read checks that the stream ends there.
             let malformed = || err(format!("{what}: zlib data is malformed"));
-            let mut zlib = flate2::bufread::ZlibDecoder::new(packed);
+            let mut zlib = nodalia_zlib::ZlibDecoder::new(packed);
             let mut out = Vec::new();
             let mut filled = 0;
             while filled < expected {

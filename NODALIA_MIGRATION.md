@@ -6,6 +6,22 @@ getnodalia/foundation) and this pull request (CI on Foundation's reusable workfl
 
 ## Current state
 
+2026-12-30 · `nodalia-raster` · Foundation reads packed palette, RGB and masked RGBA BMPs. QOI probing, input and output now use Foundation. The tests check exact budgets, incomplete pixels, wrapping differences and runs that exceed the image.
+
+2026-12-30 · `nodalia-raster` · Foundation writes indexed, RGB and RGBA BMPs from borrowed rows. Tests compare all four padding lengths, alpha masks and hidden colour against an independent encoder.
+
+2026-12-30 · `nodalia-raster` · Foundation reads static PNG headers, palettes, ICC, EXIF and physical size without opening a second pixel decoder. Tests cover metadata on both sides of the pixels, indexed transparency and a combined metadata limit. Animation and unusual extensions keep the compatibility reader.
+
+2026-12-30 · `nodalia-raster` · Foundation frames all PNG exports, including indexed, banded and Adam7 output. Independent reads check 16-bit samples, embedded profiles and multilingual text. Scratch and staged save data use the shared CRC-32, including reads crossing append boundaries.
+
+2026-12-30 · `nodalia-raster` · Foundation decodes complete static PNG frames directly into the image buffer. Resumable static reads share the same sample conversion and checksum checks. APNG keeps its animation reader. Tests compare all channel layouts and both sample depths with independent reads and check text and resolution across yields.
+
+2026-12-29 · `nodalia-raster` · Lienzo packs palette indices with Foundation filters at 1, 2, 4 or 8 bits per pixel and writes raw PNG rows in bounded IDAT chunks. Tests decode odd widths and check the full palette. The png crate still frames metadata and decodes files.
+
+2026-12-29 · `nodalia-raster` · Foundation filters parallel bands with the preceding row and streams Adam7 passes into one zlib stream. The filter oracle and interlaced round trips cover all PNG byte widths.
+
+2026-12-29 · `nodalia-raster` · Share JPEG marker scanning and PNG scale conversion with Foundation. Keep colour marker order and resolution precedence. Both indexed and continuous-tone PNGs reject unrepresentable axes.
+
 Native Rust image editor (egui on wgpu, web build through WASM), default branch `nodalia`. Cargo
 git dependencies all come from getnodalia/foundation. The gate, FreeBSD, Nix, packaging-lint and
 AGENTS.md checks call getnodalia/foundation workflows pinned by commit; every other action is

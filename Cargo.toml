@@ -5,12 +5,16 @@ default-members = ["crates/*", "apps/lienzo", "apps/lienzo-cli", "xtask"]
 exclude = ["vendor/nodalia-ui"]
 
 [workspace.package]
-version = "0.10.0"
+version = "0.11.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
 
 [workspace.dependencies]
+nodalia-raster = { git = "https://github.com/getnodalia/foundation", rev = "881be8fb90d30f13c67ff5964799579d5218f477", version = "=1.0.0" }
+nodalia-inflate = { git = "https://github.com/getnodalia/foundation", rev = "881be8fb90d30f13c67ff5964799579d5218f477", version = "=1.0.0" }
+nodalia-deflate = { git = "https://github.com/getnodalia/foundation", rev = "881be8fb90d30f13c67ff5964799579d5218f477", version = "=1.0.0" }
+nodalia-zlib = { git = "https://github.com/getnodalia/foundation", rev = "881be8fb90d30f13c67ff5964799579d5218f477", version = "=1.0.0" }
 nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
 nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1", features = ["serde"] }
 # The loading banner. Its own pin: nodalia-design#181.
@@ -18,6 +22,8 @@ nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev =
 nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "b015b4a21a26275705ae4d8d24bdbe20ecb3936d" }
 nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011" }
 # Nodalia Design Language tokens (no features: no egui of its own, so the patched egui stays the only one).
+# Nodalia's own typefaces: the interface is drawn in Nodalia Arco.
+nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "9b0cbafc101ee15a931d1e24282c58ba44459e0b" }
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979" }
 # The AI assistant: the chat, the providers and the MCP door, shared by the suite.
 nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979" }
@@ -51,7 +57,7 @@ lienzo-ipp = { path = "crates/ipp" }
 # external
 nodalia-print = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }
 nodalia-pdf = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1", features = ["raster"] }
-nodalia-docpath = { version = "0.1.0", git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }
+nodalia-docpath = { version = "=1.0.0", git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12" }
 nodalia-jpeg = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }
 nodalia-lienzo-format = { git = "https://github.com/getnodalia/foundation", rev = "00d3395e4a43dc1545938e9da9ea4a032bc9a158" }
 # In-app updates (check GitHub Releases, verify, replace the AppImage or the macOS app, restart).
@@ -199,21 +205,21 @@ opt-level = 3
 
 # Keep the complete egui family and native event bridge on reviewed fork commits.
 [patch.crates-io]
-ecolor = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-emath = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-epaint = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-epaint_default_fonts = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-egui = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-egui-winit = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-egui-wgpu = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-egui_glow = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-egui_extras = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-egui_kittest = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-egui_system_font_provider = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-eframe = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-egui_demo_lib = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-egui_inspection = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
-winit = { git = "https://github.com/getnodalia/nodalia-ui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+ecolor = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+emath = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+epaint = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+epaint_default_fonts = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+egui = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+egui-winit = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+egui-wgpu = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+egui_glow = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+egui_extras = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+egui_kittest = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+egui_system_font_provider = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+eframe = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+egui_demo_lib = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+egui_inspection = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
+winit = { git = "https://github.com/getnodalia/nodui", rev = "13949251df1cbee85bc35f0b79ed975c2b29ece0" }
 # nodalia-pdf's vendored Hayro trees: consumers patch the same nodalia-libs revision (crates/pdf README).
 hayro = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }
 hayro-syntax = { git = "https://github.com/getnodalia/foundation", rev = "6db9b8e114917c0f9c046e431efa0f9f7eb9beb1" }

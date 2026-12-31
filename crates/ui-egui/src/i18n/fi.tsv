@@ -5059,7 +5059,7 @@ cameraRaw	White Balance: As Shot	Valkotasapaino: kuvauksen mukainen
 	Website	Verkkosivusto
 	Skip transform when placing	Ohita muunnos sijoitettaessa
 	Memory usage percent	Muistin käyttö prosentteina
-	Save Full-Size Composite in .lienzo Files	Tallenna täysikokoinen yhdistelmäkuva .lienzo-tiedostoihin
+	Save Full-Size Composite in .lie Files	Tallenna täysikokoinen yhdistelmäkuva .lie-tiedostoihin
 smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded source; format-specific features may change.	AI/PDF/EPS-sisältöä muokataan SVG:nä. Tallennus korvaa upotetun lähteen; muotokohtaiset ominaisuudet voivat muuttua.
 	Invalid numeric entry. An integer between {min}% and {max}% is required. Previous value was inserted.	Virheellinen numerosyöte. Vaaditaan kokonaisluku väliltä {min}% ja {max}%. Edellinen arvo lisättiin.
 	Select Layer Under Cursor	Valitse taso kohdistimen alta
