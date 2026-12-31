@@ -471,6 +471,13 @@ mod indexed_tests {
         assert_eq!(decode(Format::Bmp, &b, &limits).unwrap().data(), &[2, 4, 6, 2, 4, 6, 0, 0, 0]);
         b[62] = 4;
         assert!(matches!(decode(Format::Bmp, &b, &limits), Err(CodecError::Malformed { .. })));
+        // ImageMagick may include the DWORD pad in a zero-index run before EOL.
+        // Only the visible index zero should be expanded, using the palette.
+        b[62..].copy_from_slice(&[2, 1, 2, 0]);
+        b.extend([0, 0, 0, 1]);
+        b[2..6].copy_from_slice(&70u32.to_le_bytes());
+        b[34..38].copy_from_slice(&8u32.to_le_bytes());
+        assert_eq!(decode(Format::Bmp, &b, &limits).unwrap().data(), &[2, 4, 6, 2, 4, 6, 7, 9, 10]);
         b[18..22].copy_from_slice(&4000u32.to_le_bytes());
         b[22..26].copy_from_slice(&4000u32.to_le_bytes());
         assert_eq!(probe(Format::Bmp, &b[..62], &Limits::default()).unwrap(), (4000, 4000, None));
