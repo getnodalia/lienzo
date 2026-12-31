@@ -5150,8 +5150,8 @@ dependencies = [
 
 [[package]]
 name = "nodalia-lienzo-format"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=00d3395e4a43dc1545938e9da9ea4a032bc9a158#00d3395e4a43dc1545938e9da9ea4a032bc9a158"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=b96c5ea20e14e1c2b497cab0206575b95e5eca36#b96c5ea20e14e1c2b497cab0206575b95e5eca36"
 dependencies = [
  "serde",
  "serde_json",
