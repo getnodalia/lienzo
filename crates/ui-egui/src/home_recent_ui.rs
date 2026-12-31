@@ -102,6 +102,10 @@ fn paths_match(a: &str, b: &str) -> bool {
     }
 }
 
+/// The longest side of a recent file's thumbnail: the Home screen shows them up to 240 points
+/// tall, on screens of two pixels to the point.
+const RECENT_THUMB_SIDE: u32 = 512;
+
 /// Downscale an RGBA8 buffer to fit within `max_dim` on its longest side.
 #[cfg(not(target_arch = "wasm32"))]
 fn downsample_rgba(w: u32, h: u32, src_data: &[u8], max_dim: u32) -> Option<ColorImage> {
@@ -115,26 +119,35 @@ fn downsample_rgba(w: u32, h: u32, src_data: &[u8], max_dim: u32) -> Option<Colo
         (w, h)
     };
     if tw == w && th == h {
-        Some(ColorImage::from_rgba_unmultiplied([w as usize, h as usize], src_data))
-    } else {
-        let mut thumb_px = vec![0u8; (tw as usize) * (th as usize) * 4];
-        for y in 0..th {
-            let sy = ((y as f32 / th as f32) * h as f32) as usize;
-            for x in 0..tw {
-                let sx = ((x as f32 / tw as f32) * w as f32) as usize;
-                let src_idx = (sy * w as usize + sx) * 4;
-                let dst_idx = (y as usize * tw as usize + x as usize) * 4;
-                if src_idx + 4 <= src_data.len()
-                    && dst_idx + 4 <= thumb_px.len()
-                    && let Some(src) = src_data.get(src_idx..src_idx + 4)
-                    && let Some(dst) = thumb_px.get_mut(dst_idx..dst_idx + 4)
-                {
-                    dst.copy_from_slice(src);
+        return Some(ColorImage::from_rgba_unmultiplied([w as usize, h as usize], src_data));
+    }
+    // Each pixel of the thumbnail averages the block of the picture it stands for, so edges stay
+    // smooth. Colours are weighted by alpha, so transparent pixels don't darken their neighbours.
+    let (w, h, tw, th) = (w as usize, h as usize, tw as usize, th as usize);
+    let mut thumb_px = Vec::with_capacity(tw * th * 4);
+    for y in 0..th {
+        let top = y * h / th;
+        let bottom = ((y + 1) * h / th).max(top + 1).min(h);
+        for x in 0..tw {
+            let left = x * w / tw;
+            let right = ((x + 1) * w / tw).max(left + 1).min(w);
+            let (mut colour, mut alpha, mut count) = ([0u64; 3], 0u64, 0u64);
+            for row in top..bottom {
+                let span = src_data.get((row * w + left) * 4..(row * w + right) * 4)?;
+                for &[r, g, b, a] in span.as_chunks::<4>().0 {
+                    let a = u64::from(a);
+                    colour[0] += u64::from(r) * a;
+                    colour[1] += u64::from(g) * a;
+                    colour[2] += u64::from(b) * a;
+                    alpha += a;
+                    count += 1;
                 }
             }
+            thumb_px.extend(colour.map(|c| (c + alpha / 2).checked_div(alpha).unwrap_or(0) as u8));
+            thumb_px.push((alpha + count / 2).checked_div(count).unwrap_or(0) as u8);
         }
-        Some(ColorImage::from_rgba_unmultiplied([tw as usize, th as usize], &thumb_px))
     }
+    Some(ColorImage::from_rgba_unmultiplied([tw, th], &thumb_px))
 }
 
 /// Read a PSD/PSB thumbnail preview by streaming only the header and image resources section.
@@ -198,7 +211,7 @@ fn read_psd_thumbnail_bounded(path: &Path, file_len: u64) -> Option<ColorImage> 
                 {
                     let rgba = img.convert(lienzo_codecs::ChannelLayout::Rgba, lienzo_codecs::SampleType::U8);
                     if rgba.data().len() == rgba.width() as usize * rgba.height() as usize * 4 {
-                        return downsample_rgba(rgba.width(), rgba.height(), rgba.data(), 256);
+                        return downsample_rgba(rgba.width(), rgba.height(), rgba.data(), RECENT_THUMB_SIDE);
                     }
                 }
             }
@@ -245,7 +258,7 @@ fn read_psd_thumbnail_bounded(path: &Path, file_len: u64) -> Option<ColorImage> 
                 raw_bytes.push((b.clamp(0.0, 1.0) * 255.0).round() as u8);
                 raw_bytes.push((a.clamp(0.0, 1.0) * 255.0).round() as u8);
             }
-            return downsample_rgba(w, h, &raw_bytes, 256);
+            return downsample_rgba(w, h, &raw_bytes, RECENT_THUMB_SIDE);
         }
     }
 
@@ -292,7 +305,7 @@ fn load_thumbnail_image_bounded(path: &str, file_len: u64) -> Option<ColorImage>
             {
                 let rgba = img.convert(lienzo_codecs::ChannelLayout::Rgba, lienzo_codecs::SampleType::U8);
                 if rgba.data().len() == rgba.width() as usize * rgba.height() as usize * 4 {
-                    return downsample_rgba(rgba.width(), rgba.height(), rgba.data(), 256);
+                    return downsample_rgba(rgba.width(), rgba.height(), rgba.data(), RECENT_THUMB_SIDE);
                 }
             }
         } else if let Ok(bytes) = std::fs::read(std_path)
@@ -301,7 +314,7 @@ fn load_thumbnail_image_bounded(path: &str, file_len: u64) -> Option<ColorImage>
         {
             let rgba = img.convert(lienzo_codecs::ChannelLayout::Rgba, lienzo_codecs::SampleType::U8);
             if rgba.data().len() == rgba.width() as usize * rgba.height() as usize * 4 {
-                return downsample_rgba(rgba.width(), rgba.height(), rgba.data(), 256);
+                return downsample_rgba(rgba.width(), rgba.height(), rgba.data(), RECENT_THUMB_SIDE);
             }
         }
         return None;
@@ -312,8 +325,8 @@ fn load_thumbnail_image_bounded(path: &str, file_len: u64) -> Option<ColorImage>
         let bytes = std::fs::read(std_path).ok()?;
         let name = std_path.file_name().and_then(|n| n.to_str())?;
         let document = lienzo_io::import(name, &bytes).ok()?.document;
-        let picture = lienzo_compose::thumbnail(&document, 256);
-        return downsample_rgba(picture.width, picture.height, &picture.pixels, 256);
+        let picture = lienzo_compose::thumbnail(&document, RECENT_THUMB_SIDE);
+        return downsample_rgba(picture.width, picture.height, &picture.pixels, RECENT_THUMB_SIDE);
     }
 
     // 4. Flat raster formats (PNG, JPG, WebP, TIFF, GIF, BMP, etc.)
@@ -324,7 +337,7 @@ fn load_thumbnail_image_bounded(path: &str, file_len: u64) -> Option<ColorImage>
         // Guard against decompression bombs: don't expand huge images to gigabytes of RGBA
         if w > 0 && h > 0 && w <= MAX_THUMBNAIL_SIDE && h <= MAX_THUMBNAIL_SIDE && u64::from(w) * u64::from(h) <= MAX_THUMBNAIL_PIXELS {
             let rgba = img.convert(lienzo_codecs::ChannelLayout::Rgba, lienzo_codecs::SampleType::U8);
-            return downsample_rgba(w, h, rgba.data(), 256);
+            return downsample_rgba(w, h, rgba.data(), RECENT_THUMB_SIDE);
         }
     }
 
@@ -415,7 +428,7 @@ pub(crate) fn get_or_load_thumbnail(app: &LienzoApp, ctx: &egui::Context, path: 
             }
         }
 
-        let rgba = lienzo_compose::thumbnail(&st.doc, 256);
+        let rgba = lienzo_compose::thumbnail(&st.doc, RECENT_THUMB_SIDE);
         let color_image = ColorImage::from_rgba_unmultiplied([rgba.width as usize, rgba.height as usize], &rgba.pixels);
 
         let tex = if let Some(existing) = cache.entries.get_mut(path).and_then(|e| e.texture.as_mut()) {
@@ -1322,6 +1335,19 @@ mod tests {
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
 
+    #[test]
+    fn recent_thumbnail_averages_the_pixels_it_stands_for() {
+        // Black and white columns become grey, not one of the two; a transparent neighbour
+        // lowers the alpha without darkening the colour.
+        let columns: Vec<u8> = [[0, 0, 0, 255], [255, 255, 255, 255]].repeat(512 * 1024 / 2).concat();
+        let half = super::downsample_rgba(1024, 512, &columns, 512).expect("a thumbnail");
+        assert_eq!(half.size, [512, 256]);
+        assert_eq!(half.pixels[0], egui::Color32::from_rgb(128, 128, 128));
+        let holes: Vec<u8> = [[255, 0, 0, 255], [0, 0, 0, 0]].repeat(2 * 1024 / 2).concat();
+        let faded = super::downsample_rgba(1024, 2, &holes, 512).expect("a thumbnail");
+        assert_eq!(faded.pixels[0], egui::Color32::from_rgba_unmultiplied(255, 0, 0, 128));
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn recent_thumbnail_draws_camera_photos_and_imported_formats() {
@@ -1338,7 +1364,7 @@ mod tests {
             lienzo_codecs::Image::from_raw(6000, 4000, lienzo_codecs::ChannelLayout::Rgb, lienzo_codecs::SampleType::U8, [90, 140, 200].repeat(6000 * 4000))
                 .unwrap();
         let jpeg = lienzo_codecs::encode(&img, lienzo_codecs::Format::Jpeg, &lienzo_codecs::EncodeOptions::default()).unwrap();
-        assert_eq!(thumb_of("photo.jpg", &jpeg).expect("a photo").size, [256, 171]);
+        assert_eq!(thumb_of("photo.jpg", &jpeg).expect("a photo").size, [512, 341]);
 
         let svg = br##"<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="80" height="40" fill="#2a6"/></svg>"##;
         assert!(thumb_of("drawing.svg", svg).is_some(), "SVG is drawn");
@@ -1356,13 +1382,13 @@ mod tests {
         let file_path = temp_dir.join("large_payload.psd");
         let path_str = file_path.to_string_lossy().into_owned();
 
-        let img =
-            lienzo_codecs::Image::from_raw(512, 512, lienzo_codecs::ChannelLayout::Rgb, lienzo_codecs::SampleType::U8, [255, 0, 0].repeat(512 * 512)).unwrap();
+        let img = lienzo_codecs::Image::from_raw(1024, 1024, lienzo_codecs::ChannelLayout::Rgb, lienzo_codecs::SampleType::U8, [255, 0, 0].repeat(1024 * 1024))
+            .unwrap();
         let jfif = lienzo_codecs::encode(&img, lienzo_codecs::Format::Jpeg, &lienzo_codecs::EncodeOptions::default()).unwrap();
         let mut res_data = vec![0u8; 28];
         res_data[0..4].copy_from_slice(&1u32.to_be_bytes()); // format: 1 (kJpegRGB)
-        res_data[4..8].copy_from_slice(&512u32.to_be_bytes()); // width: 512
-        res_data[8..12].copy_from_slice(&512u32.to_be_bytes()); // height: 512
+        res_data[4..8].copy_from_slice(&1024u32.to_be_bytes()); // width: 1024
+        res_data[8..12].copy_from_slice(&1024u32.to_be_bytes()); // height: 1024
         res_data.extend_from_slice(&jfif);
         let resource = lienzo_psd::resources::ImageResource::new(lienzo_psd::resources::ids::THUMBNAIL, res_data);
 
@@ -1389,7 +1415,7 @@ mod tests {
         let thumb = load_thumbnail_image_bounded(&path_str, bytes.len() as u64);
         assert!(thumb.is_some(), "must extract embedded JFIF preview despite trailing multi-megabyte payload");
         let thumb_img = thumb.unwrap();
-        assert_eq!(thumb_img.size, [256, 256], "embedded previews must be downsampled before texture creation");
+        assert_eq!(thumb_img.size, [512, 512], "embedded previews must be downsampled before texture creation");
 
         let _ = std::fs::remove_dir_all(&temp_dir);
     }

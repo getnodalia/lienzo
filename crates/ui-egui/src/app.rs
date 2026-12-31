@@ -52,6 +52,7 @@ impl LienzoApp {
             monitors: Default::default(),
             thumbnail_cache: std::sync::Arc::new(std::sync::Mutex::new(crate::home_recent_ui::ThumbnailCache::default())),
             checker: None,
+            home: Default::default(),
             drag: None,
             cancelled_vector_drag: false,
             move_blocked: false,
