@@ -359,3 +359,58 @@ fn sizing_dialogs_open_on_width_selected() {
         assert_eq!(h.state().session.active().unwrap().doc.size.width, 50, "{command}");
     }
 }
+
+#[test]
+fn columns_are_column_widths_plus_the_gutters_between_them() {
+    let mut f = Map::new();
+    f.insert("__columnWidth".into(), json!(180.0));
+    f.insert("__gutter".into(), json!(12.0));
+    let c = Columns::from_fields(&f).unwrap();
+    // (3 * 180 + 2 * 12) pt = 564 pt, at 300 ppi.
+    assert_eq!(c.px_for(3.0, 300.0), 2350.0);
+    assert_eq!(c.count_for(2350.0, 300.0), 3.0);
+    assert_eq!(c.px_for(-3.0, 300.0), -2350.0);
+    assert_eq!(c.count_for(-2350.0, 300.0), -3.0);
+    assert_eq!(c.px_for(0.5, 72.0), 90.0);
+    assert_eq!(c.count_for(90.0, 72.0), 0.5);
+    for (w, g) in [(json!(0.0), json!(0.0)), (json!(-1.0), json!(12.0)), (json!("x"), json!(12.0))] {
+        f.insert("__columnWidth".into(), w);
+        f.insert("__gutter".into(), g);
+        assert!(Columns::from_fields(&f).is_none());
+    }
+}
+
+/// Columns belong to the width: the height keeps its unit, and another unit drops them.
+#[test]
+fn a_columns_width_leaves_the_height_unit_alone() {
+    let mut f = Map::new();
+    f.insert("__unit".into(), json!("cm"));
+    pick_width_unit(&mut f, "columns");
+    assert_eq!(f.get("__unit"), Some(&json!("cm")));
+    assert_eq!(f.get("__columns"), Some(&json!(true)));
+    pick_width_unit(&mut f, "in");
+    assert_eq!(f.get("__unit"), Some(&json!("in")));
+    assert_eq!(f.get("__columns"), Some(&json!(false)));
+}
+
+/// A width typed in columns uses the Units & Rulers column size and gutter.
+#[test]
+fn typed_columns_resize_by_the_preference() {
+    for command in ["image.imageSize", "image.canvasSize"] {
+        let mut app = LienzoApp::new(lienzo_engine::Session::new(), crate::Services::default());
+        app.session.execute("prefs.set", json!({"path": "unitsAndRulers.columnWidth", "value": 72})).unwrap();
+        app.session.execute("prefs.set", json!({"path": "unitsAndRulers.gutter", "value": 36})).unwrap();
+        app.session.execute("file.new", json!({"width": 400, "height": 100, "resolution": 72})).unwrap();
+        let mut h = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1400.0, 900.0))
+            .build_ui_state(|ui, app: &mut LienzoApp| crate::dialogs::show(app, ui.ctx()), app);
+        LienzoApp::setup_context(&h.ctx, crate::theme::ThemeKind::ALL[0]);
+        let id = open(h.state_mut(), command).unwrap();
+        pick_width_unit(&mut h.state_mut().ui.dialog_mut(id).unwrap().fields, "columns");
+        h.run_steps(3);
+        type_width(&mut h, "3");
+        crate::dialogs::confirm(h.state_mut(), id).unwrap();
+        // 3 * 72 pt + 2 * 36 pt = 288 pt = 288 px at 72 ppi.
+        assert_eq!(h.state().session.active().unwrap().doc.size.width, 288, "{command}");
+    }
+}
