@@ -33,7 +33,7 @@ lienzo-io = { workspace = true }
 lienzo-psd = { workspace = true }
 lienzo-format = { workspace = true }
 lienzo-plugins = { workspace = true }
-base64 = "0.23"
+nodalia-base64 = { workspace = true }
 blake3 = { version = "1.8", default-features = false, features = ["pure"] }
 lienzo-codecs = { workspace = true }
 nodalia-zlib = { workspace = true }
@@ -64,6 +64,7 @@ winsafe = { version = "=0.0.29", default-features = false, features = ["kernel"]
 lienzo-ipp = { workspace = true }
 
 [dev-dependencies]
+base64 = "0.23"
 flate2 = { workspace = true }
 lienzo-affinity = { workspace = true, features = ["synth"] }
 lienzo-io = { workspace = true, features = ["testgen"] }

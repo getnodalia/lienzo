@@ -28,7 +28,6 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use base64::Engine as _;
 use serde_json::{Value, json};
 
 use crate::budgets::{BatchReplyBudget, write_reply};
@@ -235,10 +234,11 @@ impl Headless {
                         self.write_render(&PathBuf::from(path), &png)?;
                         json!({"path": path, "bytes": png.len()})
                     }
-                    None => json!({
-                        "mime": "image/png",
-                        "base64": base64::engine::general_purpose::STANDARD.encode(&png),
-                    }),
+                    None => {
+                        let mut result = json!({"mime": "image/png"});
+                        result["base64"] = Value::String(nodalia_base64::encode(&png));
+                        result
+                    }
                 };
                 if !warnings.is_empty()
                     && let Some(object) = reply.as_object_mut()

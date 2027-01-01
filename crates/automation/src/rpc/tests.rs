@@ -1,4 +1,5 @@
 use super::*;
+use base64::Engine as _;
 
 fn session() -> Mutex<Headless> {
     Mutex::new(Headless::trusted_local())

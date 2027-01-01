@@ -1,4 +1,5 @@
 use super::*;
+use base64::Engine as _;
 use lienzo_doc::{DocId, Locks, SmartFilter};
 use lienzo_geom::Affine;
 
@@ -435,6 +436,23 @@ fn update_svg_refuses_native_sources() {
         fails_without_edit(&mut s, params);
         assert_eq!(source(&s, id), original, "{ext}");
     }
+}
+
+#[test]
+fn native_save_rejects_noncanonical_pdf_without_editing() {
+    let (mut s, id, _) = native_session("pdf", 8);
+    let valid = native_request(&mut s, id, "pdf", b"%PDF-1.7\nediteda");
+    let encoded = valid["sourceBase64"].as_str().unwrap();
+    let prefix = encoded.strip_suffix("YQ==").unwrap();
+    let before = s.active().unwrap().doc.clone();
+    for bad in ["YR==", "YQ", "YQ=", "Y Q==", "YQ==\n", "YQ==AA=="] {
+        let mut params = valid.clone();
+        params["sourceBase64"] = json!(format!("{prefix}{bad}"));
+        let error = s.execute(UPDATE_VECTOR, params).unwrap_err();
+        assert!(error.to_string().contains("invalid native source encoding"));
+        assert_eq!(s.active().unwrap().doc, before);
+    }
+    s.execute(UPDATE_VECTOR, valid).unwrap();
 }
 
 #[test]

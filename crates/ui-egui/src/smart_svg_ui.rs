@@ -1,6 +1,5 @@
 //! Explicit desktop SVG editor selection and bounded, undoable Smart Object save-back.
 
-use base64::Engine as _;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -112,7 +111,7 @@ pub(crate) fn intercept(app: &mut LienzoApp, id: &str, params: &Value) -> Option
             if encoded.len() > MAX_SVG_BYTES.div_ceil(3) * 4 {
                 return Err("The vector exceeds the 16 MiB editor limit".into());
             }
-            base64::engine::general_purpose::STANDARD.decode(encoded).map_err(|_| "Invalid vector source encoding")?
+            nodalia_base64::decode_bounded(encoded, MAX_SVG_BYTES).ok_or("Invalid vector source encoding")?
         };
         let size: Option<(f64, f64)> =
             serde_json::from_value(exported.get("sourceSize").cloned().unwrap_or(Value::Null)).map_err(|_| "Invalid vector source size")?;
@@ -445,7 +444,7 @@ pub(crate) fn poll(app: &mut LienzoApp, ctx: &egui::Context) {
             && let Some(bytes) = edit.saved.take()
         {
             let native = edit.target.extension != "svg";
-            let preview = if native { bytes.preview_svg } else { Some(bytes.bytes.clone()) };
+            let (preview, source) = if native { (bytes.preview_svg, Some(bytes.bytes)) } else { (Some(bytes.bytes), None) };
             let svg = match preview.and_then(|svg| String::from_utf8(svg).ok()) {
                 Some(svg) => svg,
                 None => {
@@ -455,13 +454,13 @@ pub(crate) fn poll(app: &mut LienzoApp, ctx: &egui::Context) {
                 }
             };
             let mut params = json!({"document": edit.target.doc.0, "layer": edit.target.layer.0, "fingerprint": edit.target.fingerprint, "contentsId": edit.target.contents_id});
-            let command = if native {
-                params["previewSvg"] = json!(svg);
-                params["sourceBase64"] = json!(base64::engine::general_purpose::STANDARD.encode(&bytes.bytes));
+            let command = if let Some(source) = source {
+                params["previewSvg"] = Value::String(svg);
+                params["sourceBase64"] = Value::String(nodalia_base64::encode(&source));
                 params["extension"] = json!(edit.target.extension);
                 "layer.smartObjects.updateVectorSource"
             } else {
-                params["svg"] = json!(svg);
+                params["svg"] = Value::String(svg);
                 "layer.smartObjects.updateSvg"
             };
             match app.run(command, params) {

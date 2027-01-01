@@ -6,6 +6,10 @@ getnodalia/foundation) and this pull request (CI on Foundation's reusable workfl
 
 ## Current state
 
+2027-01-01 · `nodalia-base64` · The engine, editor and automation server use Foundation for PNG replies and native vector sources. The decoder checks the exact byte count before allocating. A screenshot that already fits keeps its encoded data after PNG validation. Resized images still go through both the PNG and JSON size checks. The external codec remains a test oracle and an example dependency.
+
+In a local Linux x86-64 release harness, placing a synthetic 16 MiB source in `sourceBase64` took 34.5 ms with a peak process size of 38.3 MiB, down from 60.2 ms and 59.7 MiB (medians of 16 fresh processes per path, alternating order). This measures encoding and JSON value construction only. In a separate raw decoding comparison, Foundation took 24.3 ms versus 16.4 ms for `base64` 0.23.1.
+
 2026-12-31 · `nodalia-raster` · Native document previews and desktop and web captures pass their existing RGBA buffers to Foundation’s PNG writer. The full composite also passes its ICC profile by reference. A 6000 × 4000 RGBA preview avoids copying 96,000,000 bytes before compression. The PNG tests compare borrowed and owned inputs at both supported depths.
 
 2026-12-31 · `nodalia-lienzo-format` · The native document reader and writer use Foundation’s version 1 manifest library. Lienzo keeps its layer model, ZIP container, tiles and recovery logic. The round-trip test covers escaped names at the exact manifest byte limit and rejects a budget one byte smaller.

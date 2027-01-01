@@ -1,7 +1,6 @@
 //! Memory-only SVG smart-object handoff. The shell owns editor selection and temporary files;
 //! commands own optimistic concurrency, bounded rendering and one shared-content transaction.
 
-use base64::Engine as _;
 use std::sync::Arc;
 
 use lienzo_doc::{Document, Layer, LayerContent, LayerId, SmartContentsId, SmartObject, SmartSource};
@@ -171,7 +170,7 @@ fn export(s: &mut Session, p: &Value) -> Result<Value> {
     if extension == "svg" {
         result["svg"] = json!(std::str::from_utf8(bytes).map_err(|_| bad(EXPORT, "SVG contents must be UTF-8"))?);
     } else {
-        result["sourceBase64"] = json!(base64::engine::general_purpose::STANDARD.encode(bytes));
+        result["sourceBase64"] = Value::String(nodalia_base64::encode(bytes));
     }
     Ok(result)
 }
@@ -281,7 +280,7 @@ fn update_contents_with_frame_budget(s: &mut Session, p: &Value, native: bool, f
         if encoded.len() > MAX_VECTOR_SOURCE_BYTES.div_ceil(3) * 4 {
             return Err(bad(UPDATE_VECTOR, "native source exceeds 16 MiB"));
         }
-        let bytes = base64::engine::general_purpose::STANDARD.decode(encoded).map_err(|_| bad(UPDATE_VECTOR, "invalid native source encoding"))?;
+        let bytes = nodalia_base64::decode_bounded(encoded, MAX_VECTOR_SOURCE_BYTES).ok_or_else(|| bad(UPDATE_VECTOR, "invalid native source encoding"))?;
         validate_source(&bytes)?;
         let family = source_extension(&bytes);
         if !match extension {
