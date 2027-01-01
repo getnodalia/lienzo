@@ -1484,7 +1484,6 @@ fn previews_follow_the_manifest_with_the_bytes_of_a_serial_encode() {
         composite: Some(composite.clone()),
         full_composite: Some(full.clone()),
         full_composite_icc: Some(b"fixture-profile".to_vec()),
-        ..Default::default()
     };
     let (bytes, _) = PcraftWriter::new().save_zip(&doc, &opts).unwrap();
     let zip = ZipReader::new(&bytes).unwrap();
