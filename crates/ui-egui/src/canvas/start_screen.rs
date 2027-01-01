@@ -364,8 +364,7 @@ fn creator_home(app: &mut LienzoApp, ui: &mut egui::Ui, area: Rect) {
 
     open_on_double_click(app, ui, area);
     let show_recent = app.session.prefs().interface.show_home_recent_files;
-    let paths: Vec<String> =
-        if cfg!(target_arch = "wasm32") || !show_recent { Vec::new() } else { app.ui.recent_files.iter().take(HOME_RECENT).cloned().collect() };
+    let paths: Vec<String> = if cfg!(target_arch = "wasm32") || !show_recent { Vec::new() } else { app.ui.recent_files.clone() };
     let names: Vec<String> = paths.iter().map(|p| crate::file_open::display_name(p)).collect();
     let textures: Vec<_> = paths.iter().map(|p| get_or_load_thumbnail(app, ui.ctx(), p)).collect();
     let remove = [tl!("Remove from Recent"), tl!("Clear Recent Files")];

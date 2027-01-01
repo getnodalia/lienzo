@@ -109,3 +109,24 @@ fn home_is_a_light_island_in_the_light_nodalia_theme() {
     let pro = crate::theme::Tokens::for_kind(ThemeKind::Pro);
     assert_eq!(crate::app::frame::workspace_backdrop(&pro, true, true, None), pro.canvas, "other themes are unchanged");
 }
+
+/// The Creator Home's tray holds every recent file that Preferences keeps, not the first few.
+#[test]
+fn the_nodalia_home_shows_every_recent_file() {
+    use nodalia_theme::creator_start::Pick;
+    let mut h = app(ThemeKind::NodaliaLight, false, true);
+    let ctx = h.ctx.clone();
+    h.state_mut().set_theme(&ctx, ThemeKind::NodaliaLight);
+    let dir = std::env::temp_dir().join("lienzo-home-all-recents");
+    std::fs::create_dir_all(&dir).unwrap();
+    for i in (1..=12).rev() {
+        let path = dir.join(format!("Picture {i}.png"));
+        std::fs::write(&path, b"").unwrap();
+        h.state_mut().push_recent(&path.to_string_lossy());
+    }
+    h.run_steps(6);
+    h.get_by_label("See all").click();
+    h.run_steps(6);
+    let spots = h.state().home.spots();
+    assert!(spots.iter().any(|(p, _)| matches!(p, Pick::Work { shelf: 0, index: 11 })), "{spots:?}");
+}
