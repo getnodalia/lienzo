@@ -510,6 +510,15 @@ fn byte_len(width: u32, height: u32, layout: ChannelLayout, sample: SampleType) 
     (width as usize).checked_mul(height as usize)?.checked_mul(layout.channels())?.checked_mul(sample.bytes())
 }
 
+/// Check both owned images and borrowed sample buffers before using their row sizes.
+pub(crate) fn check_buffer(width: u32, height: u32, layout: ChannelLayout, sample: SampleType, len: usize) -> Result<(), CodecError> {
+    let expected = byte_len(width, height, layout, sample).ok_or_else(|| CodecError::InvalidImage("image size overflows usize".into()))?;
+    if len != expected {
+        return Err(CodecError::InvalidImage(format!("buffer has {len} bytes, expected {expected} for {width}x{height} {layout:?} {sample:?}")));
+    }
+    Ok(())
+}
+
 impl Image {
     /// A zero-filled image, or an error if the byte size overflows `usize`.
     pub fn new(width: u32, height: u32, layout: ChannelLayout, sample: SampleType) -> Result<Self, CodecError> {
@@ -519,10 +528,7 @@ impl Image {
 
     /// Wrap raw interleaved, native-endian bytes.
     pub fn from_raw(width: u32, height: u32, layout: ChannelLayout, sample: SampleType, data: Vec<u8>) -> Result<Self, CodecError> {
-        let expected = byte_len(width, height, layout, sample).ok_or_else(|| CodecError::InvalidImage("image size overflows usize".into()))?;
-        if data.len() != expected {
-            return Err(CodecError::InvalidImage(format!("buffer has {} bytes, expected {expected} for {width}x{height} {layout:?} {sample:?}", data.len())));
-        }
+        check_buffer(width, height, layout, sample, data.len())?;
         Ok(Image { width, height, layout, sample, data, icc: None, cicp: None, meta: Metadata::default(), warnings: Vec::new() })
     }
 
@@ -743,10 +749,7 @@ fn convert_data(data: &[u8], from: ChannelLayout, from_sample: SampleType, layou
 /// type) become the same pixels in `to`, bit for bit what the image conversion gives. Lets a
 /// caller convert a band of a decoded image without copying it into an [`Image`] first.
 pub fn convert_samples(src: &[u8], width: u32, rows: u32, from: (ChannelLayout, SampleType), to: (ChannelLayout, SampleType)) -> Result<Vec<u8>, CodecError> {
-    let expected = byte_len(width, rows, from.0, from.1).ok_or_else(|| CodecError::InvalidImage("image size overflows usize".into()))?;
-    if src.len() != expected {
-        return Err(CodecError::InvalidImage(format!("buffer has {} bytes, expected {expected} for {width}x{rows} {:?} {:?}", src.len(), from.0, from.1)));
-    }
+    check_buffer(width, rows, from.0, from.1, src.len())?;
     Ok(convert_data(src, from.0, from.1, to.0, to.1))
 }
 

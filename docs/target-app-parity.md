@@ -1,6 +1,6 @@
 # Lienzo vs Adobe Photoshop: target-app parity
 
-> **Last reviewed:** 2026-10-12 · **Last updated:** 2026-12-31 · **Change:** minor (native manifest migration, scores unchanged).
+> **Last reviewed:** 2026-10-12 · **Last updated:** 2026-12-31 · **Change:** minor (PNG previews and screen captures, scores unchanged).
 > The Foundation readers check DNG tiles, Affinity entries, brush tips and native ZIP entries. PNG exports use independent DEFLATE bands and the text reader shares the input buffer. UI catalogs and fallback fonts use the same encoder at build time.
 > Foundation checks XCF tile checksums, Paint.NET chunk boundaries and the total size of SVGZ members. Bundled fonts and the English dictionary use the same decoder.
 > PSD and PSB channels, banded saves and PDF image streams use Foundation zlib. Channel validation checks the trailer even when discarding pixels.
@@ -295,9 +295,9 @@ just presence.
 | Filters (incl. Filter Gallery ×47, Liquify, blurs, render) | ~88% | Gallery looks are approximations; no Neural Filters |
 | Type / text engine, character & paragraph styles, glyphs | ~90% | Vertical type laid out and rendered (#199; no mojikumi or upright-Roman option yet); OpenType alternates thin |
 | Color management (ICC v2/v4, intents, soft-proof) | ~90% | Own pure-Rust CMS; no Adobe CMYK profiles (synthetic) |
-| File I/O: PSD, native .lie (also .lienzo and .pcraft), flats (png/jpg/tiff/webp/exr/…) | ~85% | PSD oracle ~65% pixel-exact; most structure round-trips. [Native manifest tests](../crates/format/tests/it/roundtrip.rs) cover escaped names and exact byte limits. |
+| File I/O: PSD, native .lie (also .lienzo and .pcraft), flats (png/jpg/tiff/webp/exr/…) | ~85% | PSD oracle ~65% pixel-exact; most structure round-trips. [Native manifest tests](../crates/format/tests/it/roundtrip.rs) cover escaped names and exact byte limits. [Preview tests](../crates/format/src/store.rs) check ICC placement and optional full composites. |
 | Transform, warp, puppet, perspective, liquify | ~88% | No Face-Aware Liquify (needs a landmark model) |
-| Automation: CLI, MCP, headless server, control channel | ~95% | Ahead of Photoshop here (see below) |
+| Automation: CLI, MCP, headless server, control channel | ~95% | Ahead of Photoshop here (see below). [Capture tests](../crates/ui-egui/src/screenshot_tests.rs) exercise PNG encoding after geometry validation. |
 | Image modes (RGB/Gray/CMYK/Lab/Indexed/Duotone/Multichannel) | ~85% | Multichannel display-only; no ink-plate model |
 | Print / export / Save for Web / slices / Generator | ~85% | No Separations; Bleed only through `file.print` (no Print dialog field yet); droplets basic |
 | Computational photo (Photomerge, HDR, Lens, Camera Raw, Wide Angle) | ~70% | Classical implementations; generic lens profiles only |
@@ -598,6 +598,7 @@ See [method, raw measurements and reproduction](five-algorithm-performance.md).
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-31 | minor | Native saves and screen captures reuse their RGBA buffers. Independent PNG readers check pixel bytes and profiles for grayscale and RGB images at both depths. |
 | 2026-12-31 | minor | The native document reader and writer use Foundation’s version 1 manifest library. Lienzo keeps its layer model, ZIP container, tiles and recovery logic. The round-trip test covers escaped names at the exact manifest byte limit and rejects a budget one byte smaller. |
 | 2026-12-31 | minor | Foundation decodes RLE4, RLE8, RGB555 and RGB565. Header probes and full reads share the sparse bitmap limit. Tests check palette retention, skipped pixels and a run crossing the row. |
 | 2026-12-30 | minor | Foundation reads packed palette, RGB and masked RGBA BMPs. QOI probing, input and output now use Foundation. The tests check exact budgets, incomplete pixels, wrapping differences and runs that exceed the image. |

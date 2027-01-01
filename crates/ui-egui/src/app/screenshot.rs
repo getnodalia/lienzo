@@ -34,8 +34,8 @@ impl LienzoApp {
             let reply = match f.result {
                 Ok(image) => {
                     let [w, h] = image.size;
-                    // The encoder takes RGBA bytes; its copy is bounded by the same per-image
-                    // reservation as the retained image, and the image itself is released first.
+                    // Bound the flattened RGBA buffer and release the captured image
+                    // before the PNG encoder borrows that buffer.
                     match w.checked_mul(h).and_then(|n| n.checked_mul(4)) {
                         Some(bytes) if bytes <= crate::screenshot::MAX_IMAGE_BYTES => {
                             let rgba: Vec<u8> = image.pixels.iter().flat_map(|c| c.to_array()).collect();
