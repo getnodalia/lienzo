@@ -36,7 +36,6 @@
 
 use std::sync::mpsc::Sender;
 
-use base64::Engine as _;
 use serde_json::{Value, json};
 
 use crate::LienzoApp;

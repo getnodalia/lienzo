@@ -2,7 +2,7 @@
 
 **Stage: alpha** · next: beta, ~30 points (ready for real work ~45% → ~75%, with reliable PSD) and ~1,100–1,800 h away
 
-> **Last reviewed:** 2026-10-17 · **Last updated:** 2026-12-30 · **Change:** minor (BMP input and QOI, scores unchanged).
+> **Last reviewed:** 2026-10-17 · **Last updated:** 2027-01-01 · **Change:** minor (vector sources and automation images, scores unchanged).
 > The Foundation readers check DNG tiles, Affinity entries, brush tips and native ZIP entries. PNG exports use independent DEFLATE bands and the text reader shares the input buffer. UI catalogs and fallback fonts use the same encoder at build time.
 > Foundation checks XCF tile checksums, Paint.NET chunk boundaries and the total size of SVGZ members. Bundled fonts and the English dictionary use the same decoder.
 > PSD and PSB channels, banded saves and PDF image streams use Foundation zlib. Channel validation checks the trailer even when discarding pixels.
@@ -128,6 +128,7 @@ Detail and the next releases: [docs/roadmap.md](docs/roadmap.md).
 
 | Date | Entry |
 |---|---|
+| 2027-01-01 | M11 · Base64 image replies and native vector handoffs use Foundation. |
 | 2026-12-30 | M11 · Foundation handles QOI and uncompressed Windows BMP input. |
 | 2026-12-30 | M11 · Static PNGs use Foundation for colour profiles, EXIF, placement and palettes. |
 | 2026-12-30 | M11 · Foundation now writes the PNG container and verifies cross-append reads on disk. |
@@ -153,6 +154,7 @@ Detail and the next releases: [docs/roadmap.md](docs/roadmap.md).
 
 | Date | Change | Summary |
 |---|---|---|
+| 2027-01-01 | minor | Foundation validates native vector data and encodes PNG replies. Full-size screenshots reuse their validated Base64 string. |
 | 2026-12-30 | minor | Foundation reads packed palette, RGB and masked RGBA BMPs. QOI probing, input and output now use Foundation. The tests check exact budgets, incomplete pixels, wrapping differences and runs that exceed the image. |
 | 2026-12-30 | minor | Foundation writes indexed, RGB and RGBA BMPs from borrowed rows. Tests compare all four padding lengths, alpha masks and hidden colour against an independent encoder. BMP decoding stays with the compatibility reader. |
 | 2026-12-30 | minor | Foundation reads static PNG headers, palettes, ICC, EXIF and physical size without opening a second pixel decoder. Tests cover metadata on both sides of the pixels, indexed transparency and a combined metadata limit. Animation and unusual extensions keep the compatibility reader. |

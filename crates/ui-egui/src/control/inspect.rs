@@ -154,15 +154,11 @@ pub fn save_screenshot_rgba(app: &mut LienzoApp, w: usize, h: usize, rgba: &[u8]
     };
     let Some(path) = path else {
         return match png {
-            Ok(bytes) => json!({
-                "ok": true,
-                "result": {
-                    "base64": base64::engine::general_purpose::STANDARD.encode(bytes),
-                    "mime": "image/png",
-                    "width": w,
-                    "height": h,
-                }
-            }),
+            Ok(bytes) => {
+                let mut reply = json!({"ok": true, "result": {"mime": "image/png", "width": w, "height": h}});
+                reply["result"]["base64"] = Value::String(nodalia_base64::encode(&bytes));
+                reply
+            }
             Err(error) => json!({"ok": false, "error": error}),
         };
     };

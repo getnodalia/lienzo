@@ -1,6 +1,6 @@
 # Lienzo vs Adobe Photoshop: target-app parity
 
-> **Last reviewed:** 2026-10-12 · **Last updated:** 2026-12-31 · **Change:** minor (PNG previews and screen captures, scores unchanged).
+> **Last reviewed:** 2026-10-12 · **Last updated:** 2027-01-01 · **Change:** minor (vector sources and automation images, scores unchanged).
 > The Foundation readers check DNG tiles, Affinity entries, brush tips and native ZIP entries. PNG exports use independent DEFLATE bands and the text reader shares the input buffer. UI catalogs and fallback fonts use the same encoder at build time.
 > Foundation checks XCF tile checksums, Paint.NET chunk boundaries and the total size of SVGZ members. Bundled fonts and the English dictionary use the same decoder.
 > PSD and PSB channels, banded saves and PDF image streams use Foundation zlib. Channel validation checks the trailer even when discarding pixels.
@@ -18,6 +18,7 @@ the measured checklists are [`scorecard.md`](scorecard.md) (`cargo xtask scoreca
 
 | Number | Value | Kind |
 |---|---|---|
+| 2027-01-01 | minor | Foundation validates native vector data and encodes PNG replies. Full-size screenshots reuse their validated Base64 string. |
 | 2026-10-29 | minor | Stability row: web build memory handling (#10024), memory checks before big operations, a low-memory warning and a stopped page for a trap; no percentage or estimate changed |
 | **Feature breadth** (does each Photoshop feature exist?) | **~76%** | partly measured (menus, tools, panels, formats), weights below |
 | **Ready for real work** (could a professional replace Photoshop with it?) | **~45%** (range 40–50%) | estimated, weights and evidence below |
@@ -288,7 +289,7 @@ just presence.
 
 | Area | Parity | Notes |
 |---|---:|---|
-| Layers, masks, groups, blend modes, smart objects, layer styles | ~92% | Broad + GPU-accelerated; bevel/satin shapes and a few blend edge cases remain |
+| Layers, masks, groups, blend modes, smart objects, layer styles | ~92% | Broad + GPU-accelerated; bevel/satin shapes and a few blend edge cases remain. [Vector tests](../crates/engine/src/cmd/smart_svg_cmds/tests.rs) check that noncanonical data cannot replace a PDF. |
 | Selections, paths, vector shapes, pen | ~90% | Select menu 100% of items; Select Subject/Sky are heuristic, not ML |
 | Paint / brush engine, retouch (clone, healing) | ~85% | Solid; no Mixer Brush depth, no Content-Aware healing |
 | Adjustments + adjustment layers | ~90% | All kinds present; Camera Raw depth and a few toe-curve models approximate |
@@ -297,7 +298,7 @@ just presence.
 | Color management (ICC v2/v4, intents, soft-proof) | ~90% | Own pure-Rust CMS; no Adobe CMYK profiles (synthetic) |
 | File I/O: PSD, native .lie (also .lienzo and .pcraft), flats (png/jpg/tiff/webp/exr/…) | ~85% | PSD oracle ~65% pixel-exact; most structure round-trips. [Native manifest tests](../crates/format/tests/it/roundtrip.rs) cover escaped names and exact byte limits. [Preview tests](../crates/format/src/store.rs) check ICC placement and optional full composites. |
 | Transform, warp, puppet, perspective, liquify | ~88% | No Face-Aware Liquify (needs a landmark model) |
-| Automation: CLI, MCP, headless server, control channel | ~95% | Ahead of Photoshop here (see below). [Capture tests](../crates/ui-egui/src/screenshot_tests.rs) exercise PNG encoding after geometry validation. |
+| Automation: CLI, MCP, headless server, control channel | ~95% | Ahead of Photoshop here (see below). [Capture tests](../crates/ui-egui/src/screenshot_tests.rs) exercise PNG encoding after geometry validation. [Bridge tests](../crates/automation/src/server.rs) check validated reuse and resizing. |
 | Image modes (RGB/Gray/CMYK/Lab/Indexed/Duotone/Multichannel) | ~85% | Multichannel display-only; no ink-plate model |
 | Print / export / Save for Web / slices / Generator | ~85% | No Separations; Bleed only through `file.print` (no Print dialog field yet); droplets basic |
 | Computational photo (Photomerge, HDR, Lens, Camera Raw, Wide Angle) | ~70% | Classical implementations; generic lens profiles only |

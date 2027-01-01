@@ -47,7 +47,7 @@ unicode-bidi = "0.3"
 # Context-sensitive dotted/dotless I mapping for Azerbaijani and Turkish UI text.
 icu_casemap = "2.3"
 icu_locale_core = "2.3"
-base64 = "0.23"
+nodalia-base64 = { workspace = true }
 # Read the bundled catalogs and fallback fonts.
 nodalia-inflate = { workspace = true }
 web-time = { workspace = true }
@@ -70,6 +70,7 @@ sys-locale = "=0.3.2"
 winsafe = { version = "=0.0.29", default-features = false, features = ["kernel", "dxgi", "advapi"] }
 
 [dev-dependencies]
+base64 = "0.23"
 lienzo-io = { workspace = true, features = ["testgen"] }
 # egui's own default fonts in tests: the oracle for egui_fonts.rs, and contexts made with
 # `Context::default()` (no install_fonts) can lay out text.

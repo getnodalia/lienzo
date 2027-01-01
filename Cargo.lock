@@ -4255,6 +4255,7 @@ dependencies = [
  "lienzo-psd",
  "lienzo-raster",
  "lienzo-raw",
+ "nodalia-base64",
  "pollster",
  "rmcp",
  "rustix 1.1.6",
@@ -4392,6 +4393,7 @@ dependencies = [
  "lienzo-testkit",
  "lienzo-text",
  "lienzo-vector",
+ "nodalia-base64",
  "nodalia-print",
  "nodalia-zlib",
  "rayon",
@@ -4654,6 +4656,7 @@ dependencies = [
  "nodalia-app-icon",
  "nodalia-arco",
  "nodalia-assistant",
+ "nodalia-base64",
  "nodalia-caption",
  "nodalia-deflate",
  "nodalia-inflate",
@@ -5079,6 +5082,11 @@ dependencies = [
  "serde_json",
  "ureq",
 ]
+
+[[package]]
+name = "nodalia-base64"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=03a7f122f154a1831416f027493849f84b98e22d#03a7f122f154a1831416f027493849f84b98e22d"
 
 [[package]]
 name = "nodalia-caption"

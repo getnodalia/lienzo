@@ -5,7 +5,6 @@ use std::io::Write as _;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use base64::Engine as _;
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{CallToolResult, ContentBlock as Content};
@@ -519,11 +518,11 @@ fn no_backend() -> CallToolResult {
     fail("internal error: no headless session or app bridge")
 }
 
-fn png_result(png: &[u8], note: String) -> CallToolResult {
+fn png_result(png: &[u8], original_encoding: Option<String>, note: String) -> CallToolResult {
     if let Err(error) = check_png(png.len()) {
         return fail(error);
     }
-    let b64 = base64::engine::general_purpose::STANDARD.encode(png);
+    let b64 = original_encoding.unwrap_or_else(|| nodalia_base64::encode(png));
     bounded_tool_result(CallToolResult::success(vec![Content::image(b64, "image/png"), Content::text(note)]))
 }
 
@@ -664,26 +663,29 @@ impl LienzoMcp {
         if max_side.is_some_and(|side| side > MAX_PREVIEW_SIDE) {
             return Ok(fail(format!("automation preview side exceeds {MAX_PREVIEW_SIDE} pixels")));
         }
-        let response = match b.call_read("ui.screenshot", json!({})).await {
+        let mut response = match b.call_read("ui.screenshot", json!({})).await {
             Ok(response) => response,
             Err(error) => return Ok(fail(error)),
         };
-        let Some(encoded) = response.get("base64").and_then(Value::as_str) else {
+        let Some(Value::String(encoded)) = response.get_mut("base64").map(Value::take) else {
             return Ok(fail("app screenshot response did not contain PNG data"));
         };
-        let bytes = match base64::engine::general_purpose::STANDARD.decode(encoded) {
-            Ok(bytes) => bytes,
-            Err(error) => return Ok(fail(format!("app screenshot data: {error}"))),
-        };
-        let bytes = match downscale_png(&bytes, max_side.unwrap_or(0)) {
-            Ok(Some(small)) => small,
-            Ok(None) => bytes,
-            Err(error) => return Ok(fail(error)),
-        };
-        if let Err(error) = check_png(bytes.len()) {
-            return Ok(fail(error));
-        }
-        Ok(png_result(&bytes, "screenshot of the live app window".into()))
+        Ok(screenshot_result(encoded, max_side.unwrap_or(0)))
+    }
+}
+
+fn screenshot_result(encoded: String, max_side: u32) -> CallToolResult {
+    // The bridge caps the encoded response. A large input can still fit the PNG
+    // budget after resizing, so apply the smaller output cap in png_result.
+    let Some(bytes) = nodalia_base64::decode_bounded(&encoded, crate::budgets::MAX_RESPONSE_BYTES / 4 * 3) else {
+        return fail("app screenshot data: invalid Base64");
+    };
+    let note = "screenshot of the live app window".into();
+    // Validate even full-size requests. Only canonical, unchanged PNGs can reuse the string.
+    match downscale_png(&bytes, max_side) {
+        Ok(Some(small)) => png_result(&small, None, note),
+        Ok(None) => png_result(&bytes, Some(encoded), note),
+        Err(error) => fail(error),
     }
 }
 
@@ -944,7 +946,7 @@ impl LienzoMcp {
             .await
         {
             return Ok(match r {
-                Ok(png) => png_result(&png, format!("flattened preview (max side {max})")),
+                Ok(png) => png_result(&png, None, format!("flattened preview (max side {max})")),
                 Err(e) => fail(e),
             });
         }
@@ -1357,6 +1359,28 @@ mod tests {
         let error = fail("x".repeat(crate::budgets::MAX_RESPONSE_BYTES));
         assert_eq!(error.is_error, Some(true));
         assert!(json_bytes(&error).is_ok());
+    }
+
+    #[test]
+    fn bridge_screenshot_reuses_only_valid_unchanged_data() {
+        use base64::{Engine as _, engine::general_purpose::STANDARD};
+        let image = lienzo_codecs::Image::from_u8(4, 2, lienzo_codecs::ChannelLayout::Rgba, vec![139; 32]).unwrap();
+        let png = lienzo_codecs::encode(&image, lienzo_codecs::Format::Png, &Default::default()).unwrap();
+        let encoded = STANDARD.encode(&png);
+        for side in [0, 4, 8] {
+            let input = encoded.clone();
+            let ptr = input.as_ptr();
+            let reply = screenshot_result(input, side);
+            let data = &reply.content[0].as_image().unwrap().data;
+            assert_eq!(data.as_str(), encoded);
+            assert_eq!(data.as_ptr(), ptr);
+        }
+        let reply = screenshot_result(encoded.clone(), 2);
+        let small = STANDARD.decode(&reply.content[0].as_image().unwrap().data).unwrap();
+        assert_eq!(lienzo_codecs::decode(&small).unwrap().dimensions(), (2, 1));
+        for bad in [format!("{encoded}\n"), STANDARD.encode(b"not PNG"), STANDARD.encode(&png[..12])] {
+            assert_eq!(screenshot_result(bad, 0).is_error, Some(true));
+        }
     }
 
     #[test]

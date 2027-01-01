@@ -11,6 +11,7 @@ license = "MIT OR Apache-2.0"
 rust-version = "1.95"
 
 [workspace.dependencies]
+nodalia-base64 = { git = "https://github.com/getnodalia/foundation", rev = "03a7f122f154a1831416f027493849f84b98e22d", version = "=1.0.0" }
 nodalia-raster = { git = "https://github.com/getnodalia/foundation", rev = "6fe47a20f52f52c328a2e44bb7bf63c383d7b407", version = "=1.0.0" }
 nodalia-inflate = { git = "https://github.com/getnodalia/foundation", rev = "6fe47a20f52f52c328a2e44bb7bf63c383d7b407", version = "=1.0.0" }
 nodalia-deflate = { git = "https://github.com/getnodalia/foundation", rev = "6fe47a20f52f52c328a2e44bb7bf63c383d7b407", version = "=1.0.0" }
