@@ -218,7 +218,7 @@ fn preference_pages_have_system_icons() {
 }
 
 fn preference_row(ui: &mut egui::Ui, t: &Tokens, id: &str, title: &'static str, sel: bool, empty: bool) -> bool {
-    let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());
+    let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 32.0), Sense::click());
     let label = tl!(title).to_string();
     resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, sel, label.as_str()));
     let color = if sel {
@@ -232,9 +232,9 @@ fn preference_row(ui: &mut egui::Ui, t: &Tokens, id: &str, title: &'static str, 
     };
     if let Some(icon) = nodalia_theme::icons::get(preference_icon(id)) {
         let tile = egui::Rect::from_center_size(rect.left_center() + vec2(16.0, 0.0), vec2(16.0, 16.0));
-        nodalia_theme::icons::paint(ui.painter(), tile, icon, nodalia_theme::icons::Style::bold(color));
+        nodalia_theme::icons::suite::paint_tool(ui.painter(), tile, icon, color, t.accent);
     }
-    let mut job = egui::text::LayoutJob::simple_singleline(label.clone(), crate::theme::medium(12.5), color);
+    let mut job = egui::text::LayoutJob::simple_singleline(label.clone(), crate::theme::medium(13.0), color);
     job.wrap = egui::text::TextWrapping::truncate_at_width((rect.width() - 38.0).max(0.0));
     let galley = ui.painter().layout_job(job);
     let elided = galley.elided;
@@ -265,8 +265,9 @@ fn prefs_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<String, Value>
     ui.add_space(6.0);
     ui.horizontal_top(|ui| {
         let content_height = settings_height(ui.available_height(), ui.spacing().item_spacing.y, crate::widgets::button_height(ui.ctx()));
+        let sidebar = (ui.available_width() * 0.3).clamp(124.0, 208.0);
         ui.vertical(|ui| {
-            ui.set_width(184.0);
+            ui.set_width(sidebar);
             let rail = egui::ScrollArea::vertical().id_salt(("prefs-sections", &search)).max_height(content_height).auto_shrink([false, false]);
             rail.show(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = 1.0;
@@ -283,15 +284,16 @@ fn prefs_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<String, Value>
         });
         crate::widgets::vline(ui, content_height);
         ui.vertical(|ui| {
-            ui.set_width((ui.available_width() - 12.0).max(340.0));
+            ui.set_width((ui.available_width() - 12.0).max(1.0));
             let title = if section == ASSISTANT { "Assistant" } else { SECTIONS.iter().find(|(id, _)| *id == section).map_or("General", |(_, t)| *t) };
-            ui.label(RichText::new(tl!(&title)).font(crate::theme::semibold(14.0)).color(t.text));
+            let heading = RichText::new(tl!(&title)).font(crate::theme::semibold(16.0)).color(t.text);
+            ui.add(egui::Label::new(heading).truncate()).on_hover_text(tl!(&title));
             let show_all = search.trim().is_empty()
                 || crate::i18n::Lang::EN.contains_ignore_case(title, search.trim())
                 || lang.contains_ignore_case(tl!(&title), search.trim());
             let filter = if show_all { "" } else { search.trim() };
             ui.add_space(6.0);
-            let page = egui::ScrollArea::both().max_height(content_height - 30.0).id_salt(("prefs-scroll", &section, &search)).auto_shrink([false, false]);
+            let page = egui::ScrollArea::both().max_height(content_height - 36.0).id_salt(("prefs-scroll", &section, &search)).auto_shrink([false, false]);
             let width = ui.available_width();
             page.show(ui, |ui| {
                 ui.set_width((width - 16.0).max(340.0));
