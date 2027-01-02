@@ -325,7 +325,8 @@ pub(super) fn shortcuts_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map
         }
     }
     let needle = filter.trim();
-    egui::ScrollArea::vertical().max_height(420.0).id_salt("shortcuts-scroll").show(ui, |ui| {
+    let height = (ui.ctx().content_rect().height() - 240.0).clamp(100.0, 420.0);
+    egui::ScrollArea::vertical().max_height(height).min_scrolled_height(height).auto_shrink([false, false]).id_salt("shortcuts-scroll").show(ui, |ui| {
         let mut last_top = String::new();
         egui::Grid::new("shortcut-grid").num_columns(3).spacing([12.0, 3.0]).striped(true).show(ui, |ui| {
             for (id, label, path, def) in &items {

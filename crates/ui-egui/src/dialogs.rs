@@ -1239,6 +1239,31 @@ pub fn open_command_dialog(app: &mut LienzoApp, command: &str, label: &str) -> u
     app.ui.open_dialog(DialogKind::Command, fields)
 }
 
+/// A stable body for format-specific Save options. A long preset or an extra layer warning
+/// scrolls inside the form, leaving the confirmation buttons outside it.
+fn format_options(ui: &mut egui::Ui, title: &str, preferred_height: f32, fields: impl FnOnce(&mut egui::Ui)) {
+    let room = ui.ctx().content_rect();
+    let width = (room.width() - 64.0).clamp(220.0, 420.0);
+    let height = (room.height() - 152.0).clamp(64.0, preferred_height);
+    ui.set_width(width);
+    ui.horizontal(|ui| {
+        let (tile, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::hover());
+        if let Some(icon) = nodalia_theme::icons::get("export-image") {
+            let ink = crate::theme::Tokens::get(ui.ctx()).text;
+            nodalia_theme::icons::paint(ui.painter(), tile, icon, nodalia_theme::icons::Style::bold(ink));
+        }
+        ui.label(egui::RichText::new(title).font(crate::theme::semibold(15.0)));
+    });
+    ui.add_space(4.0);
+    crate::widgets::hairline(ui);
+    ui.add_space(8.0);
+    let area = egui::ScrollArea::both().id_salt("save-format-fields").max_height(height).min_scrolled_height(height);
+    area.auto_shrink([false, false]).show(ui, |ui| {
+        ui.set_width((width - 16.0).max(340.0));
+        fields(ui);
+    });
+}
+
 pub mod adjust_dialog;
 pub mod adjust_editors;
 pub mod adjust_preview;
@@ -1315,6 +1340,33 @@ pub mod wide_angle_ui;
 #[cfg(test)]
 mod preference_resize_tests {
     use super::*;
+
+    #[test]
+    fn format_options_keep_the_buttons_in_place_as_fields_change() {
+        let ctx = egui::Context::default();
+        for screen_height in [360.0, 900.0] {
+            let draw = |rows: usize| {
+                let mut bottom = 0.0;
+                let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(640.0, screen_height));
+                let input = egui::RawInput { screen_rect: Some(screen), ..Default::default() };
+                ctx.run_ui(input, |ui| {
+                    format_options(ui, "TIFF", 304.0, |ui| {
+                        for _ in 0..rows {
+                            ui.label("Options");
+                        }
+                    });
+                    bottom = ui.cursor().top();
+                })
+                .textures_delta
+                .clear();
+                bottom
+            };
+            let short = draw(2);
+            let long = draw(80);
+            assert!((short - long).abs() < 1.0);
+            assert!(long + 48.0 <= screen_height);
+        }
+    }
 
     #[test]
     fn preferences_can_resize_while_standard_native_dialogs_keep_their_layout() {

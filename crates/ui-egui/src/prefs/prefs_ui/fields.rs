@@ -182,6 +182,67 @@ pub(super) fn preference_sections(values: &Value, search: &str) -> Vec<(&'static
         .collect()
 }
 
+fn preference_icon(id: &str) -> &'static str {
+    match id {
+        "general" => "settings",
+        "interface" => "palette",
+        "workspace" => "workspace",
+        "tools" => "brush",
+        "historyLog" => "history",
+        "fileHandling" => "folder",
+        "export" => "export",
+        "performance" => "speed",
+        "scratchDisks" => "drive",
+        "cursors" => "select",
+        "transparencyAndGamut" => "transparency",
+        "unitsAndRulers" => "ruler",
+        "guidesGridAndSlices" => "grid",
+        "plugIns" => "package",
+        "type" => "text",
+        "enhancedControls" => "slider",
+        "rawDefaults" => "camera",
+        "integrations" => "link",
+        "assistant" => "sparkle",
+        _ => "properties",
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn preference_pages_have_system_icons() {
+    for id in SECTIONS.iter().map(|(id, _)| *id).chain([ASSISTANT]) {
+        let name = preference_icon(id);
+        assert_ne!(name, "properties", "{id}");
+        assert!(nodalia_theme::icons::get(name).is_some(), "{name}");
+    }
+}
+
+fn preference_row(ui: &mut egui::Ui, t: &Tokens, id: &str, title: &'static str, sel: bool, empty: bool) -> bool {
+    let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());
+    let label = tl!(title).to_string();
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, sel, label.as_str()));
+    let color = if sel {
+        ui.painter().rect_filled(rect, t.radius_sm, t.row_selected);
+        t.text
+    } else {
+        if resp.hovered() {
+            ui.painter().rect_filled(rect, t.radius_sm, t.hover);
+        }
+        if empty { t.text_faint } else { t.text_dim }
+    };
+    if let Some(icon) = nodalia_theme::icons::get(preference_icon(id)) {
+        let tile = egui::Rect::from_center_size(rect.left_center() + vec2(16.0, 0.0), vec2(16.0, 16.0));
+        nodalia_theme::icons::paint(ui.painter(), tile, icon, nodalia_theme::icons::Style::bold(color));
+    }
+    let mut job = egui::text::LayoutJob::simple_singleline(label.clone(), crate::theme::medium(12.5), color);
+    job.wrap = egui::text::TextWrapping::truncate_at_width((rect.width() - 38.0).max(0.0));
+    let galley = ui.painter().layout_job(job);
+    let elided = galley.elided;
+    ui.painter().galley(rect.left_center() + vec2(31.0, -galley.size().y / 2.0), galley, color);
+    let resp = if elided { resp.on_hover_text(label) } else { resp };
+    resp.clicked()
+}
+
 /// Preferences: section list on the left, the section's settings on the right.
 fn prefs_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<String, Value>) {
     let t = Tokens::get(ui.ctx());
@@ -203,52 +264,23 @@ fn prefs_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<String, Value>
     }
     ui.add_space(6.0);
     ui.horizontal_top(|ui| {
-        // Section list.
+        let content_height = settings_height(ui.available_height(), ui.spacing().item_spacing.y, crate::widgets::button_height(ui.ctx()));
         ui.vertical(|ui| {
-            ui.set_width(170.0);
-            if found.is_empty() {
-                ui.label(RichText::new(tl!("No matching settings")).color(t.text_dim));
-            }
-            for &(id, title) in &found {
-                let sel = section == id;
-                let empty = id != ASSISTANT && !has_visible_fields(&values, id);
-                if let Some(look) = t.creator() {
-                    // Nodalia: the creator suite's Preferences navigation, as Pluma's.
-                    if nodalia_theme::creator::nav_row(ui, &look, tl!(title), sel, empty).clicked() {
+            ui.set_width(184.0);
+            let rail = egui::ScrollArea::vertical().id_salt(("prefs-sections", &search)).max_height(content_height).auto_shrink([false, false]);
+            rail.show(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 1.0;
+                if found.is_empty() {
+                    ui.label(RichText::new(tl!("No matching settings")).color(t.text_dim));
+                }
+                for &(id, title) in &found {
+                    let empty = id != ASSISTANT && !has_visible_fields(&values, id);
+                    if preference_row(ui, &t, id, title, section == id, empty) {
                         section = id.to_string();
                     }
-                    continue;
                 }
-                let (rect, resp) = ui.allocate_exact_size(vec2(170.0, 22.0), Sense::click());
-                if sel {
-                    ui.painter().rect_filled(rect, t.radius_sm, t.row_selected);
-                } else if resp.hovered() {
-                    ui.painter().rect_filled(rect, t.radius_sm, t.hover);
-                }
-                let color = if sel {
-                    t.text
-                } else if empty {
-                    t.text_faint
-                } else {
-                    t.text_dim
-                };
-                // Translated section names can be longer than the column: elide them (the full
-                // name is the tooltip) instead of drawing over the settings.
-                let mut job = egui::text::LayoutJob::simple_singleline(tl!(title).to_string(), crate::theme::medium(12.5), color);
-                job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 12.0);
-                let galley = ui.painter().layout_job(job);
-                let elided = galley.elided;
-                ui.painter().galley(rect.left_center() + vec2(8.0, -galley.size().y / 2.0), galley, color);
-                let resp = if elided { resp.on_hover_text(tl!(title)) } else { resp };
-                if resp.clicked() {
-                    section = id.to_string();
-                }
-            }
+            });
         });
-        // The settings fill the dialog's resizable area down to the button row (#7420). Sizing them
-        // from the window instead left a resized dialog with empty space and the buttons mid-way.
-        // The area grows to fit its content, so this must never ask for more than it was given.
-        let content_height = settings_height(ui.available_height(), ui.spacing().item_spacing.y, crate::widgets::button_height(ui.ctx()));
         crate::widgets::vline(ui, content_height);
         ui.vertical(|ui| {
             ui.set_width((ui.available_width() - 12.0).max(340.0));
@@ -259,7 +291,10 @@ fn prefs_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<String, Value>
                 || lang.contains_ignore_case(tl!(&title), search.trim());
             let filter = if show_all { "" } else { search.trim() };
             ui.add_space(6.0);
-            egui::ScrollArea::vertical().max_height(content_height - 30.0).id_salt("prefs-scroll").show(ui, |ui| {
+            let page = egui::ScrollArea::both().max_height(content_height - 30.0).id_salt(("prefs-scroll", &section, &search)).auto_shrink([false, false]);
+            let width = ui.available_width();
+            page.show(ui, |ui| {
+                ui.set_width((width - 16.0).max(340.0));
                 let order: Vec<String> =
                     f.get("__order").and_then(|o| o.get(&section)).and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default();
                 if section == ASSISTANT {
