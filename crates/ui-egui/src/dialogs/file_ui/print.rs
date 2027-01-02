@@ -372,10 +372,23 @@ pub(super) fn print_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<Str
     }
     let p = params(f);
     let mut browse = false;
+    let height = (ui.ctx().content_rect().height() - 166.0).clamp(240.0, 560.0);
+    let head = |ui: &mut egui::Ui, name: &str, s: &str| {
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if let Some(icon) = nodalia_theme::icons::get(name) {
+                let (tile, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::hover());
+                nodalia_theme::icons::suite::paint_tool(ui.painter(), tile, icon, t.text, t.accent);
+            }
+            ui.label(egui::RichText::new(s).font(crate::theme::semibold(14.0)).color(t.text));
+        });
+    };
     ui.horizontal_top(|ui| {
-        // Page preview.
+        // Keep the PDF destination beside the options, visible even when the settings scroll.
         ui.vertical(|ui| {
-            let (area, _) = ui.allocate_exact_size(egui::vec2(330.0, 400.0), egui::Sense::hover());
+            ui.set_width(330.0);
+            let preview_height = (height - 124.0).min(400.0);
+            let (area, _) = ui.allocate_exact_size(egui::vec2(330.0, preview_height), egui::Sense::hover());
             ui.painter().rect_filled(area, 14.0, t.canvas);
             match lienzo_engine::print_cmds::layout(&doc, &p, "file.print") {
                 Ok(mut l) => {
@@ -462,21 +475,25 @@ pub(super) fn print_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<Str
                     ui.painter().text(area.center(), egui::Align2::CENTER_CENTER, e.to_string(), egui::FontId::proportional(12.0), t.text_dim);
                 }
             }
+            head(ui, "file-text", tl!("Save as PDF"));
+            ui.horizontal(|ui| {
+                let mut out = s(f, "output", "");
+                if ui.add(egui::TextEdit::singleline(&mut out).hint_text(tl!("(print to the printer)")).desired_width(208.0)).changed() {
+                    f.insert("output".into(), json!(out));
+                }
+                browse = ui.button(tl!("Browse…")).clicked();
+            });
         });
         ui.add_space(12.0);
-        let scroll = egui::ScrollArea::vertical().id_salt("print_options").min_scrolled_height(400.0).max_height(400.0);
-        scroll.show(ui, |ui| {
+        // ScrollArea inherits its parent's layout. Reserve a vertical column before drawing the controls.
+        let width = ui.available_width().clamp(340.0, 360.0);
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(width, height), egui::Sense::hover());
+        let layout = egui::Layout::top_down(egui::Align::Min);
+        let mut column = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(layout));
+        column.shrink_clip_rect(rect);
+        let scroll = egui::ScrollArea::both().id_salt("print_options").max_height(height).auto_shrink([false, false]);
+        scroll.show(&mut column, |ui| {
             ui.set_width(340.0);
-            let head = |ui: &mut egui::Ui, name: &str, s: &str| {
-                ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    if let Some(icon) = nodalia_theme::icons::get(name) {
-                        let (tile, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::hover());
-                        nodalia_theme::icons::suite::paint_tool(ui.painter(), tile, icon, t.text, t.accent);
-                    }
-                    ui.label(egui::RichText::new(s).font(crate::theme::semibold(14.0)).color(t.text));
-                });
-            };
             head(ui, "print", tl!("Printer Setup"));
             if let Some(printers) = &printers {
                 // Windows: Photoshop's Printer menu and Print Settings… (the driver's own dialog).
@@ -674,14 +691,6 @@ pub(super) fn print_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<Str
             if b(f, "emulsionDown", false) && printers.is_some() {
                 ui.label(egui::RichText::new(tl!("Don't also tick Mirror Image in Print Settings…: the two flips cancel out.")).color(t.text_dim).size(11.0));
             }
-            head(ui, "file-text", tl!("Save as PDF"));
-            ui.horizontal(|ui| {
-                let mut out = s(f, "output", "");
-                if ui.add(egui::TextEdit::singleline(&mut out).hint_text(tl!("(print to the printer)")).desired_width(240.0)).changed() {
-                    f.insert("output".into(), json!(out));
-                }
-                browse = ui.button(tl!("Browse…")).clicked();
-            });
         });
     });
     if browse {

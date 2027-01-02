@@ -49,6 +49,21 @@ fn harness_at_scale(app: LienzoApp, pixels_per_point: f32) -> Harness<'static, L
     h
 }
 
+#[test]
+fn print_units_and_pdf_destination_stay_on_screen_together() {
+    let (app, _) = app();
+    let h = harness(app);
+    let units = h.get_by_role_and_label(egui::accesskit::Role::ComboBox, "Units").rect();
+    let browse = h.get_by_label("Browse…").rect();
+    let print = h.get_by_label("Print").rect();
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1000.0, 900.0));
+    for control in [units, browse, print] {
+        assert!(screen.contains_rect(control), "{control:?} should be visible");
+    }
+    assert!(browse.right() <= units.left());
+    assert!(browse.bottom() <= print.top() && units.bottom() <= print.top());
+}
+
 fn click(h: &mut Harness<'_, LienzoApp>, label: &str) {
     if let Some(node) = h.query_by_label(label) {
         node.click();
