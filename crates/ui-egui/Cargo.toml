@@ -37,7 +37,7 @@ nodalia-caption = { workspace = true }
 nodalia-app-icon = { workspace = true }
 nodalia-arco = { workspace = true }
 nodalia-theme = { workspace = true, features = ["creator"] }
-egui_extras = { version = "0.37", default-features = false, features = ["svg"] }
+egui_extras = { version = "0.38", default-features = false, features = ["svg"] }
 eframe = { workspace = true, features = ["wgpu", "accesskit", "clipboard"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -67,7 +67,7 @@ sys-locale = "=0.3.2"
 # symbol (`i18n::decimal_separator`, a registry read): the safe binding the desktop app already
 # uses, pinned to the same version.
 [target.'cfg(target_os = "windows")'.dependencies]
-winsafe = { version = "=0.0.29", default-features = false, features = ["kernel", "dxgi", "advapi"] }
+winsafe = { version = "=0.1.0", default-features = false, features = ["kernel", "dxgi", "advapi"] }
 
 [dev-dependencies]
 lienzo-io = { workspace = true, features = ["testgen"] }
@@ -88,7 +88,7 @@ tempfile = "3"
 [build-dependencies]
 nodalia-deflate = { workspace = true }
 # egui's default fonts, deflated by build.rs for egui_fonts.rs (the same version egui uses).
-epaint_default_fonts = { version = "0.37", features = ["monochrome_emoji_fonts"] }
+epaint_default_fonts = { version = "0.38", features = ["monochrome_emoji_fonts"] }
 
 [[example]]
 name = "flat_open_bench"

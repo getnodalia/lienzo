@@ -42,7 +42,7 @@ exacl = "0.13"
 # (Zone.Identifier, the Mark of the Web) and creation time (#7094, #7096). winsafe's `kernel`
 # feature is a dependency-free safe wrapper; the workspace forbids writing the FFI call here.
 [target.'cfg(windows)'.dependencies]
-winsafe = { version = "0.0.29", features = ["kernel"] }
+winsafe = { version = "0.1.0", features = ["kernel"] }
 
 [dev-dependencies]
 flate2 = { workspace = true }
