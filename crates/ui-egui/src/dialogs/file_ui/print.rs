@@ -376,12 +376,14 @@ pub(super) fn print_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<Str
         // Page preview.
         ui.vertical(|ui| {
             let (area, _) = ui.allocate_exact_size(egui::vec2(330.0, 400.0), egui::Sense::hover());
-            ui.painter().rect_filled(area, 0.0, t.canvas);
+            ui.painter().rect_filled(area, 14.0, t.canvas);
             match lienzo_engine::print_cmds::layout(&doc, &p, "file.print") {
                 Ok(mut l) => {
                     let (pw, ph) = l.paper;
                     let k = ((area.width() - 20.0) / pw as f32).min((area.height() - 20.0) / ph as f32);
                     let page = egui::Rect::from_center_size(area.center(), egui::vec2(pw as f32 * k, ph as f32 * k));
+                    let shadow = page.expand(3.0).translate(egui::vec2(0.0, 3.0));
+                    ui.painter().rect_filled(shadow, 4.0, egui::Color32::from_black_alpha(32));
                     ui.painter().rect_filled(page, 0.0, egui::Color32::WHITE);
                     ui.painter().rect_stroke(page, 0.0, egui::Stroke::new(1.0, t.separator), egui::StrokeKind::Outside);
                     let mut img = print_preview_image(l, page, k);
@@ -462,13 +464,20 @@ pub(super) fn print_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<Str
             }
         });
         ui.add_space(12.0);
-        ui.vertical(|ui| {
+        let scroll = egui::ScrollArea::vertical().id_salt("print_options").min_scrolled_height(400.0).max_height(400.0);
+        scroll.show(ui, |ui| {
             ui.set_width(340.0);
-            let head = |ui: &mut egui::Ui, s: &str| {
-                ui.add_space(4.0);
-                ui.label(egui::RichText::new(s).font(crate::theme::semibold(12.0)).color(t.text));
+            let head = |ui: &mut egui::Ui, name: &str, s: &str| {
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if let Some(icon) = nodalia_theme::icons::get(name) {
+                        let (tile, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::hover());
+                        nodalia_theme::icons::suite::paint_tool(ui.painter(), tile, icon, t.text, t.accent);
+                    }
+                    ui.label(egui::RichText::new(s).font(crate::theme::semibold(14.0)).color(t.text));
+                });
             };
-            head(ui, tl!("Printer Setup"));
+            head(ui, "print", tl!("Printer Setup"));
             if let Some(printers) = &printers {
                 // Windows: Photoshop's Printer menu and Print Settings… (the driver's own dialog).
                 ui.horizontal(|ui| {
@@ -534,7 +543,7 @@ pub(super) fn print_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<Str
                 number(ui, f, "copies", tl!("Copies"), 1.0..=999.0, "", 1.0);
                 print_paper_controls(ui, f);
             }
-            head(ui, tl!("Color Management"));
+            head(ui, "palette", tl!("Color Management"));
             dropdown_str(
                 ui,
                 "print-color",
@@ -593,7 +602,7 @@ pub(super) fn print_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<Str
                     );
                 }
             }
-            head(ui, tl!("Position and Size"));
+            head(ui, "ruler", tl!("Position and Size"));
             dropdown_str(ui, "print-units", tl!("Units"), f, "units", &[("cm", tl!("Centimeters")), ("mm", tl!("Millimeters")), ("in", tl!("Inches"))], 130.0);
             let units = s(f, "units", "cm");
             check(ui, f, "center", tl!("Center"), true);
@@ -650,7 +659,7 @@ pub(super) fn print_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<Str
                     ui.label(egui::RichText::new(format!("{} {ppi:.0} PPI", tl!("Print Resolution:"))).color(t.text_dim).size(11.0));
                 }
             }
-            head(ui, tl!("Printing Marks"));
+            head(ui, "grid", tl!("Printing Marks"));
             ui.horizontal(|ui| {
                 check(ui, f, "cornerCropMarks", tl!("Corner Crop Marks"), false);
                 check(ui, f, "centerCropMarks", tl!("Center Crop Marks"), false);
@@ -660,12 +669,12 @@ pub(super) fn print_body(app: &mut LienzoApp, ui: &mut egui::Ui, f: &mut Map<Str
                 check(ui, f, "description", tl!("Description"), false);
                 check(ui, f, "labels", tl!("Labels"), false);
             });
-            head(ui, tl!("Functions"));
+            head(ui, "settings", tl!("Functions"));
             check(ui, f, "emulsionDown", tl!("Emulsion Down"), false);
             if b(f, "emulsionDown", false) && printers.is_some() {
                 ui.label(egui::RichText::new(tl!("Don't also tick Mirror Image in Print Settings…: the two flips cancel out.")).color(t.text_dim).size(11.0));
             }
-            head(ui, tl!("Save as PDF"));
+            head(ui, "file-text", tl!("Save as PDF"));
             ui.horizontal(|ui| {
                 let mut out = s(f, "output", "");
                 if ui.add(egui::TextEdit::singleline(&mut out).hint_text(tl!("(print to the printer)")).desired_width(240.0)).changed() {

@@ -566,6 +566,26 @@ fn field_rows(ui: &mut egui::Ui, section: &str, obj: &mut Map<String, Value>, ke
                 let mut cur = s.clone();
                 ui.vertical(|ui| {
                     crate::widgets::dropdown(ui, &format!("pref-{path}"), tl!(&label), &mut cur, &pairs, 220.0);
+                    if path == "interface.uiScale" || path == "interface.uiFontSize" {
+                        let factor = match cur.as_str() {
+                            "tiny" => 10.0 / 12.0,
+                            "medium" => 14.0 / 12.0,
+                            "large" => 16.0 / 12.0,
+                            _ => cur.parse::<f32>().unwrap_or(100.0) / 100.0,
+                        };
+                        // Keep the sample frame fixed while the draft scale changes.
+                        let zoom = factor.clamp(0.5, 3.0);
+                        let (sample, _) = ui.allocate_exact_size(egui::vec2(220.0, 64.0), egui::Sense::hover());
+                        let pen = ui.painter_at(sample);
+                        let ink = ui.visuals().text_color();
+                        let accent = ui.visuals().selection.bg_fill;
+                        pen.rect_filled(sample, 9.0, ui.visuals().faint_bg_color);
+                        let origin = sample.center() - egui::vec2(24.0, 0.0) * zoom;
+                        let button = egui::Rect::from_center_size(origin, egui::vec2(14.0, 14.0) * zoom);
+                        pen.rect_filled(button, 3.0, accent);
+                        let at = sample.center() + egui::vec2(10.0, 0.0) * zoom;
+                        pen.text(at, egui::Align2::CENTER_CENTER, "Aa 12", egui::FontId::proportional(14.0 * zoom), ink);
+                    }
                     if read_at_launch(&path) {
                         ui.label(RichText::new(tl!("Applies at next launch.")).color(t.text_dim));
                     }
