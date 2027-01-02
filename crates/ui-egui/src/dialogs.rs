@@ -1248,7 +1248,7 @@ fn format_options(ui: &mut egui::Ui, title: &str, preferred_height: f32, fields:
     ui.set_width(width);
     ui.horizontal(|ui| {
         let (tile, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::hover());
-        if let Some(icon) = nodalia_theme::icons::get("export-image") {
+        if let Some(icon) = nodalia_theme::icons::get("export") {
             let t = crate::theme::Tokens::get(ui.ctx());
             nodalia_theme::icons::suite::paint_tool(ui.painter(), tile, icon, t.text, t.accent);
         }
