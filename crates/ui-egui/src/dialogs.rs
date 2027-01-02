@@ -1248,11 +1248,12 @@ fn format_options(ui: &mut egui::Ui, title: &str, preferred_height: f32, fields:
     ui.set_width(width);
     ui.horizontal(|ui| {
         let (tile, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::hover());
-        if let Some(icon) = nodalia_theme::icons::get("export-image") {
-            let ink = crate::theme::Tokens::get(ui.ctx()).text;
-            nodalia_theme::icons::paint(ui.painter(), tile, icon, nodalia_theme::icons::Style::bold(ink));
+        if let Some(icon) = nodalia_theme::icons::get("export") {
+            let t = crate::theme::Tokens::get(ui.ctx());
+            nodalia_theme::icons::suite::paint_tool(ui.painter(), tile, icon, t.text, t.accent);
         }
-        ui.label(egui::RichText::new(title).font(crate::theme::semibold(15.0)));
+        let heading = egui::RichText::new(title).font(crate::theme::semibold(15.0));
+        ui.add(egui::Label::new(heading).truncate()).on_hover_text(title);
     });
     ui.add_space(4.0);
     crate::widgets::hairline(ui);
