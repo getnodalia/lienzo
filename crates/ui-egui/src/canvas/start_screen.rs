@@ -3,9 +3,9 @@ use super::{LienzoApp, Rect, Sense};
 
 pub(super) fn start_screen(app: &mut LienzoApp, ui: &mut egui::Ui) {
     let area = ui.available_rect_before_wrap();
-    if let Some(look) = crate::theme::Tokens::get(ui.ctx()).creator() {
-        // Nodalia: the creator suite's Home, the same screen as Pluma's.
-        creator_home(app, ui, &look, area);
+    if crate::theme::Tokens::get(ui.ctx()).creator().is_some() {
+        // Nodalia: the creator suite's Home, the same screen as in the other Creator apps.
+        creator_home(app, ui, area);
         return;
     }
     paint_dots(ui, area, app.session.prefs().interface.show_canvas_dots);
@@ -326,82 +326,130 @@ fn open_button(ui: &mut egui::Ui, t: &crate::theme::Tokens, width: f32, height: 
     resp
 }
 
-/// The creator suite's Home (`nodalia_theme::creator::home`), drawn with the same code as Pluma's:
-/// the rail, Lienzo's mark and name, and Recent Files with their thumbnails.
-fn creator_home(app: &mut LienzoApp, ui: &mut egui::Ui, look: &nodalia_theme::creator::Look, area: Rect) {
+/// The blank sheets the Creator Home starts from: presets of File › New, by their name there,
+/// with the size printed under each (print sizes keep their physical size at any resolution).
+const HOME_SHEETS: [(&str, &str); 5] = [
+    ("Landscape, 6 x 4", "6 × 4 in"),
+    ("HDTV 1080p", "1920 × 1080 px"),
+    ("Square, 5 x 5", "5 × 5 in"),
+    ("A4", "210 × 297 mm"),
+    ("iPhone 16", "1179 × 2556 px"),
+];
+
+/// The shelves of the Home's tray.
+const RECENT_SHELF: usize = 0;
+const TEMPLATE_SHELF: usize = 1;
+
+/// The built-in preset of File › New called `name`.
+fn preset(name: &str) -> Option<crate::new_doc_ui::Preset> {
+    crate::new_doc_ui::CATEGORIES.iter().flat_map(|(_, presets)| presets.iter()).find(|p| p.0 == name).copied()
+}
+
+/// The Home's colours and fonts: it sits in the app's window, in its colour.
+fn home_style(app: &LienzoApp, ui: &egui::Ui) -> nodalia_theme::shell::Style {
+    let t = crate::theme::Tokens::get(ui.ctx());
+    let dark = app.ui.theme != crate::theme::ThemeKind::NodaliaLight;
+    let mut colors = nodalia_theme::shell::Colors::new(dark, nodalia_theme::Accent::Lienzo);
+    colors.bg = nodalia_theme::Rgba::new(t.chrome.r(), t.chrome.g(), t.chrome.b(), 255);
+    nodalia_theme::shell::Style::new(colors).strong_family(egui::FontFamily::Name("semibold".into())).medium_family(egui::FontFamily::Name("medium".into()))
+}
+
+/// The Creator Home (`nodalia_theme::creator_start`): the presets as blank sheets, and the recent
+/// files and templates on a tray under them.
+fn creator_home(app: &mut LienzoApp, ui: &mut egui::Ui, area: Rect) {
     use crate::home_recent_ui::{RecentAction, act, get_or_load_thumbnail};
-    use nodalia_theme::creator::home;
+    use crate::home_templates_ui::{size_label, thumbnail};
+    use lienzo_engine::template_cmds;
+    use nodalia_theme::creator_start as home;
+
     open_on_double_click(app, ui, area);
     let show_recent = app.session.prefs().interface.show_home_recent_files;
-    let paths: Vec<String> =
-        if cfg!(target_arch = "wasm32") || !show_recent { Vec::new() } else { app.ui.recent_files.iter().take(HOME_RECENT).cloned().collect() };
-    let names: Vec<(String, String)> = paths
+    let paths: Vec<String> = if cfg!(target_arch = "wasm32") || !show_recent { Vec::new() } else { app.ui.recent_files.clone() };
+    let names: Vec<String> = paths.iter().map(|p| crate::file_open::display_name(p)).collect();
+    let textures: Vec<_> = paths.iter().map(|p| get_or_load_thumbnail(app, ui.ctx(), p)).collect();
+    let remove = [tl!("Remove from Recent"), tl!("Clear Recent Files")];
+    let recents: Vec<home::Work> = paths
         .iter()
-        .map(|path| {
-            let folder = std::path::Path::new(path).parent().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default();
-            (crate::file_open::display_name(path), folder)
+        .zip(&names)
+        .zip(&textures)
+        .map(|((path, name), tex)| home::Work {
+            title: name,
+            path,
+            thumb: tex.as_ref().map(|t| (t.id(), t.size_vec2())),
+            menu: &remove,
+            ..home::Work::default()
         })
         .collect();
-    let links = [
-        home::Link { icon: "globe", label: tl!("Website"), url: crate::links::APP_PAGE },
-        home::Link { icon: "code", label: tl!("GitHub"), url: crate::links::GITHUB },
-    ];
-    let rail = home::Rail { new_file: tl!("New file"), open: tl!("Open…"), home: tl!("Home"), learn: Some(tl!("Learn")), links: &links };
-    let labels = home::RecentLabels {
-        heading: tl!("Recent Files"),
-        grid: tl!("Grid view"),
-        list: tl!("List view"),
-        remove: tl!("Remove from Recent"),
-        clear: tl!("Clear Recent Files"),
-        no_folder: tl!("On your computer"),
-        drop: &start_screen_drop_hint(app),
-        drop_icon: "image",
-    };
-    let mark = |p: &egui::Painter, r: Rect| crate::panels::brand::paint_mark_on(p, r);
-    let mut recent_pick = None;
-    let picked = home::view(ui, look, area, "Lienzo", &mark, &rail, |ui| {
-        let textures: Vec<_> = paths.iter().map(|p| get_or_load_thumbnail(app, ui.ctx(), p)).collect();
-        let list: Vec<home::Recent> = paths
-            .iter()
-            .zip(&names)
-            .zip(&textures)
-            .map(|((path, (name, folder)), tex)| home::Recent { name, folder, path, thumb: tex.as_ref().map(|t| (t.id(), t.size_vec2())) })
-            .collect();
-        crate::home_templates_ui::show(app, ui, look);
-        ui.add_space(24.0);
-        let mut grid = app.ui.chrome.home_recent_grid;
-        recent_pick = home::recents(ui, look, &labels, &list, &mut grid);
-        app.ui.chrome.home_recent_grid = grid;
-    });
+
+    let mut state = std::mem::take(&mut app.home);
+    let templates = template_cmds::templates();
+    let sizes: Vec<String> = templates.iter().map(size_label).collect();
+    // A thumbnail is built one a frame, and only while the templates are on show.
+    let mut budget = state.shelf == TEMPLATE_SHELF;
+    let pictures: Vec<_> = templates.iter().map(|t| if state.shelf == TEMPLATE_SHELF { thumbnail(ui.ctx(), t, &mut budget) } else { None }).collect();
+    let template_works: Vec<home::Work> = templates
+        .iter()
+        .zip(&sizes)
+        .zip(&pictures)
+        .map(|((t, size), tex)| home::Work {
+            title: tl!(t.name),
+            detail: size,
+            thumb: tex.as_ref().map(|t| (t.id(), t.size_vec2())),
+            size: Some(egui::vec2(t.size.0 as f32, t.size.1 as f32)),
+            ..home::Work::default()
+        })
+        .collect();
+
+    let presets: Vec<(crate::new_doc_ui::Preset, &str)> = HOME_SHEETS.iter().filter_map(|(name, size)| Some((preset(name)?, *size))).collect();
+    let sheets: Vec<home::Sheet> = presets.iter().map(|(p, size)| home::Sheet { name: tl!(p.0), detail: size, size: (p.1, p.2) }).collect();
+    let words = home::words(crate::i18n::current().code());
+    let drop = start_screen_drop_hint(app);
+    let shelves = [home::Shelf { title: "", works: &recents, empty: &drop }, home::Shelf { title: words.templates, works: &template_works, empty: "" }];
+    let extras = [tl!("Learn")];
+    let page = home::Home { words, kind: home::Kind::Image, sheets: &sheets, custom: true, shelves: &shelves, extras: &extras };
+    let style = home_style(app, ui);
+    let picked = home::view(ui, &style, nodalia_theme::Accent::Lienzo, area, &page, &mut state);
+    app.home = state;
+
+    let path = |i: usize| paths.get(i).cloned();
     match picked {
-        Some(home::Pick::NewFile) => {
+        Some(home::Pick::Sheet(i)) => {
+            if let Some((p, _)) = presets.get(i) {
+                let mut fields = app.new_document_fields();
+                let units = app.session.prefs().units_and_rulers.clone();
+                crate::new_doc_ui::apply_preset(&mut fields, p, &units);
+                if let Err(e) = crate::dialogs::create_document(app, &fields) {
+                    app.ui.status = e;
+                }
+            }
+        }
+        Some(home::Pick::Custom) => {
             let fields = app.new_document_fields();
-            app.ui.open_dialog(crate::state::DialogKind::NewDocument, fields);
+            let _ = app.ui.open_dialog(crate::state::DialogKind::NewDocument, fields);
         }
         Some(home::Pick::Open) => {
             let _ = app.open_dialog_file();
         }
-        // Home hides the tab strip, so this row is the way back to the open documents.
-        Some(home::Pick::Home) if !app.session.documents().is_empty() => app.ui.chrome.home = None,
-        Some(home::Pick::Learn) => {
-            crate::links::open(app, ui.ctx(), crate::links::TUTORIALS);
+        Some(home::Pick::Extra(_)) => {
+            let _ = crate::links::open(app, ui.ctx(), crate::links::TUTORIALS);
         }
-        Some(home::Pick::Link(i)) => {
-            if let Some(link) = links.get(i) {
-                crate::links::open(app, ui.ctx(), link.url);
+        Some(home::Pick::Work { shelf: RECENT_SHELF, index }) => {
+            if let Some(path) = path(index) {
+                act(app, RecentAction::Open(path));
             }
         }
-        _ => {}
-    }
-    let path = |i: usize| paths.get(i).cloned();
-    let action = match recent_pick {
-        Some(home::RecentPick::Open(i)) => path(i).map(RecentAction::Open),
-        Some(home::RecentPick::Remove(i)) => path(i).map(RecentAction::Remove),
-        Some(home::RecentPick::Clear) => Some(RecentAction::Clear),
-        Some(home::RecentPick::OpenDialog) => Some(RecentAction::OpenDialog),
-        None => None,
-    };
-    if let Some(action) = action {
-        act(app, action);
+        Some(home::Pick::Work { index, .. }) => {
+            if let Some(t) = templates.get(index) {
+                // `run` reports a failure in the status bar; every template builds in the tests.
+                let _ = app.run("file.newFromTemplate", serde_json::json!({"template": t.id, "lang": crate::i18n::current().code()}));
+            }
+        }
+        Some(home::Pick::Menu { index, item, .. }) => {
+            let action = if item == 0 { path(index).map(RecentAction::Remove) } else { Some(RecentAction::Clear) };
+            if let Some(action) = action {
+                act(app, action);
+            }
+        }
+        None => {}
     }
 }
