@@ -161,30 +161,27 @@ pub fn show(app: &mut LienzoApp, ctx: &egui::Context) {
     let Some(p) = &mut app.tiff_options else { return };
     let (mut ok, mut cancel) = (false, false);
     let modal = egui::Modal::new(egui::Id::unique("tiff-options")).show(ctx, |ui| {
-        ui.set_max_width(420.0);
-        ui.label(egui::RichText::new(tl!("TIFF Options")).font(crate::theme::semibold(15.0)));
-        ui.add_space(4.0);
-        crate::widgets::hairline(ui);
-        ui.add_space(8.0);
-        crate::widgets::section_label(ui, tl!("Image Compression"));
-        ui.radio_value(&mut p.compression, TiffCompression::None, tl!("None"));
-        ui.radio_value(&mut p.compression, TiffCompression::Lzw, tl!("LZW"));
-        ui.radio_value(&mut p.compression, TiffCompression::Deflate, tl!("ZIP"));
-        ui.add_space(8.0);
-        crate::widgets::checkbox(ui, &mut p.pyramid, tl!("Save Image Pyramid"));
-        if p.has_transparency {
-            crate::widgets::checkbox(ui, &mut p.transparency, tl!("Save Transparency"));
-        }
-        if p.layered {
+        super::format_options(ui, tl!("TIFF Options"), 304.0, |ui| {
+            crate::widgets::section_label(ui, tl!("Image Compression"));
+            ui.radio_value(&mut p.compression, TiffCompression::None, tl!("None"));
+            ui.radio_value(&mut p.compression, TiffCompression::Lzw, tl!("LZW"));
+            ui.radio_value(&mut p.compression, TiffCompression::Deflate, tl!("ZIP"));
             ui.add_space(8.0);
-            crate::widgets::section_label(ui, tl!("Layers"));
-            crate::widgets::checkbox(ui, &mut p.discard_layers, tl!("Discard Layers and Save a Copy"));
-            if p.layer_note && !p.discard_layers {
-                ui.add_space(4.0);
-                ui.label(tl!("Including layers will increase file size."));
-                crate::widgets::checkbox(ui, &mut p.dont_ask_again, tl!("Don't show again"));
+            crate::widgets::checkbox(ui, &mut p.pyramid, tl!("Save Image Pyramid"));
+            if p.has_transparency {
+                crate::widgets::checkbox(ui, &mut p.transparency, tl!("Save Transparency"));
             }
-        }
+            if p.layered {
+                ui.add_space(8.0);
+                crate::widgets::section_label(ui, tl!("Layers"));
+                crate::widgets::checkbox(ui, &mut p.discard_layers, tl!("Discard Layers and Save a Copy"));
+                if p.layer_note && !p.discard_layers {
+                    ui.add_space(4.0);
+                    ui.label(tl!("Including layers will increase file size."));
+                    crate::widgets::checkbox(ui, &mut p.dont_ask_again, tl!("Don't show again"));
+                }
+            }
+        });
         ui.add_space(12.0);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
