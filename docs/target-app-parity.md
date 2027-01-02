@@ -655,4 +655,4 @@ See [method, raw measurements and reproduction](five-algorithm-performance.md).
 | 2026-10-05 | major | Honest parity assessment in `docs/roadmap.md`: surface 60–70%, ready for real work 25–35% |
 | 2026-10-03 | major | `docs/parity-estimate.md`: menu breadth 625/625, weighted ~82–86% |
 
-Type size and scale show relative samples. Print groups controls with suite icons and keeps the preview alongside the settings.
+Type size and scale can be stepped through with the Nodalia minus and plus controls without leaving the preview. Auto uses the current display scale. Print groups controls with suite icons and keeps the preview alongside the settings.

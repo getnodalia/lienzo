@@ -516,6 +516,43 @@ pub(super) fn section_fields(ui: &mut egui::Ui, section: &str, obj: &mut Map<Str
     egui::Grid::new(("prefs-grid", section)).num_columns(2).spacing([14.0, 7.0]).show(ui, |ui| field_rows(ui, section, obj, keys, lang));
 }
 
+/// Reuse the dropdown order, including Auto. Edits stay in the dialog draft until Apply.
+fn size_preview(ui: &mut egui::Ui, t: &Tokens, label: &str, current: &mut String, options: &[(String, &str)]) {
+    let (frame, _) = ui.allocate_exact_size(vec2(220.0, 64.0), Sense::hover());
+    let pen = ui.painter_at(frame);
+    pen.rect_filled(frame, 9.0, ui.visuals().faint_bg_color);
+    let Some(index) = options.iter().position(|(id, _)| id == current.as_str()) else { return };
+    for (glyph, offset, side) in [("minus", -1, -1.0), ("plus", 1, 1.0)] {
+        let target = index.checked_add_signed(offset).and_then(|i| options.get(i));
+        let button = egui::Rect::from_center_size(frame.center() + vec2(side * 89.0, 0.0), vec2(30.0, 30.0));
+        let sense = if target.is_some() { Sense::click() } else { Sense::hover() };
+        let hit = ui.interact(button, ui.scope_id().with(("size-step", label, glyph)), sense);
+        if target.is_some() && (hit.hovered() || hit.has_focus()) {
+            pen.rect_filled(button, 8.0, t.hover);
+        }
+        let ink = if target.is_some() { t.text } else { t.text_faint };
+        if let Some(icon) = nodalia_theme::icons::get(glyph) {
+            nodalia_theme::icons::suite::paint_tool(&pen, button.shrink(7.0), icon, ink, t.accent);
+        }
+        if let Some((id, name)) = target {
+            let tip = format!("{label} · {name}");
+            hit.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &tip));
+            if hit.on_hover_text(tip).clicked() {
+                current.clone_from(id);
+            }
+        }
+    }
+    let factor = match current.as_str() {
+        "tiny" => 10.0 / 12.0,
+        "medium" => 14.0 / 12.0,
+        "large" => 16.0 / 12.0,
+        "auto" => ui.ctx().native_pixels_per_point().unwrap_or(1.0),
+        _ => current.parse::<f32>().unwrap_or(100.0) / 100.0,
+    };
+    let zoom = factor.clamp(0.5, 3.0);
+    pen.text(frame.center(), egui::Align2::CENTER_CENTER, "Aa 12", egui::FontId::proportional(14.0 * zoom), t.text);
+}
+
 /// One grid row per setting in `keys` (already filtered by `field_visible`).
 fn field_rows(ui: &mut egui::Ui, section: &str, obj: &mut Map<String, Value>, keys: Vec<String>, lang: crate::i18n::Lang) {
     let t = Tokens::get(ui.ctx());
@@ -567,24 +604,7 @@ fn field_rows(ui: &mut egui::Ui, section: &str, obj: &mut Map<String, Value>, ke
                 ui.vertical(|ui| {
                     crate::widgets::dropdown(ui, &format!("pref-{path}"), tl!(&label), &mut cur, &pairs, 220.0);
                     if path == "interface.uiScale" || path == "interface.uiFontSize" {
-                        let factor = match cur.as_str() {
-                            "tiny" => 10.0 / 12.0,
-                            "medium" => 14.0 / 12.0,
-                            "large" => 16.0 / 12.0,
-                            _ => cur.parse::<f32>().unwrap_or(100.0) / 100.0,
-                        };
-                        // Keep the sample frame fixed while the draft scale changes.
-                        let zoom = factor.clamp(0.5, 3.0);
-                        let (sample, _) = ui.allocate_exact_size(egui::vec2(220.0, 64.0), egui::Sense::hover());
-                        let pen = ui.painter_at(sample);
-                        let ink = ui.visuals().text_color();
-                        let accent = ui.visuals().selection.bg_fill;
-                        pen.rect_filled(sample, 9.0, ui.visuals().faint_bg_color);
-                        let origin = sample.center() - egui::vec2(24.0, 0.0) * zoom;
-                        let button = egui::Rect::from_center_size(origin, egui::vec2(14.0, 14.0) * zoom);
-                        pen.rect_filled(button, 3.0, accent);
-                        let at = sample.center() + egui::vec2(10.0, 0.0) * zoom;
-                        pen.text(at, egui::Align2::CENTER_CENTER, "Aa 12", egui::FontId::proportional(14.0 * zoom), ink);
+                        size_preview(ui, &t, &label, &mut cur, &pairs);
                     }
                     if read_at_launch(&path) {
                         ui.label(RichText::new(tl!("Applies at next launch.")).color(t.text_dim));
@@ -682,6 +702,16 @@ fn field_rows(ui: &mut egui::Ui, section: &str, obj: &mut Map<String, Value>, ke
 #[cfg(test)]
 mod tests {
     use super::preference_matches;
+
+    #[test]
+    fn size_previews_have_controls_and_system_icons() {
+        for name in ["minus", "plus"] {
+            assert!(nodalia_theme::icons::get(name).is_some());
+        }
+        for path in ["interface.uiScale", "interface.uiFontSize"] {
+            assert!(super::prefs::choices(path).is_some_and(|options| options.len() > 1));
+        }
+    }
 
     /// The Tablet input row matches its visible search terms.
     #[test]
