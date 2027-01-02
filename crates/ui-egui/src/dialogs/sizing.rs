@@ -84,6 +84,9 @@ pub fn open(app: &mut LienzoApp, command: &str) -> Option<u64> {
     f.insert("__origRes".into(), json!(res));
     f.insert("__unit".into(), json!(unit));
     f.insert("__ptPerIn".into(), json!(pt_per_in));
+    let units = &app.session.prefs().units_and_rulers;
+    f.insert("__columnWidth".into(), json!(units.column_width));
+    f.insert("__gutter".into(), json!(units.gutter));
     f.insert("__bytesPerPixel".into(), json!(d.layers.first().and_then(|l| l.surface()).map_or(4, |s| s.format().bytes_per_pixel())));
     f.insert("width".into(), json!(w));
     f.insert("height".into(), json!(h));
@@ -141,6 +144,43 @@ fn from_unit(v: f64, unit: &str, orig: f64, res: f64, ppi: f64) -> f64 {
     }
 }
 
+/// Photoshop's "Columns" width unit: `n` columns of Preferences › Units & Rulers › Column
+/// Size Width (points) with a Gutter between each pair. Width only, so it sits beside
+/// `__unit` (which the height keeps) as `__columns`.
+struct Columns {
+    width: f64,
+    gutter: f64,
+    pt_per_in: f64,
+}
+
+impl Columns {
+    /// `None` when the preferences can't make a column (no size, or not finite).
+    fn from_fields(f: &Map<String, Value>) -> Option<Self> {
+        let pref = |k: &str| f.get(k).and_then(Value::as_f64).filter(|v| v.is_finite() && *v >= 0.0);
+        let (width, gutter) = (pref("__columnWidth")?, pref("__gutter")?);
+        (width + gutter > 0.0).then(|| Self { width, gutter, pt_per_in: pt_per_in(f) })
+    }
+
+    /// Signed like the input, for Canvas Size's relative mode. Below one column there is no
+    /// gutter to take off.
+    fn px_for(&self, n: f64, res: f64) -> f64 {
+        let a = n.abs();
+        let points = a * self.width + (a - 1.0).max(0.0) * self.gutter;
+        (points / self.pt_per_in * res.max(1.0)).copysign(n)
+    }
+
+    fn count_for(&self, px: f64, res: f64) -> f64 {
+        let points = px.abs() / res.max(1.0) * self.pt_per_in;
+        let n = if points <= self.width && self.width > 0.0 { points / self.width } else { (points + self.gutter) / (self.width + self.gutter) };
+        n.copysign(px)
+    }
+}
+
+/// The columns conversion when the width is being entered in columns.
+fn width_columns(f: &Map<String, Value>) -> Option<Columns> {
+    (f.get("__columns").and_then(Value::as_bool) == Some(true)).then(|| Columns::from_fields(f)).flatten()
+}
+
 pub fn human_bytes(b: f64) -> String {
     if b >= 1024.0 * 1024.0 * 1024.0 {
         format!("{:.2}G", b / (1024.0 * 1024.0 * 1024.0))
@@ -180,6 +220,17 @@ fn dim_field(ui: &mut egui::Ui, f: &mut Map<String, Value>, key: &str, orig_key:
     let orig = num(f, orig_key);
     let px = num(f, key);
     let ppi = pt_per_in(f);
+    if key == "width"
+        && let Some(columns) = width_columns(f)
+    {
+        let mut v = columns.count_for(px, res) as f32;
+        let lim = columns.count_for(300000.0, res).max(30000.0) as f32;
+        let changed = crate::widgets::value_field_prec(ui, &mut v, -lim..=lim, "", 90.0, 3).accessible_name(tl!("Width")).changed();
+        if changed {
+            f.insert(key.into(), json!(columns.px_for(f64::from(v), res)));
+        }
+        return changed;
+    }
     let mut v = to_unit(px, &unit, orig, res, ppi) as f32;
     // The engine's 300000 px limit in this unit (never below 30000), so a large document's size
     // isn't clamped when the field is drawn: egui clamps the shown value to the range, and the
@@ -201,6 +252,28 @@ fn dim_field(ui: &mut egui::Ui, f: &mut Map<String, Value>, key: &str, orig_key:
 }
 
 fn unit_dropdown(ui: &mut egui::Ui, f: &mut Map<String, Value>, id: &str) {
+    let mut unit = f.get("__unit").and_then(Value::as_str).unwrap_or("px").to_string();
+    let mut opts: Vec<(String, &str)> = UNITS.iter().map(|(k, l)| (k.to_string(), *l)).collect();
+    if Columns::from_fields(f).is_some() {
+        opts.push(("columns".into(), "Columns"));
+    }
+    if width_columns(f).is_some() {
+        unit = "columns".into();
+    }
+    if crate::widgets::dropdown(ui, id, tl!("Units"), &mut unit, &opts, 110.0) {
+        pick_width_unit(f, &unit);
+    }
+}
+
+/// A pick in the width's unit list: Columns is the width's alone, any other unit is both sides'.
+fn pick_width_unit(f: &mut Map<String, Value>, unit: &str) {
+    f.insert("__columns".into(), json!(unit == "columns"));
+    if unit != "columns" {
+        f.insert("__unit".into(), json!(unit));
+    }
+}
+
+fn height_unit_dropdown(ui: &mut egui::Ui, f: &mut Map<String, Value>, id: &str) {
     let mut unit = f.get("__unit").and_then(Value::as_str).unwrap_or("px").to_string();
     let opts: Vec<(String, &str)> = UNITS.iter().map(|(k, l)| (k.to_string(), *l)).collect();
     if crate::widgets::dropdown(ui, id, tl!("Units"), &mut unit, &opts, 110.0) {
@@ -230,16 +303,18 @@ fn image_size(ui: &mut egui::Ui, f: &mut Map<String, Value>) {
     // fields); a physical size (inches, cm…) changes the resolution instead.
     let unit = f.get("__unit").and_then(Value::as_str).unwrap_or("px").to_string();
     let editable = resampling || !matches!(unit.as_str(), "px" | "percent");
+    // Columns are a physical width, whatever unit the height is in.
+    let width_physical = width_columns(f).is_some() || !matches!(unit.as_str(), "px" | "percent");
     let w_row = ui.horizontal(|ui| {
         label(ui, tl!("Width:"), 90.0);
-        let c = ui.add_enabled_ui(editable, |ui| dim_field(ui, f, "width", "__origW", "is-w")).inner;
+        let c = ui.add_enabled_ui(resampling || width_physical, |ui| dim_field(ui, f, "width", "__origW", "is-w")).inner;
         unit_dropdown(ui, f, "is-unit-w");
         c
     });
     let h_row = ui.horizontal(|ui| {
         label(ui, tl!("Height:"), 90.0);
         let c = ui.add_enabled_ui(editable, |ui| dim_field(ui, f, "height", "__origH", "is-h")).inner;
-        unit_dropdown(ui, f, "is-unit-h");
+        height_unit_dropdown(ui, f, "is-unit-h");
         c
     });
     let (w_changed, h_changed) = (w_row.inner, h_row.inner);
@@ -298,12 +373,13 @@ fn image_size(ui: &mut egui::Ui, f: &mut Map<String, Value>) {
                 // Without resampling the pixel count is fixed: physical size follows resolution.
                 f.insert("width".into(), json!(ow));
                 f.insert("height".into(), json!(oh));
-            } else if !matches!(unit.as_str(), "px" | "percent") {
+            } else {
                 // Resampling in a physical unit keeps the print size: the pixels follow the
                 // resolution (Photoshop). In pixels or percent the pixel count stays.
                 let old = f.get("resolution").and_then(Value::as_f64).unwrap_or(num(f, "__origRes"));
                 if old > 0.0 && old.is_finite() {
-                    for key in ["width", "height"] {
+                    let height_physical = !matches!(unit.as_str(), "px" | "percent");
+                    for (key, _) in [("width", width_physical), ("height", height_physical)].into_iter().filter(|(_, physical)| *physical) {
                         f.insert(key.into(), json!((num(f, key) * r / old).max(1.0)));
                     }
                 }
@@ -374,7 +450,7 @@ fn canvas_size(ui: &mut egui::Ui, f: &mut Map<String, Value>) {
     ui.horizontal(|ui| {
         label(ui, tl!("Height:"), 90.0);
         dim_field(ui, f, "height", "__origH", "cs-h");
-        unit_dropdown(ui, f, "cs-unit-h");
+        height_unit_dropdown(ui, f, "cs-unit-h");
     });
     ui.horizontal(|ui| {
         label(ui, "", 90.0);

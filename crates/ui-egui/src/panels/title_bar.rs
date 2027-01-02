@@ -78,6 +78,12 @@ pub fn title_bar(app: &mut LienzoApp, ui: &mut egui::Ui) {
                     // opens from a hamburger at the start of the header.
                     main_menu(app, ui);
                     ui.add_space(4.0);
+                    // Home hides the options bar and its Home button: the header keeps one, to
+                    // go back to the open documents.
+                    if app.home_screen_up() {
+                        crate::chrome_ui::home_button(app, ui);
+                        ui.add_space(4.0);
+                    }
                 } else if !system {
                     let side = if t.pro { 18.0 } else { 20.0 };
                     let (mark, _) = ui.allocate_exact_size(vec2(side, side), Sense::hover());

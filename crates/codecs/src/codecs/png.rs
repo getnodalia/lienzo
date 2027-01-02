@@ -1231,23 +1231,49 @@ impl Write for FallibleOutput<'_> {
 
 pub(crate) fn encode(src: &Image, plan: Plan, opts: &EncodeOptions) -> Result<Vec<u8>, CodecError> {
     let img = src.converted(plan.layout, plan.sample);
-    let (w, h) = img.dimensions();
-    let bpp = img.layout().channels() * img.sample_type().bytes();
-    // Big-endian sample bytes.
-    let mut data = std::borrow::Cow::Borrowed(img.data());
-    if img.sample_type() == SampleType::U16 {
-        to_big_endian(data.to_mut());
+    encode_buffer(img.dimensions(), (img.layout(), img.sample_type()), img.data(), img.icc.as_deref(), &img.meta, opts)
+}
+
+/// Encode tightly packed, native-endian gray or RGB samples, with optional straight alpha
+/// and an optional ICC profile. The default PNG settings match [`crate::encode`].
+/// U8 samples go directly to the row filters. U16 samples need a byte swap on little-endian
+/// hosts. For other layouts or depths, use [`crate::encode`] to convert the image first.
+pub fn encode_samples(width: u32, height: u32, layout: ChannelLayout, sample: SampleType, data: &[u8], icc: Option<&[u8]>) -> Result<Vec<u8>, CodecError> {
+    crate::image::check_buffer(width, height, layout, sample, data.len())?;
+    if width == 0 || height == 0 {
+        return Err(CodecError::InvalidImage("cannot encode an empty image".into()));
     }
+    encode_buffer((width, height), (layout, sample), data, icc, &Metadata::default(), &EncodeOptions::default())
+}
+
+fn encode_buffer(
+    (w, h): (u32, u32),
+    (layout, sample): (ChannelLayout, SampleType),
+    data: &[u8],
+    icc: Option<&[u8]>,
+    meta: &Metadata,
+    opts: &EncodeOptions,
+) -> Result<Vec<u8>, CodecError> {
+    let bpp = layout.channels() * sample.bytes();
     let mut out = Vec::new();
     {
         let mut output = FallibleOutput(&mut out);
-        let mut writer = start(&mut output, (w, h), (img.layout(), img.sample_type()), img.icc.as_ref(), &img.meta, opts)?;
+        let mut writer = start(&mut output, (w, h), (layout, sample), icc, meta, opts)?;
+        let mut swapped = Vec::new();
+        let data = if sample == SampleType::U16 && cfg!(target_endian = "little") {
+            swapped.try_reserve_exact(data.len()).map_err(|_| CodecError::encode(F, "not enough memory for 16-bit PNG samples"))?;
+            swapped.extend_from_slice(data);
+            to_big_endian(&mut swapped);
+            swapped.as_slice()
+        } else {
+            data
+        };
         if opts.png_interlaced {
-            adam7_idat(&data, w as usize, h as usize, bpp, opts.png_compression, |bytes| write_idat(&mut writer, bytes, 1 << 20))?;
-        } else if let Some(idat) = parallel_idat(&data, w as usize, h as usize, bpp, opts.png_compression) {
+            adam7_idat(data, w as usize, h as usize, bpp, opts.png_compression, |bytes| write_idat(&mut writer, bytes, 1 << 20))?;
+        } else if let Some(idat) = parallel_idat(data, w as usize, h as usize, bpp, opts.png_compression) {
             write_idat(&mut writer, &idat, MAX_IDAT)?;
         } else {
-            serial_idat(&mut writer, &data, w as usize * bpp, bpp, 8, opts.png_compression)?;
+            serial_idat(&mut writer, data, w as usize * bpp, bpp, 8, opts.png_compression)?;
         }
         writer.finish().map_err(|e| CodecError::encode(F, e))?;
     }
@@ -1268,7 +1294,7 @@ fn start<W: Write>(
     out: W,
     (w, h): (u32, u32),
     (layout, sample): (ChannelLayout, SampleType),
-    icc: Option<&Vec<u8>>,
+    icc: Option<&[u8]>,
     meta: &Metadata,
     opts: &EncodeOptions,
 ) -> Result<PngWriter<W>, CodecError> {
@@ -1289,7 +1315,7 @@ fn start<W: Write>(
     // while continuing to borrow unchanged metadata and the original profile.
     let exif = meta.exif.as_ref().filter(|_| opts.embed_metadata).map(|bytes| crate::resolution::export_exif(bytes, meta.dpi));
     let fields = WireMetadata {
-        icc: icc.filter(|_| opts.embed_icc).map(Vec::as_slice),
+        icc: icc.filter(|_| opts.embed_icc),
         exif: exif.as_deref(),
         density: meta.dpi.filter(|_| opts.embed_metadata).and_then(physical_dimensions),
         stereo: opts.png_stereo.map(PngStereo::mode),
@@ -1352,7 +1378,7 @@ impl<W: Write> PngRows<W> {
             return Err(CodecError::InvalidImage("cannot encode an empty image".into()));
         }
         let plan = crate::fidelity::plan(first, F, opts);
-        let writer = start(out, (width, height), (plan.layout, plan.sample), first.icc.as_ref(), &first.meta, opts)?;
+        let writer = start(out, (width, height), (plan.layout, plan.sample), first.icc.as_deref(), &first.meta, opts)?;
         Ok(Self { writer, plan, width, height, rows: 0, level: opts.png_compression, pending: Vec::new(), prev: Vec::new(), adler: 1, started: false })
     }
 
@@ -1979,6 +2005,39 @@ mod parallel_tests {
             out.extend_from_slice(bytes);
         })
         .unwrap();
+    }
+
+    #[test]
+    fn borrowed_png_samples_match_owned_images_at_both_depths() {
+        for layout in [ChannelLayout::Gray, ChannelLayout::GrayA, ChannelLayout::Rgb, ChannelLayout::Rgba] {
+            for sample in [SampleType::U8, SampleType::U16] {
+                let len = 5 * 3 * layout.channels() * sample.bytes();
+                let pixels: Vec<_> = (0..len).map(|i| (i * 43 + 17) as u8).collect();
+                for icc in [None, Some(b"fixture-profile".as_slice())] {
+                    let img = Image::from_raw(5, 3, layout, sample, pixels.clone()).unwrap().with_icc(icc.map(<[u8]>::to_vec));
+                    let bytes = crate::encode_png_samples(5, 3, layout, sample, &pixels, icc).unwrap();
+                    assert_eq!(bytes, crate::encode(&img, F, &EncodeOptions::default()).unwrap());
+                    let decoded = image::load_from_memory_with_format(&bytes, image::ImageFormat::Png).unwrap();
+                    assert_eq!(decoded.as_bytes(), pixels);
+                    let reader = png::Decoder::new(Cursor::new(&bytes)).read_info().unwrap();
+                    assert_eq!(reader.info().icc_profile.as_deref(), icc);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn borrowed_png_samples_keep_hidden_rgb_and_reject_bad_buffers() {
+        let rgba = |w, h, data: &[u8]| encode_samples(w, h, ChannelLayout::Rgba, SampleType::U8, data, None);
+        let pixels = [17, 27, 37, 0, 110, 150, 200, 128, 5, 4, 3, 255];
+        let bytes = rgba(3, 1, &pixels).unwrap();
+        let decoded = image::load_from_memory_with_format(&bytes, image::ImageFormat::Png).unwrap();
+        assert_eq!(decoded.to_rgba8().as_raw(), &pixels);
+        for (w, h, len) in [(0, 1, 0), (1, 0, 0), (u32::MAX, u32::MAX, 0), (2, 1, 7), (2, 1, 9)] {
+            assert!(matches!(rgba(w, h, &pixels[..len]), Err(CodecError::InvalidImage(_))));
+        }
+        assert!(encode_samples(1, 1, ChannelLayout::Cmyk, SampleType::U8, &[0; 4], None).is_err());
+        assert!(encode_samples(1, 1, ChannelLayout::Gray, SampleType::F32, &[0; 4], None).is_err());
     }
 
     #[test]

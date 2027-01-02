@@ -6,6 +6,12 @@ getnodalia/foundation) and this pull request (CI on Foundation's reusable workfl
 
 ## Current state
 
+2026-12-31 · `nodalia-raster` · Native document previews and desktop and web captures pass their existing RGBA buffers to Foundation’s PNG writer. The full composite also passes its ICC profile by reference. A 6000 × 4000 RGBA preview avoids copying 96,000,000 bytes before compression. The PNG tests compare borrowed and owned inputs at both supported depths.
+
+2026-12-31 · `nodalia-lienzo-format` · The native document reader and writer use Foundation’s version 1 manifest library. Lienzo keeps its layer model, ZIP container, tiles and recovery logic. The round-trip test covers escaped names at the exact manifest byte limit and rejects a budget one byte smaller.
+
+2026-12-31 · `nodalia-raster` · Foundation decodes RLE4, RLE8, RGB555 and RGB565. Header probes and full reads share the sparse bitmap limit. Tests check palette retention, skipped pixels and a run crossing the row.
+
 2026-12-30 · `nodalia-raster` · Foundation reads packed palette, RGB and masked RGBA BMPs. QOI probing, input and output now use Foundation. The tests check exact budgets, incomplete pixels, wrapping differences and runs that exceed the image.
 
 2026-12-30 · `nodalia-raster` · Foundation writes indexed, RGB and RGBA BMPs from borrowed rows. Tests compare all four padding lengths, alpha masks and hidden colour against an independent encoder.

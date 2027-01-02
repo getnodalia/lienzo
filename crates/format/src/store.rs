@@ -149,13 +149,8 @@ fn png(img: &Rgba8Image) -> Result<Vec<u8>> {
 
 /// [`png`] with `icc` embedded.
 fn png_tagged(img: &Rgba8Image, icc: Option<&[u8]>) -> Result<Vec<u8>> {
-    let mut pixels = Vec::new();
-    pixels.try_reserve_exact(img.pixels.len()).map_err(|_| FormatError::LimitExceeded("not enough memory for PNG pixels".into()))?;
-    pixels.extend_from_slice(&img.pixels);
-    let image = lienzo_codecs::Image::from_u8(img.width, img.height, lienzo_codecs::ChannelLayout::Rgba, pixels)
-        .map_err(|e| FormatError::Unsupported(format!("preview: {e}")))?
-        .with_icc(icc.map(<[u8]>::to_vec));
-    lienzo_codecs::encode(&image, lienzo_codecs::Format::Png, &Default::default()).map_err(|e| FormatError::Unsupported(format!("preview: {e}")))
+    lienzo_codecs::encode_png_samples(img.width, img.height, lienzo_codecs::ChannelLayout::Rgba, lienzo_codecs::SampleType::U8, &img.pixels, icc)
+        .map_err(|e| FormatError::Unsupported(format!("preview: {e}")))
 }
 
 fn previews(opts: &SaveOptions) -> Result<Vec<(&'static str, Vec<u8>)>> {
@@ -1483,6 +1478,21 @@ fn previews_follow_the_manifest_with_the_bytes_of_a_serial_encode() {
         }
         assert_eq!(crate::read_full_composite(&bytes).unwrap(), opts.full_composite.as_ref().map(|i| png(i).unwrap()));
     }
+    // Only the full composite carries the document profile.
+    let opts = SaveOptions {
+        thumbnail: Some(thumb.clone()),
+        composite: Some(composite.clone()),
+        full_composite: Some(full.clone()),
+        full_composite_icc: Some(b"fixture-profile".to_vec()),
+    };
+    let (bytes, _) = PcraftWriter::new().save_zip(&doc, &opts).unwrap();
+    let zip = ZipReader::new(&bytes).unwrap();
+    for (name, image, icc) in [(THUMB, &thumb, None), (COMPOSITE, &composite, None), (FULL_COMPOSITE, &full, opts.full_composite_icc.as_deref())] {
+        let decoded = lienzo_codecs::decode(&zip.read_by_name(name, usize::MAX).unwrap()).unwrap();
+        assert_eq!(decoded.icc.as_deref(), icc);
+        assert_eq!(decoded.data(), image.pixels);
+    }
+
     let bad = SaveOptions { thumbnail: Some(Rgba8Image { width: 4, height: 3, pixels: vec![0; 5] }), composite: Some(composite.clone()), ..Default::default() };
     assert!(matches!(PcraftWriter::new().save_zip(&doc, &bad), Err(FormatError::Unsupported(m)) if m.starts_with("preview")));
     let bad = SaveOptions { thumbnail: Some(thumb.clone()), composite: Some(Rgba8Image { width: 9, height: 5, pixels: vec![0; 5] }), ..Default::default() };

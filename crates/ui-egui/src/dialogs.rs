@@ -1125,22 +1125,25 @@ fn confirm_command_more(app: &mut LienzoApp, d: Dialog) -> Result<Value, String>
     }
 }
 
+/// What OK does in File › New, from its fields: also how the Home's blank sheets start.
+pub(crate) fn create_document(app: &mut LienzoApp, fields: &serde_json::Map<String, Value>) -> Result<Value, String> {
+    let r = app.run("file.new", crate::new_doc_ui::command_params(fields));
+    if let Some(i) = app.session.active_index() {
+        app.ui.views[i].fit_pending = true;
+    }
+    if r.is_ok() {
+        crate::remember_new_document(app, fields);
+        // File › New › Recent. Best effort: the document exists either way.
+        let _ = app.run("document.recent.add", json!({"settings": crate::new_doc_ui::document_settings(fields)}));
+    }
+    r
+}
+
 pub fn confirm(app: &mut LienzoApp, id: u64) -> Result<Value, String> {
     confirm_preflight(app, id)?;
     let d = app.ui.close_dialog(id).ok_or_else(|| format!("no dialog {id}"))?;
     match d.kind {
-        DialogKind::NewDocument => {
-            let r = app.run("file.new", crate::new_doc_ui::command_params(&d.fields));
-            if let Some(i) = app.session.active_index() {
-                app.ui.views[i].fit_pending = true;
-            }
-            if r.is_ok() {
-                crate::remember_new_document(app, &d.fields);
-                // File › New › Recent. Best effort: the document exists either way.
-                let _ = app.run("document.recent.add", json!({"settings": crate::new_doc_ui::document_settings(&d.fields)}));
-            }
-            r
-        }
+        DialogKind::NewDocument => create_document(app, &d.fields),
         DialogKind::Command => confirm_command(app, d),
         DialogKind::LayerStyle => crate::layer_style::confirm(app, &d.fields),
         DialogKind::About => Ok(Value::Null),

@@ -1,4 +1,5 @@
 use super::*;
+use lienzo_codecs::{EncodeOptions, Image};
 use lienzo_engine::Session;
 use lienzo_format::list_recovery;
 use lienzo_ui_egui::{LienzoApp, prefs_ui};

@@ -537,8 +537,8 @@ fn actual_callback_fixture() -> ActualCallbackFixture {
         })),
         encode_png: Some(Box::new(move |w, h, rgba| {
             encoded.borrow_mut().push((w, h, rgba.get(..4).unwrap_or_default().to_vec()));
-            let image = lienzo_codecs::Image::from_u8(w, h, lienzo_codecs::ChannelLayout::Rgba, rgba.to_vec()).map_err(|error| error.to_string())?;
-            lienzo_codecs::encode(&image, lienzo_codecs::Format::Png, &lienzo_codecs::EncodeOptions::default()).map_err(|error| error.to_string())
+            lienzo_codecs::encode_png_samples(w, h, lienzo_codecs::ChannelLayout::Rgba, lienzo_codecs::SampleType::U8, rgba, None)
+                .map_err(|error| error.to_string())
         })),
         ..Default::default()
     };
@@ -651,6 +651,13 @@ fn assert_successful_capture(fixture: &mut ActualCallbackFixture, size: egui::Ve
     assert_eq!(fixture.writes.borrow().len(), 1);
     assert!(fixture.writes.borrow()[0].1.starts_with(b"\x89PNG\r\n\x1a\n"), "real PNG encoding and automation_write ran");
     assert_eq!(fixture.encodes.borrow().len(), 1);
+    {
+        let image = lienzo_codecs::decode(&fixture.writes.borrow()[0].1).unwrap();
+        let encodes = fixture.encodes.borrow();
+        let (w, h, pixel) = &encodes[0];
+        assert_eq!(image.dimensions(), (*w, *h));
+        assert!(image.data().as_chunks::<4>().0.iter().all(|p| p == pixel.as_slice()));
+    }
     assert_eq!(fixture.app.captures.pending(), 0);
     assert_eq!(fixture.app.captures.reserved_bytes(), 0);
     actual_capture_frame(&mut fixture.app, &fixture.ctx, size, scale, minimized);

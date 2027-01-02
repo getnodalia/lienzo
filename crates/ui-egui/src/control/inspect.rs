@@ -145,9 +145,8 @@ pub fn save_screenshot(app: &mut LienzoApp, image: &egui::ColorImage, path: Opti
     save_screenshot_rgba(app, w, h, &rgba, path)
 }
 
-/// Encode already-flattened RGBA pixels. The capture lifecycle uses this after dropping the
-/// retained [`egui::ColorImage`], so the encoder's input copy and the retained image do not
-/// overlap in memory (see `LienzoApp::finish_captures`).
+/// Encode the flattened RGBA buffer by reference after `LienzoApp::finish_captures`
+/// releases the retained [`egui::ColorImage`].
 pub fn save_screenshot_rgba(app: &mut LienzoApp, w: usize, h: usize, rgba: &[u8], path: Option<&str>) -> Value {
     let png = match app.services.encode_png.as_ref() {
         Some(enc) => enc(w as u32, h as u32, rgba),
