@@ -60,14 +60,11 @@ pub fn show(app: &mut LienzoApp, ctx: &egui::Context) {
     let (mut ok, mut cancel) = (false, false);
     let mut bits = p.bits;
     let modal = egui::Modal::new(egui::Id::unique("targa-options")).show(ctx, |ui| {
-        ui.set_max_width(340.0);
-        ui.label(egui::RichText::new(tl!("Targa Options")).font(crate::theme::semibold(15.0)));
-        ui.add_space(4.0);
-        crate::widgets::hairline(ui);
-        ui.add_space(8.0);
-        crate::widgets::section_label(ui, tl!("Resolution"));
-        ui.radio_value(&mut bits, TgaBits::Bits24, tl!("24 bits/pixel"));
-        ui.radio_value(&mut bits, TgaBits::Bits32, tl!("32 bits/pixel"));
+        super::format_options(ui, tl!("Targa Options"), 96.0, |ui| {
+            crate::widgets::section_label(ui, tl!("Resolution"));
+            ui.radio_value(&mut bits, TgaBits::Bits24, tl!("24 bits/pixel"));
+            ui.radio_value(&mut bits, TgaBits::Bits32, tl!("32 bits/pixel"));
+        });
         ui.add_space(12.0);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 10.0;

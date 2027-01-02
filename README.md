@@ -41,9 +41,11 @@ for working in layers, with no account and no cloud. It runs on Linux, macOS and
 </p>
 
 > [!IMPORTANT]
-> **Lienzo is at an early stage.** Version 0.5.0 is out for Linux, macOS and Windows:
+> **Lienzo is at an early stage.** Builds are available for Linux, macOS and Windows.
 > [download it from the releases page](https://github.com/getnodalia/lienzo/releases/latest)
 > (AppImage, .deb, .rpm and .tar.gz; a DMG; a Windows installer and portable zip).
+
+[**Lienzo 0.13.0**](docs/release-notes/v0.13.0.md) · Preferences keeps the category list and settings independently scrollable. JPEG, TIFF, DDS and Targa options keep a stable frame.
 
 ## What it does
 

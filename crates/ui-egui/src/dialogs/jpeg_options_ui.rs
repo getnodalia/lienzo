@@ -243,31 +243,28 @@ pub fn show(app: &mut LienzoApp, ctx: &egui::Context) {
     let (mut ok, mut cancel) = (false, false);
     let (mut quality, mut format) = (p.quality, p.format);
     let modal = egui::Modal::new(egui::Id::unique("jpeg-options")).show(ctx, |ui| {
-        ui.set_max_width(360.0);
-        ui.label(egui::RichText::new(tl!("JPEG Options")).font(crate::theme::semibold(15.0)));
-        ui.add_space(4.0);
-        crate::widgets::hairline(ui);
-        ui.add_space(8.0);
-        crate::widgets::section_label(ui, tl!("Image Options"));
-        ui.horizontal(|ui| {
-            let quality_caption = ui.label(tl!("Quality"));
-            ui.add(egui::DragValue::new(&mut quality).range(0..=MAX_QUALITY).speed(0.1)).labelled_by(quality_caption.id);
-            // Photoshop's presets: picking one sets the quality it starts at.
-            let preset = nodalia_ui::ComboBox::from_id_salt("jpeg-quality-preset").selected_text(quality_label(quality)).show_ui(ui, |ui| {
-                for q in [3, 5, 8, 10] {
-                    if ui.selectable_label(quality_label(quality) == quality_label(q), quality_label(q)).clicked() {
-                        quality = q;
+        super::format_options(ui, tl!("JPEG Options"), 232.0, |ui| {
+            crate::widgets::section_label(ui, tl!("Image Options"));
+            ui.horizontal(|ui| {
+                let quality_caption = ui.label(tl!("Quality"));
+                ui.add(egui::DragValue::new(&mut quality).range(0..=MAX_QUALITY).speed(0.1)).labelled_by(quality_caption.id);
+                // Photoshop's presets: picking one sets the quality it starts at.
+                let preset = nodalia_ui::ComboBox::from_id_salt("jpeg-quality-preset").selected_text(quality_label(quality)).show_ui(ui, |ui| {
+                    for q in [3, 5, 8, 10] {
+                        if ui.selectable_label(quality_label(quality) == quality_label(q), quality_label(q)).clicked() {
+                            quality = q;
+                        }
                     }
-                }
+                });
+                let _ = preset.response.accessible_name(tl!("Preset"));
             });
-            let _ = preset.response.accessible_name(tl!("Preset"));
+            ui.add(nodalia_theme::slider::Slider::new(&mut quality, 0..=MAX_QUALITY).show_value(false)).accessible_name(tl!("Quality"));
+            ui.add_space(8.0);
+            crate::widgets::section_label(ui, tl!("Format Options"));
+            ui.radio_value(&mut format, JpegFormat::Baseline, tl!("Baseline (\"Standard\")"));
+            ui.radio_value(&mut format, JpegFormat::Optimized, tl!("Baseline Optimized"));
+            ui.radio_value(&mut format, JpegFormat::Progressive, tl!("Progressive"));
         });
-        ui.add(nodalia_theme::slider::Slider::new(&mut quality, 0..=MAX_QUALITY).show_value(false)).accessible_name(tl!("Quality"));
-        ui.add_space(8.0);
-        crate::widgets::section_label(ui, tl!("Format Options"));
-        ui.radio_value(&mut format, JpegFormat::Baseline, tl!("Baseline (\"Standard\")"));
-        ui.radio_value(&mut format, JpegFormat::Optimized, tl!("Baseline Optimized"));
-        ui.radio_value(&mut format, JpegFormat::Progressive, tl!("Progressive"));
         ui.add_space(12.0);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
